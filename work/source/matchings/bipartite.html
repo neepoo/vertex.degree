@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Bipartite Matching - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 13;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Bipartite Matching</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 13</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="konig.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>In this chapter, we will not yet see any of the big theorems about
+matchings. Here, we will only lay the foundations and begin to study
+bipartite graphs, matchings, and vertex covers.</p>
+<p>I have gone to some trouble in this textbook to postpone the
+definition of bipartite graphs until this chapter. This is done for two
+reasons. First, I do not want the first few chapters to be overloaded
+with definitions and nothing but definitions—as much as I can help it,
+at least. Second, I do not want to give a definition when we have no use
+for it. This is because, to the extent I can, I want the definitions we
+make and the questions we ask about them to seem like reasonable
+definitions we make and reasonable questions to ask.</p>
+<p>As a result, it is only now that I define bipartite graphs, because
+now we can ask the bipartite matching problem. Here, it is reasonable to
+ask whether (and in which way) a graph is bipartite, and so I hope that
+the definitions and initial theorems do not feel pointless.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="two-chess-puzzles">Two chess puzzles</h2>
+<p>The title of this section may be a slight exaggeration; you will not
+need to know the rules of chess. These are, instead, two puzzles about
+placing pieces on a chessboard.</p>
+<p>The first is a classic puzzle about placing dominoes on a chessboard.
+A complete set of dominoes has <span class="math inline">\(28\)</span>
+dominoes; enough to completely cover an <span
+class="math inline">\(8\times 7\)</span> grid. If I take away one
+domino, then it’s possible to cover every square of the grid except for
+two opposite corners: <a class="booklink" href="#fig:dominoes-8x7"
+data-reference-type="ref" data-reference="fig:dominoes-8x7">Figure 13.1(a)</a>
+shows one of many solutions.</p>
+<p>But the standard chessboard is <span class="math inline">\(8\times
+8\)</span>. So suppose you have <span class="math inline">\(31\)</span>
+dominoes: a complete set with three extras. Can you cover every square
+of the <span class="math inline">\(8\times 8\)</span> chessboard except
+for two opposite corners?</p>
+<figure class="bookfig" id="fig:bipartite-chess">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:dominoes-8x7">
+<img style="width: 42vw; max-width: 336px" src="../images/13-1.png">
+<figcaption>Dominoes on a <span class="math inline">\(8\times 7\)</span>
+chessboard</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:8-rooks">
+<img style="width: 41vw; max-width: 328px" src="../images/13-2.png">
+<figcaption>Rooks on a chessboard</figcaption>
+</figure>
+</div>
+<figcaption>Placing pieces on a chessboard</figcaption>
+</figure>
+<p>A second puzzle is shown in <a class="booklink" href="#fig:8-rooks"
+data-reference-type="ref" data-reference="fig:8-rooks">Figure 13.1(b)</a>. Here, we
+place <span class="math inline">\(8\)</span> rooks on a chessboard. A
+rook can move any number of spaces horizontally or vertically; we don’t
+want the rooks to get in the way of each other, so we want to place them
+so that no two rooks are in the same row or column.<a href="#fn1"
+class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
+I’ll add a condition to make this more difficult in a moment, but
+first…</p>
+<details class="qa">
+<summary>How many ways are there to place <span
+class="math inline">\(8\)</span> rooks on an <span
+class="math inline">\(8\times 8\)</span> chessboard so that no two rooks
+are in the same row or column?</summary>
+<p>There are <span class="math inline">\(8! =
+40\,320\)</span> ways.</p>
+
+<p>If we pick a column for the rook in row 1, then the rook in row 2,
+and so on, then we will have <span class="math inline">\(8\)</span>
+options for the first rook, <span class="math inline">\(7\)</span> for
+the second rook, <span class="math inline">\(6\)</span> for the third
+rook, and so forth. By the product principle, we can multiply these
+numbers together, getting <span class="math inline">\(8\cdot 7\cdot6
+\cdot5\cdot4\cdot3\cdot2\cdot1\)</span> or <span
+class="math inline">\(8!\)</span> arrangements.</p>
+</details>
+
+<p>Now I can ask you the real puzzle. Suppose we exclude the <span
+class="math inline">\(4 \times 5\)</span> area highlighted in <a class="booklink"
+href="#fig:8-rooks" data-reference-type="ref"
+data-reference="fig:8-rooks">Figure 13.1(b)</a>. Is it still possible to place
+<span class="math inline">\(8\)</span> rooks on the chessboard, still in
+different rows and columns, so that this area remains empty?</p>
+<p>We will be able to answer both questions with the tools in this
+chapter. But first, let’s take a moment to ask the question we’ve been
+asking since <a class="booklink" href="../beginning/examples.html">Chapter 1</a>: how do we model each
+puzzle with a graph? In both cases, there are actually two reasonable
+approaches!</p>
+<p>Let’s start with the domino puzzle. We’ve already seen a tiling
+puzzle in <a class="booklink" href="../beginning/examples.html">Chapter 1</a>, and we can model this
+puzzle in the same way. Create a graph with a vertex for each valid way
+to place a single domino: on an <span class="math inline">\(8\times
+8\)</span> chessboard with two opposite vertices removed, there will be
+<span class="math inline">\(108\)</span> vertices. Then, add an edge
+between two vertices if they represent incompatible placements: dominoes
+that share a square of the board. To place <span
+class="math inline">\(31\)</span> dominoes, we are looking for a <span
+class="math inline">\(31\)</span>-vertex <em>independent set</em>: a set
+of <span class="math inline">\(31\)</span> vertices that do not have any
+edges between them.</p>
+<p>As we will see in <a class="booklink" href="../hard/cliques.html">Chapter 18</a>,
+finding independent sets is a hard problem. So let’s instead take a
+different graph to start with: the <span class="math inline">\(8\times
+8\)</span> grid graph <span class="math inline">\(G(8,8)\)</span>, with
+vertices <span class="math inline">\((1,1)\)</span> and <span
+class="math inline">\((8,8)\)</span> removed.</p>
+<details class="qa">
+<summary>If we model the chessboard with this
+graph, how do we interpret placing dominoes?</summary>
+<p>Each placed domino corresponds to an edge
+of the graph. So we are looking for a way to select <span
+class="math inline">\(31\)</span> edges that do not share any
+vertices.</p>
+</details>
+<p>Such a set of edges is called a matching. This part of the textbook
+is all about finding matchings! Please be patient, though; I will
+introduce matchings formally a bit later on in this chapter.</p>
+<p>Now, let’s move on to the rook puzzle. It, too, has two models: in
+one, we’re looking for an independent set, and in the other, we’re
+looking for a matching. We’ll want to use the second model to solve the
+problem!</p>
+<details class="qa">
+<summary>How do we model the rook puzzle with a
+graph so that a valid placement of rooks is an independent set?</summary>
+<p>For this, let every square of the
+chessboard be a vertex (excluding the forbidden squares highlighted in
+<a class="booklink" href="#fig:8-rooks" data-reference-type="ref"
+data-reference="fig:8-rooks">Figure 13.1(b)</a>, if we want to avoid them). Make
+two vertices adjacent if they share a row or column.</p>
+</details>
+<details class="qa">
+<summary>How do we model the rook puzzle with a
+graph so that a valid placement of rooks is a matching?</summary>
+<p>For this, take a <span
+class="math inline">\(16\)</span>-vertex graph, with a vertex for each
+row or column. Make a row vertex adjacent to a column vertex if we allow
+a rook to be placed at the intersection of that row and column.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="bipartite-graphs">Bipartite graphs</h2>
+<p>The graph we just defined for the rook placement problem has an
+unusual feature. Its vertices come in two types: the vertices
+representing rows, and the vertices representing columns. There is a
+special name for such graphs.</p>
+<div class="defn">
+<p><strong>Definition 13.1</strong>. <em>A <strong>bipartite
+graph</strong> <span class="math inline">\(G\)</span> is a graph for
+which we can choose disjoint sets <span class="math inline">\(A\)</span>
+and <span class="math inline">\(B\)</span>, with <span
+class="math inline">\(A \cup B = V(G)\)</span>, such that every edge of
+<span class="math inline">\(G\)</span> has one endpoint in <span
+class="math inline">\(A\)</span> and one endpoint in <span
+class="math inline">\(B\)</span>. The pair <span
+class="math inline">\((A,B)\)</span> is called a
+<strong>bipartition</strong> of <span class="math inline">\(G\)</span>,
+and the sets <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are called the two
+<strong>sides</strong><a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a> of the bipartition.</em></p>
+</div>
+<p>In the rook placement problem, we can take the bipartition <span
+class="math inline">\((A,B)\)</span> with <span class="math inline">\(A
+= \{\mathsf a, \mathsf b, \dots, \mathsf h\}\)</span> (the columns of
+the chessboard) and <span class="math inline">\(B = \{\mathsf 1, \mathsf
+2, \dots, \mathsf 8\}\)</span> (the rows). <a class="booklink"
+href="#fig:rooks-graphs" data-reference-type="ref"
+data-reference="fig:rooks-graphs">Figure 13.2</a> shows the two graphs we get in
+this way: <a class="booklink" href="#fig:8-rooks-graph" data-reference-type="ref"
+data-reference="fig:8-rooks-graph">Figure 13.2(a)</a> shows the graph for placing
+rooks with no restrictions, and <a class="booklink" href="#fig:8-rooks-subgraph"
+data-reference-type="ref" data-reference="fig:8-rooks-subgraph">Figure 13.2(b)</a>
+shows the subgraph when we forbid a <span class="math inline">\(4\times
+5\)</span> rectangle on the board.</p>
+<p>As always, we can draw a graph in any way we like; however, when we
+want to make it visually clear that a graph is bipartite it is
+traditional to arrange the two sides <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> in two columns (as in <a class="booklink"
+href="#fig:rooks-graphs" data-reference-type="ref"
+data-reference="fig:rooks-graphs">Figure 13.2</a>) or in two rows.</p>
+<figure class="bookfig" id="fig:rooks-graphs">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:8-rooks-graph">
+<img style="width: 26vw; max-width: 208px" src="../images/13-3.png">
+<figcaption>Graph for the entire chessboard</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:8-rooks-subgraph">
+<img style="width: 26vw; max-width: 208px" src="../images/13-4.png">
+<figcaption>Subgraph excluding the forbidden squares</figcaption>
+</figure>
+</div>
+<figcaption>Modeling rook placements with bipartite graphs</figcaption>
+</figure>
+<p>The graph in <a class="booklink" href="#fig:8-rooks-graph"
+data-reference-type="ref" data-reference="fig:8-rooks-graph">Figure 13.2(a)</a>
+representing the entire chessboard is a special case: it is isomorphic
+to a complete bipartite graph. (Just as the complete graph has all the
+edges a graph could possibly have, a complete bipartite graph has all
+the edges a bipartite graph could possibly have.) Here is one general
+definition:</p>
+<div class="defn">
+<p><strong>Definition 13.2</strong>. <em>For any <span
+class="math inline">\(m\ge 1\)</span> and <span
+class="math inline">\(n\ge 1\)</span>, the <strong>complete bipartite
+graph <span class="math inline">\(K_{m,n}\)</span></strong> is the graph
+with <span class="math inline">\(m+n\)</span> vertices <span
+class="math inline">\(\{1,2,\dots,m+n\}\)</span> and all <span
+class="math inline">\(mn\)</span> possible edges <span
+class="math inline">\(xy\)</span> where <span class="math inline">\(1
+\le x \le m\)</span> and <span class="math inline">\(m+1 \le y \le
+m+n\)</span>.</em></p>
+</div>
+<p>We have already seen one special case: the star graph <span
+class="math inline">\(S_n\)</span> is isomorphic to the complete
+bipartite graph <span class="math inline">\(K_{1,n-1}\)</span>.</p>
+<p>In the case of the graphs for the rook placement problem, the
+bipartition <span class="math inline">\((A,B)\)</span> is a natural part
+of the definition of the graph. The two vertices come in two types,
+representing the rows and the columns of the chessboard, and the rule
+defining adjacency is a relationship between the two types of
+vertex.</p>
+<p>It turns out that the grid graph representing the domino problem is
+also a bipartite graph. Here, though, the bipartition <span
+class="math inline">\((A,B)\)</span> is not given to us. In order to see
+that the graph is bipartite, we have to find a pair <span
+class="math inline">\((A,B)\)</span> satisfying the definition of a
+bipartition.</p>
+<details class="qa">
+<summary>Can you think of a way to classify the
+squares of any chessboard into two types, so that every domino we place
+covers one square of each type?</summary>
+<p>The classification is by color: let <span
+class="math inline">\(A\)</span> be the set of light squares and let
+<span class="math inline">\(B\)</span> be the set of dark squares.</p>
+</details>
+<p>The chessboard-style coloring proves that every grid graph <span
+class="math inline">\(G(m,n)\)</span> (and every subgraph of a grid
+graph) is bipartite. (If we remove opposite corners of the chessboard,
+we delete two vertices of the grid graph, but it remains bipartite when
+we do so.) Now, let’s talk about how to find the pair <span
+class="math inline">\((A,B)\)</span> in general.</p>
+<p>A problem that involves labeling the vertices of a graph (such as
+with two sides <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>) might be difficult because we might
+have to guess, make mistakes, and backtrack. In the case of a
+bipartition, we are actually quite lucky: there are frequent forced
+deductions. In a bipartite graph, if there is an edge <span
+class="math inline">\(xy\)</span> where <span class="math inline">\(x
+\in A\)</span>, then we know that <span class="math inline">\(y\in
+B\)</span> without guessing. The following algorithm relies only on
+making such forced deductions.</p>
+<p>Given a graph <span class="math inline">\(G\)</span>, we intend to
+give each vertex a label, <span class="math inline">\(A\)</span> or
+<span class="math inline">\(B\)</span>, to indicate which side of the
+bipartition it is on. Initially, all vertices start unlabeled.</p>
+<ol>
+<li><p>Pick an arbitrary unlabeled vertex and label it with <span
+class="math inline">\(A\)</span>.</p></li>
+<li><p>Go through all vertices newly labeled with <span
+class="math inline">\(A\)</span>, and label all their neighbors with
+<span class="math inline">\(B\)</span>.</p></li>
+<li><p>Go through all vertices newly labeled with <span
+class="math inline">\(B\)</span>, and label all their neighbors with
+<span class="math inline">\(A\)</span>.</p></li>
+<li><p>Repeat steps 2–3 until a vertex has been labeled with both <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>, or until no more unlabeled vertices
+are being labeled.</p></li>
+<li><p>If the graph is not connected, repeat steps 1–4 for each
+connected component.</p></li>
+</ol>
+<p>If the graph we are working with is bipartite, then at the end, we
+get a bipartition <span class="math inline">\((A,B)\)</span>,
+where <span class="math inline">\(A\)</span> is the set of all vertices
+labeled with <span class="math inline">\(A\)</span>, and <span
+class="math inline">\(B\)</span> is the set of all vertices labeled with
+<span class="math inline">\(B\)</span>.</p>
+<details class="qa">
+<summary>What happens if the graph is not
+bipartite?</summary>
+<p>We will give a vertex both labels, and
+stop. Such a vertex cannot exist in a bipartite graph, so if we are
+forced to have such a vertex, then the graph cannot be bipartite.</p>
+</details>
+<details class="qa">
+<summary>Why are we free to label a vertex with
+<span class="math inline">\(A\)</span> in step 1: at the beginning, and
+when we consider each new connected component?</summary>
+<p>In each connected component, we can swap
+the roles of <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>. So for every solution where this
+vertex is in <span class="math inline">\(B\)</span>, there is another
+solution where it is in <span class="math inline">\(A\)</span>.</p>
+</details>
+<p>The bipartition algorithm is quite similar to the distance-finding
+algorithm we studied in <a class="booklink" href="../beginning/walks.html">Chapter 3</a>: in
+both algorithms, we visit all the vertices by a breadth-first search.
+The only difference is in what we do when we visit the vertices. In the
+distance-finding algorithm, we gave a vertex labels <span
+class="math inline">\(0, 1, 2, 3, \dots\)</span> at successive stages.
+In this algorithm, we alternate the labels <span
+class="math inline">\(A, B, A, B, \dots\)</span> at successive stages,
+instead.</p>
+<details class="qa">
+<summary>Let <span class="math inline">\(G\)</span>
+be a connected graph, and let <span class="math inline">\(x\)</span> be
+the vertex initially placed in <span class="math inline">\(A\)</span>.
+How can we define the sets <span class="math inline">\(A\)</span> and
+<span class="math inline">\(B\)</span> in terms of distances from <span
+class="math inline">\(x\)</span>?</summary>
+<p>In the end, <span
+class="math inline">\(A\)</span> will be the set of all vertices at an
+even distance from <span class="math inline">\(x\)</span>, and <span
+class="math inline">\(B\)</span> will be the set of all vertices at an
+odd distance from <span class="math inline">\(x\)</span>.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="odd-cycles">Odd cycles</h2>
+<p>Although the bipartition algorithm is a convenient way to test a
+specific graph for being bipartite, it is not as useful theoretically:
+when proving a general result, we would like some testable criteria. One
+way to prove a graph is bipartite is to find a bipartition <span
+class="math inline">\((A,B)\)</span> and show that it satisfies the
+definition, but we’d also like to be able to prove that a graph is not
+bipartite. For this, we have the following theorem:</p>
+<div id="thm:odd-cycles" class="theorem">
+<p><strong>Theorem 13.1</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is bipartite if and only if it contains
+no cycles of odd length (no <em>odd cycles</em>, for short).</em></p>
+</div>
+<p>We can interpret this theorem as saying that the odd cycle graphs
+<span class="math inline">\(C_3, C_5, C_7, C_9, \dots\)</span> are the
+simplest non-bipartite graphs: every other graph that isn’t bipartite
+contains one of them.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:odd-cycles"
+data-reference-type="ref" data-reference="thm:odd-cycles">Theorem 13.1</a>.</em>
+First, we prove that in a bipartite graph, all cycles must have even
+length. In fact, we will prove that all closed walks have even length!
+The length of a cycle is equal to the length of a walk representing it,
+so this will be sufficient.</p>
+<p>Let <span class="math inline">\(G\)</span> be bipartite with
+bipartition <span class="math inline">\((A,B)\)</span>, and let <span
+class="math inline">\((x_0, x_1, \dots, x_{l-1}, x_0)\)</span> be a
+closed walk. Without loss of generality, suppose that <span
+class="math inline">\(x_0 \in A\)</span>. Because edges <span
+class="math inline">\(x_0x_1\)</span>, <span
+class="math inline">\(x_1x_2\)</span>, and so on must have one endpoint
+on each side of the bipartition, we must have <span
+class="math inline">\(x_1 \in B\)</span>, <span
+class="math inline">\(x_2 \in A\)</span>, and so on. In general, we can
+prove by induction that <span class="math inline">\(x_i \in A\)</span>
+whenever <span class="math inline">\(i\)</span> is even, and <span
+class="math inline">\(x_i \in B\)</span> whenever <span
+class="math inline">\(i\)</span> is odd: the base case is <span
+class="math inline">\(x_0\)</span>, and then induction step simply uses
+the fact that the endpoints of edge <span class="math inline">\(x_i
+x_{i+1}\)</span> must be on opposite sides.</p>
+<p>Since the endpoints of edge <span
+class="math inline">\(x_{l-1}x_0\)</span> must be on opposite sides, and
+<span class="math inline">\(x_0 \in A\)</span>, we must have <span
+class="math inline">\(x_{l-1} \in B\)</span>, which means <span
+class="math inline">\(l-1\)</span> is odd. Therefore <span
+class="math inline">\(l\)</span>, the length of the walk, must be even.
+The first half of the proof is complete!</p>
+<p>It is easy at this point in the proof to get confused and prove the
+same thing we just did a second time—for example, this would happen if
+we continued by proving that if <span class="math inline">\(G\)</span>
+contains an odd cycle, it is not bipartite. To continue correctly, we
+will assume that <span class="math inline">\(G\)</span> is not
+bipartite, and prove that it contains an odd cycle.</p>
+<p>The condition “<span class="math inline">\(G\)</span> is not
+bipartite” is very difficult to work with: it says that a bipartition
+<span class="math inline">\((A,B)\)</span> does not exist, or that every
+candidate pair <span class="math inline">\((A,B)\)</span> somehow fails
+to be a bipartition. To make use of this, we define a pair <span
+class="math inline">\((A,B)\)</span> that ought to be a bipartition in
+any bipartite graph. Inspired by our bipartition algorithm, we begin by
+choosing a vertex from each connected component of <span
+class="math inline">\(G\)</span>, and then define:</p>
+<ul>
+<li><p><span class="math inline">\(A\)</span> to be the set of all
+vertices at an even distance from a chosen vertex;</p></li>
+<li><p><span class="math inline">\(B\)</span> to be the complement of
+<span class="math inline">\(A\)</span>: the set of all vertices at an
+odd distance from a chosen vertex.</p></li>
+</ul>
+<p>Since <span class="math inline">\(G\)</span> is not bipartite, this
+is not a bipartition. So there must be some edge <span
+class="math inline">\(xy\)</span> between two vertices both in <span
+class="math inline">\(A\)</span>, or both in <span
+class="math inline">\(B\)</span>. Since <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are necessarily in the same connected
+component, they must both be at an even distance, or both at an odd
+distance, from the chosen vertex <span class="math inline">\(z\)</span>
+in that component.</p>
+<p>Consider the walk that begins at <span
+class="math inline">\(x\)</span>, follows some shortest <span
+class="math inline">\(x-z\)</span> walk, then follows some shortest
+<span class="math inline">\(z-y\)</span> walk, then takes the edge <span
+class="math inline">\(xy\)</span>. The first two segments of this walk
+both have odd length or both have even length, so combined, their length
+is even. The final edge <span class="math inline">\(xy\)</span>
+increases the length by <span class="math inline">\(1\)</span>. We’ve
+found a closed walk of odd length.</p>
+<p>To complete the proof, let <span class="math inline">\((x_0, x_1,
+\dots, x_{l-1}, x_0)\)</span> be a shortest closed walk of odd length:
+we will prove that it represents an odd cycle. Suppose not: then there
+are some positions <span class="math inline">\(i\)</span> and <span
+class="math inline">\(j\)</span> with <span class="math inline">\(0\le
+i&lt;j &lt; l\)</span> and <span class="math inline">\(x_i =
+x_j\)</span>.</p>
+<details class="qa">
+<summary>The other way the closed walk can fail to
+represent a cycle is if <span class="math inline">\(l&lt;3\)</span>. Why
+can we rule this out?</summary>
+<p>Since <span
+class="math inline">\(l\)</span> is odd, the only such case is <span
+class="math inline">\(l=1\)</span>. But a closed walk of length <span
+class="math inline">\(1\)</span> cannot exist, because a vertex cannot
+be adjacent to itself. (In a multigraph, this would be possible with a
+loop, but in a multigraph, the loop would also be an odd cycle.)</p>
+</details>
+<p>The closed walk <span class="math inline">\((x_i, x_{i+1}, \dots,
+x_j)\)</span> has length <span class="math inline">\(j-i\)</span>; the
+closed walk <span class="math display">\[(x_0, x_1, \dots, x_i, x_{j+1},
+x_{j+2}, \dots, x_{l-1}, x_0)\]</span> has length <span
+class="math inline">\(l - (j-i)\)</span>. Since the sum of these two
+lengths is the odd number <span class="math inline">\(l\)</span>, at
+least one of these lengths must be odd; since <span
+class="math inline">\(i&lt;j&lt;l\)</span>, both lengths are smaller
+than <span class="math inline">\(l\)</span>. Therefore we’ve found an
+even shorter closed walk of odd length, contradicting our initial choice
+of a walk. We conclude that the pair <span
+class="math inline">\(i,j\)</span> cannot exist: the closed walk we
+found does represent an odd cycle! This completes the proof. ◻</p>
+</div>
+<details class="qa">
+<summary>In the second half of the proof, why do we
+need to laboriously define <span class="math inline">\(A\)</span> and
+<span class="math inline">\(B\)</span>; can we just skip directly to
+defining <span class="math inline">\((x_0, x_1, \dots, x_{l-1},
+x_0)\)</span> to be a shortest closed walk of odd length?</summary>
+<p>Before we can define a shortest closed
+walk of odd length, we need to know that the graph contains such closed
+walks in the first place: in an empty set of walks, there is no shortest
+walk!</p>
+</details>
+<p>To conclude this section, let’s consider two examples of bipartite
+graphs, and how we prove that they are bipartite. In one case, we will
+use the definition directly; in the other, we will use <a class="booklink"
+href="#thm:odd-cycles" data-reference-type="ref"
+data-reference="thm:odd-cycles">Theorem 13.1</a>.</p>
+<div id="prop:cube-bipartite" class="prop">
+<p><strong>Proposition 13.2</strong>. <em>For all <span
+class="math inline">\(n\ge 1\)</span>, the hypercube graph <span
+class="math inline">\(Q_n\)</span> is bipartite.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The vertices of <span
+class="math inline">\(Q_n\)</span> are bit strings <span
+class="math inline">\(b_1 b_2 \dots b_n\)</span> where each <span
+class="math inline">\(b_i\)</span> is either <span
+class="math inline">\(0\)</span> or <span
+class="math inline">\(1\)</span>. To define a bipartition <span
+class="math inline">\((A,B)\)</span> of <span
+class="math inline">\(V(Q_n)\)</span>, we place a vertex <span
+class="math inline">\(b_1 b_2 \dots b_n\)</span> in <span
+class="math inline">\(A\)</span> if <span class="math inline">\(b_1 +
+b_2 + \dots + b_n\)</span> is even, and in <span
+class="math inline">\(B\)</span> if <span class="math inline">\(b_1 +
+b_2 + \dots + b_n\)</span> is odd.</p>
+<p>Each edge of <span class="math inline">\(Q_n\)</span> joins two
+vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> that differ only in one position; <span
+class="math inline">\(x_i \ne y_i\)</span> for some <span
+class="math inline">\(i\)</span>, but <span class="math inline">\(x_j =
+y_j\)</span> for all <span class="math inline">\(j\ne i\)</span>. As a
+result, <span class="math display">\[(x_1 + x_2 + \dots + x_n) - (y_1 +
+y_2 + \dots + y_n) = x_i - y_i = \pm 1:\]</span> every difference <span
+class="math inline">\(x_j - y_j\)</span> with <span
+class="math inline">\(j \ne i\)</span> cancels. Since the sums differ by
+<span class="math inline">\(\pm 1\)</span>, one of them is even and one
+is odd: the edge <span class="math inline">\(xy\)</span> has one
+endpoint in <span class="math inline">\(A\)</span> and one in <span
+class="math inline">\(B\)</span>. Therefore <span
+class="math inline">\((A,B)\)</span> is a bipartition of <span
+class="math inline">\(Q_n\)</span>, completing the proof. ◻</p>
+</div>
+<details class="qa">
+<summary>What is the relationship between this
+bipartition and distances in <span
+class="math inline">\(Q_n\)</span>?</summary>
+<p>This definition places a vertex in <span
+class="math inline">\(A\)</span> whenever it is at an even distance from
+vertex <span class="math inline">\(00\dots 0\)</span>.</p>
+</details>
+<div id="prop:tree-bipartite" class="prop">
+<p><strong>Proposition 13.3</strong>. <em>All trees are
+bipartite.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We know from <a class="booklink" href="../trees/properties.html#thm:trees">Theorem 10.2</a>
+that trees have no cycles at all—in particular, they have no odd cycles,
+so they are bipartite by <a class="booklink" href="#thm:odd-cycles"
+data-reference-type="ref" data-reference="thm:odd-cycles">Theorem 13.1</a>. ◻</p>
+</div>
+<p>In <a class="booklink" href="../trees/properties.html">Chapter 10</a>, we already
+proved an equivalent statement to <a class="booklink"
+href="#prop:tree-bipartite" data-reference-type="ref"
+data-reference="prop:tree-bipartite">Proposition 13.3</a>: it was <a class="booklink"
+href="../trees/properties.html#prop:trees-are-2-colorable" data-reference-type="ref"
+data-reference="prop:trees-are-2-colorable">Proposition 10.7</a>.
+Our proof back then was much longer, because we did not have <a class="booklink"
+href="#thm:odd-cycles" data-reference-type="ref"
+data-reference="thm:odd-cycles">Theorem 13.1</a> at our disposal!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="matching-problems">Matching problems</h2>
+<p>To discuss problems such as the domino puzzle and the rook puzzle, we
+make the following definition.</p>
+<div class="defn">
+<p><strong>Definition 13.3</strong>. <em>A <strong>matching</strong>
+<span class="math inline">\(M\)</span> in a graph <span
+class="math inline">\(G\)</span> is a spanning subgraph of <span
+class="math inline">\(G\)</span> in which every vertex has degree <span
+class="math inline">\(0\)</span> or <span
+class="math inline">\(1\)</span>: no two edges in <span
+class="math inline">\(E(M)\)</span> share an endpoint.</em></p>
+</div>
+<p>A vertex <span class="math inline">\(x \in V(G)\)</span> with <span
+class="math inline">\(\deg_M(x) = 1\)</span> is <strong>covered</strong>
+by <span class="math inline">\(M\)</span>, and
+<strong>uncovered</strong> otherwise (when <span
+class="math inline">\(\deg_M(x)=0\)</span>). The vertices covered by
+<span class="math inline">\(M\)</span> are exactly the endpoints of the
+edges in <span class="math inline">\(E(M)\)</span>.</p>
+<p>When it comes to a matching, we are almost exclusively interested in
+the edge set <span class="math inline">\(E(M)\)</span>: it tells us
+where to place rooks or dominoes. It is common to simply define a
+matching to be a set of edges, no two sharing an endpoint. However, the
+spanning subgraph <span class="math inline">\(M\)</span> is occasionally
+convenient to use; it is easy to go from <span
+class="math inline">\(M\)</span> to <span
+class="math inline">\(E(M)\)</span>, but not so easy to go from <span
+class="math inline">\(E(M)\)</span> back to <span
+class="math inline">\(M\)</span>, so I have chosen the subgraph and not
+the set of edges as the fundamental object.</p>
+<p>We can think about matchings in all kinds of graphs. But we will
+start by thinking about matchings in bipartite graphs for two reasons.
+First, many applications will naturally give us a bipartite graph in
+which to look for a matching. Second, the theory turns out to be simpler
+for bipartite graphs.</p>
+<p>The empty subgraph <span class="math inline">\(M\)</span> with no
+edges is also a matching by our definition—it’s just not a very good
+one. It is more difficult, but also more interesting, to select more
+edges. The larger a matching is, the more vertices it covers, and so the
+absolute limit is to cover every vertex of <span
+class="math inline">\(G\)</span>: this is what we’re looking for in both
+examples we’ve seen so far.</p>
+<div class="defn">
+<p><strong>Definition 13.4</strong>. <em>A <strong>perfect
+matching</strong> <span class="math inline">\(M\)</span> in a graph
+<span class="math inline">\(G\)</span> is a matching that covers every
+vertex of <span class="math inline">\(G\)</span>.</em></p>
+</div>
+<p>The bipartite matching problem can be considered from two points of
+view. The first is the optimistic point of view, in which we ask whether
+a perfect matching exists. This is very common in theoretical
+applications, including applications to other areas of math.</p>
+<p>There is also what I call the “realistic” point of view. In many
+practical applications, while a perfect matching is still the best
+option, a very big matching is still good if it is not perfect. For
+example, one practical bipartite matching problem occurs in every math
+department when instructors are assigned to courses. It might not be
+possible in a given semester to offer every course, but does the math
+department give up and cancel classes for the semester? No! Instead, the
+department simply tries to schedule as many courses as possible.</p>
+<details class="qa">
+<summary>What bipartite graph can we use to model
+assigning instructors to courses?</summary>
+<p>The vertices of the graph are the course
+sections and the instructors that can teach them; the edges represent
+which courses an instructor is qualified to teach.</p>
+</details>
+<p>(Further complications on top of the matching problem arise when we
+consider giving an instructor multiple sections, which must not be
+scheduled at the same time.)</p>
+<p>In general, instead of asking whether a perfect matching exists, the
+second point of view is to ask how big the largest matchings are. It’s
+this point of view that we will start with in this textbook. Of course,
+a complete answer to this question will also tell us whether a perfect
+matching exists!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="maximum-and-maximal">Maximum and maximal</h2>
+<p>In combinatorial optimization problems like the matching problem, we
+are trying to find an object <span class="math inline">\(X\)</span>
+that’s as large as possible, subject to some condition. It’s common to
+say that <span class="math inline">\(X\)</span> is:</p>
+<ul>
+<li><p><em>maximum</em> if it really is as large as you can get; there
+are no better solutions than <span
+class="math inline">\(X\)</span>.</p></li>
+<li><p><em>maximal</em> if you cannot add anything to <span
+class="math inline">\(X\)</span> without violating the restriction;
+there might be better solutions, but you cannot get to them without
+removing something from <span class="math inline">\(X\)</span>
+first.</p></li>
+</ul>
+<p>Every maximum solution is also maximal, but the reverse might not
+hold.</p>
+<p>In the same way, the words <em>minimum</em> and <em>minimal</em> get
+used when we’re trying to pick a set that’s as small as possible,
+subject to some condition.</p>
+<p>In this textbook, I will also use this terminology, but I will avoid
+conveying important information solely by the difference between
+“maximum” and “maximal”. Usually, we are interested in maximum and
+minimum objects, because we want to solve the optimization problems we
+pose, and I will let this situation pass by without further comment. If
+we really need a maximal object that is not necessarily maximum, or a
+minimal object that is not necessarily minimum, I will specifically
+point this out for you.</p>
+<figure class="bookfig" id="fig:clumsy-dominoes">
+<div class="subfigures">
+<img style="width: 42vw; max-width: 336px" src="../images/13-5.png">
+</div>
+<figcaption>A clumsy packing of dominoes</figcaption>
+</figure>
+<p>However, no matter which terminology you use, it’s important to
+realize that there is a difference, and in particular there is a
+difference in the matching problem. For example, consider the domino
+placement in <a class="booklink" href="#fig:clumsy-dominoes"
+data-reference-type="ref" data-reference="fig:clumsy-dominoes">Figure 13.3</a>.
+It is not a maximum matching in the <span class="math inline">\(8\times
+8\)</span> grid graph: with no squares removed, it is easy to get a
+perfect matching by, for example, placing <span
+class="math inline">\(32\)</span> horizontal dominoes. However, it is a
+maximal matching: there is no empty space to add another domino.</p>
+<p>In fact, in the case of dominoes, a much harder problem is the clumsy
+packing problem: what is the minimum number of edges in a maximal
+matching of the <span class="math inline">\(n \times n\)</span> grid
+graph? The diagram in <a class="booklink" href="#fig:clumsy-dominoes"
+data-reference-type="ref" data-reference="fig:clumsy-dominoes">Figure 13.3</a>
+shows a construction found by Gyárfás, Lehel, and Tuza in 1988 <span class="citation" data-cites="Gyarfas88"><a href="../appendix/bibliography.html#ref-Gyarfas88">[46]</a></span>.</p>
+<p>Looking at this example also tells us that the bipartite matching
+problem cannot be solved by a greedy algorithm that selects the first
+edges it sees. We should expect to have to work hard before we find a
+general solution.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="vertex-covers">Vertex covers</h2>
+<p>Here is a new, more abstract example of a bipartite matching problem.
+Let <span class="math inline">\(G\)</span> be the bipartite graph with
+vertices <span class="math inline">\(\{10, 11, \dots, 19\}\)</span> on
+one side, <span class="math inline">\(\{20, 21, \dots, 29\}\)</span> on
+the other side, and edges defined by the following rule: vertices <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are adjacent when they begin with
+different digits and the product <span class="math inline">\(x \cdot
+y\)</span> is divisible by <span class="math inline">\(6\)</span>. A
+diagram of the multiples-of-six graph is shown in <a class="booklink"
+href="#fig:multiples-of-six" data-reference-type="ref"
+data-reference="fig:multiples-of-six">Figure 13.4</a>, though it is a little
+busy in places. What is the largest matching in this graph?</p>
+<details class="qa">
+<summary>Is there a perfect matching in this
+graph?</summary>
+<p>No: vertices <span
+class="math inline">\(11\)</span> and <span
+class="math inline">\(13\)</span> on the top are only adjacent to vertex
+<span class="math inline">\(24\)</span>, so they cannot both be covered
+by a matching.</p>
+</details>
+<details class="qa">
+<summary>Look for a matching greedily: for each of
+the vertices <span class="math inline">\(10, 11, \dots, 19\)</span>,
+match it to the first unused vertex on the other side, if you can. What
+matching do you get?</summary>
+<p>The matching whose edges are <span
+class="math inline">\(\{10,21\}\)</span>, <span
+class="math inline">\(\{11,24\}\)</span>, <span
+class="math inline">\(\{12,20\}\)</span>, <span
+class="math inline">\(\{14,27\}\)</span>, <span
+class="math inline">\(\{15,22\}\)</span>, and <span
+class="math inline">\(\{18,23\}\)</span>.</p>
+</details>
+<figure class="bookfig" id="fig:multiples-of-six">
+<div class="subfigures">
+<img style="width: 56vw; max-width: 448px" src="../images/13-6.png">
+</div>
+<figcaption>The multiples-of-six graph</figcaption>
+</figure>
+<p>We’ve made a good start, but we have a gap: we’ve found a matching
+with <span class="math inline">\(6\)</span> edges, but we can only prove
+that the matching can’t have more than <span
+class="math inline">\(9\)</span> edges. (That is, we’ve ruled out a
+perfect matching with <span class="math inline">\(10\)</span> edges.) We
+either need to find a better solution, or we need to prove a better
+upper bound. Is there a bottleneck—some kind of limited resource that we
+exhaust if we try to find a larger matching?</p>
+<p>Yes! The limited resource is the vertices divisible by <span
+class="math inline">\(3\)</span>. To get a product divisible by <span
+class="math inline">\(6\)</span>, we need both a multiple of <span
+class="math inline">\(2\)</span> and a multiple of <span
+class="math inline">\(3\)</span>, but the multiples of <span
+class="math inline">\(3\)</span> are much harder to come by: they are
+<span class="math inline">\(12, 15, 18, 21, 24\)</span>, and <span
+class="math inline">\(27\)</span>. Every edge in a matching needs to use
+one of these vertices, so there can be at most <span
+class="math inline">\(6\)</span> edges in a matching.</p>
+<p>This argument generalizes.</p>
+<div class="defn">
+<p><strong>Definition 13.5</strong>. <em>A <strong>vertex cover</strong>
+in a graph <span class="math inline">\(G\)</span> is a set of vertices
+<span class="math inline">\(U\subseteq V(G)\)</span> such that every
+edge of <span class="math inline">\(G\)</span> has one or both endpoints
+in <span class="math inline">\(U\)</span>.</em></p>
+</div>
+<p>For example, in the multiples-of-six graph, the set <span
+class="math inline">\(\{12, 15, 18, 21, 24, 27\}\)</span> is a vertex
+cover. It is not the only one. For example, the set of all vertices in a
+graph is guaranteed to be a vertex cover. The hard task is not to find a
+vertex cover, but to find a vertex cover that is as small as
+possible.</p>
+<p>Vertex covers are important because, just as in the example of the
+multiples-of-six graph, we can use them to prove upper bounds on the
+size of a matching:</p>
+<div id="prop:weak-duality" class="prop">
+<p><strong>Proposition 13.4</strong>. <em>If <span
+class="math inline">\(M\)</span> is a matching and <span
+class="math inline">\(U\)</span> is a vertex cover in the same graph
+<span class="math inline">\(G\)</span>, then <span
+class="math inline">\(|E(M)| \le |U|\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Consider the sum <span class="math display">\[\sum_{x
+\in U} \deg_M(u).\]</span> Each term <span
+class="math inline">\(\deg_M(x)\)</span> of this sum is at most <span
+class="math inline">\(1\)</span>, by the definition of a matching, so
+the value of the sum is at most <span
+class="math inline">\(|U|\)</span>: the number of vertices in <span
+class="math inline">\(U\)</span>.</p>
+<p>However, <span class="math inline">\(\deg_M(u)\)</span> counts the
+number of edges of <span class="math inline">\(M\)</span> incident to
+<span class="math inline">\(x\)</span>, so we can also think of the sum
+as counting the number of times any edge of <span
+class="math inline">\(M\)</span> is incident to any vertex of <span
+class="math inline">\(U\)</span>. Each edge of <span
+class="math inline">\(M\)</span> must be incident to at least one vertex
+of <span class="math inline">\(U\)</span>, by the definition of a vertex
+cover, so each edge of <span class="math inline">\(M\)</span>
+contributes at least <span class="math inline">\(1\)</span> to the sum.
+Therefore the sum is at least <span
+class="math inline">\(|E(M)|\)</span> the number of edges in <span
+class="math inline">\(M\)</span>.</p>
+<p>Putting these inequalities together, we conclude that <span
+class="math inline">\(|E(M)| \le |U|\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>Does <a class="booklink"
+href="#prop:weak-duality" data-reference-type="ref"
+data-reference="prop:weak-duality">Proposition 13.4</a> only apply to bipartite
+graphs?</summary>
+<p>No: it is true for any graph.</p>
+</details>
+<p>In a bipartite graph <span class="math inline">\(G\)</span>, however,
+there are two particularly easy examples: if <span
+class="math inline">\((A,B)\)</span> is a bipartition of <span
+class="math inline">\(G\)</span>, then <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are both vertex covers. By
+<a class="booklink" href="#prop:weak-duality" data-reference-type="ref"
+data-reference="prop:weak-duality">Proposition 13.4</a>, there cannot be a matching
+with more than <span class="math inline">\(\min\{|A|, |B|\}\)</span>
+edges; in particular, there can only be a perfect matching if <span
+class="math inline">\(|A| = |B|\)</span>.</p>
+<details class="qa">
+<summary>What does this tell us about the domino
+problem on an <span class="math inline">\(8\times 8\)</span> chessboard
+with two opposite squares removed?</summary>
+<p>A complete <span
+class="math inline">\(8\times 8\)</span> chessboard has <span
+class="math inline">\(32\)</span> squares of each color, but two
+opposite squares have the same color; if they are removed, only <span
+class="math inline">\(30\)</span> squares of that color are left. So at
+most <span class="math inline">\(30\)</span> dominoes can be placed: not
+enough to cover the remaining <span class="math inline">\(62\)</span>
+squares.</p>
+</details>
+<details class="qa">
+<summary>Can you use vertex covers to show that the
+<span class="math inline">\(4 \times 5\)</span> rectangle in <a class="booklink"
+href="#fig:8-rooks" data-reference-type="ref"
+data-reference="fig:8-rooks">Figure 13.1(b)</a> cannot be avoided?</summary>
+<p>Take <span class="math inline">\(U =
+\{\mathsf 5, \mathsf 6, \mathsf 7, \mathsf 8, \mathsf f, \mathsf g,
+\mathsf h\}\)</span>. These four rows and three columns cover the entire
+chessboard except for the highlighted rectangle, showing that at most
+<span class="math inline">\(7\)</span> rooks can be placed outside the
+rectangle.</p>
+</details>
+<p><a class="booklink" href="#prop:weak-duality" data-reference-type="ref"
+data-reference="prop:weak-duality">Proposition 13.4</a> can be used with any matching
+<span class="math inline">\(M\)</span> and any vertex cover <span
+class="math inline">\(U\)</span>. However, if we want to get upper
+bounds on the size of a matching, then the smaller <span
+class="math inline">\(U\)</span> is, the better the bounds we get. To
+get the best upper bound, we should try to find the smallest vertex
+cover possible. However, even for the smallest vertex cover in a graph,
+this bound might not tell us the full truth about matchings.</p>
+<details class="qa">
+<summary>In the complete graph <span
+class="math inline">\(K_{100}\)</span>, how many edges are in the
+largest matching?</summary>
+<p>There are <span
+class="math inline">\(50\)</span>, because a <span
+class="math inline">\(50\)</span>-edge matching covers all <span
+class="math inline">\(100\)</span> vertices: it is perfect.</p>
+</details>
+<details class="qa">
+<summary>In the complete graph <span
+class="math inline">\(K_{100}\)</span>, how many vertices are in the
+smallest vertex cover?</summary>
+<p>There are <span
+class="math inline">\(99\)</span>. We can leave out any one vertex from
+the vertex cover, but a set <span class="math inline">\(U\)</span>
+missing two vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> does not contain either endpoint of the
+edge <span class="math inline">\(xy\)</span>.</p>
+</details>
+<p>It will turn out that in bipartite graphs, the problems of finding
+the largest matching and the smallest vertex cover do “meet in the
+middle”. This is a result known as Kőnig’s theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>), which we will prove in the
+next chapter. Kőnig’s theorem is the reason we are studying matchings in
+bipartite graphs first.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>In the graph shown below, find a matching <span
+class="math inline">\(M\)</span> and a vertex cover <span
+class="math inline">\(U\)</span> with <span class="math inline">\(|M| =
+|U|\)</span>.</p>
+<div class="minifig">
+<img style="width: 25vw; max-width: 200px" src="../images/13-7.png">
+</div></li>
+<li><p>Mathematicians that study arrangements of non-attacking rooks on
+chessboards of various shapes often define an object called the rook
+polynomial. This is a polynomial <span
+class="math inline">\(p(x)\)</span> in which the coefficient of <span
+class="math inline">\(x^k\)</span> is the number of ways to place <span
+class="math inline">\(k\)</span> non-attacking rooks onto the
+chessboard.</p>
+
+<ol type="a">
+<li><p>Compute <span class="math inline">\(a(x)\)</span>, the rook polynomial of a <span class="math inline">\(3\times 3\)</span> chessboard.</p></li>
+<li><p>Compute <span class="math inline">\(b(x)\)</span>, the rook polynomial of a <span class="math inline">\(4\times 4\)</span> chessboard.</p></li>
+<li><p>Prove that the rook polynomial of a <span class="math inline">\(4\times 4\)</span> chessboard with one square missing is <span class="math inline">\(b(x) - x \cdot a(x)\)</span>.</p></li>
+<li><p>Prove that the rook polynomial of only the white squares of an ordinary <span class="math inline">\(8\times 8\)</span> chessboard is <span class="math inline">\(b(x)^2\)</span>.</p></li>
+</ol></li>
+
+<li><p>The “cop-and-highway-robber game”<a href="#fn3"
+class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> is
+played on a bipartite graph. One player (the highway robber) chooses an
+edge of the graph and occupies it for highway robbery. Simultaneously
+and without seeing the edge chosen, the other player (the cop) chooses a
+vertex of that edge to guard. If the cop guards an endpoint of the edge
+chosen by the highway robber, the highway robber gets caught and loses;
+otherwise, the highway robber gets away and wins.</p>
+<p>This is a game, like rock-paper-scissors, where both players need to
+choose their strategy at random; if either player plays predictably,
+then the other player can exploit this.</p>
+<ol type="a">
+<li><p>Suppose that the graph has a matching <span
+class="math inline">\(M\)</span>. Find a strategy for the highway robber
+to win with probability <span class="math inline">\(1 -
+\frac1{|M|}\)</span>, no matter what the cop does.</p></li>
+<li><p>Suppose that the graph has a vertex cover <span
+class="math inline">\(U\)</span>. Find a strategy for the cop to win
+with probability <span class="math inline">\(\frac1{|U|}\)</span>, no
+matter what the highway robber does.</p>
+<p>(Why is this another proof of <a class="booklink"
+href="#prop:weak-duality" data-reference-type="ref"
+data-reference="prop:weak-duality">Proposition 13.4</a>?)</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Prove that when <span class="math inline">\(n\)</span> is a
+multiple of <span class="math inline">\(3\)</span>, it is possible to
+place <span class="math inline">\(\frac13 n^2\)</span> dominoes on an
+<span class="math inline">\(n \times n\)</span> chessboard so that there
+is no more room to place another domino.</p></li>
+<li><p>Prove that whenever dominoes are placed on an <span
+class="math inline">\(n\times n\)</span> chessboard so that there is no
+more room to place another domino, at least <span
+class="math inline">\(\frac13(n^2 - n)\)</span> dominoes must have been
+used.</p></li>
+</ol></li>
+<li><p>Prove that a bipartite graph with minimum degree at least <span
+class="math inline">\(2\)</span> contains a cycle of length at least
+<span class="math inline">\(4\)</span>.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a bipartite graph
+with bipartition <span class="math inline">\((A,B)\)</span>. Prove the
+“bipartite handshake lemma”: <span class="math display">\[\sum_{x \in A}
+\deg(x) = \sum_{x \in B} \deg(x) = |E(G)|.\]</span></p></li>
+<li><p>Coins are placed on several of the squares on an <span
+class="math inline">\(8\times 8\)</span> chessboard (at most one coin
+per square). Every row of the chessboard has the same number of coins on
+it, but every column of the chessboard has a different number of coins
+(possibly <span class="math inline">\(0\)</span>). How many coins are on
+the chessboard?</p></li>
+<li><p>To explore the difference between maximum and maximal matchings,
+consider the following graph (which can be made arbitrarily large):</p>
+<div class="minifig">
+<img style="width: 77vw; max-width: 616px" src="../images/13-8.png">
+</div>
+<ol type="a">
+<li><p>Find a perfect matching in this graph.</p></li>
+<li><p>Find the smallest matching in this graph above which is maximal
+(there is no larger matching that contains all of its edges).</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a graph (not
+necessarily bipartite) and let <span class="math inline">\(M\)</span> be
+a maximal matching in <span class="math inline">\(G\)</span>. Prove that
+<span class="math inline">\(G\)</span> has a vertex cover <span
+class="math inline">\(U\)</span> with <span class="math inline">\(|U| =
+2|E(M)|\)</span>.</p></li>
+<li><p>Prove that the graph in this problem is “as bad as it gets”: there is no graph <span class="math inline">\(G\)</span> with a maximal matching <span class="math inline">\(M\)</span> and a second matching with more than <span class="math inline">\(2|E(M)|\)</span> edges.</p></li>
+</ol></li>
+<li><p>(BMO 2005) The equilateral triangle <span
+class="math inline">\(ABC\)</span> has sides of integer length <span
+class="math inline">\(n\)</span>. The triangle is completely divided (by
+drawing lines parallel to the sides of the triangle) into equilateral
+triangular cells of side length 1.</p>
+<p>A continuous route is chosen, starting inside the cell with vertex
+<span class="math inline">\(A\)</span> and always crossing from one cell
+to another through an edge shared by the two cells. No cell is visited
+more than once. Find, with proof, the greatest number of cells which can
+be visited.</p></li>
+
+<li><p>(Putnam 2025) Alice and Bob play a game with a string of <span class="math inline">\(n\)</span> digits, each of which is restricted to be <span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span>, or <span class="math inline">\(2\)</span>. Initially all the digits are <span class="math inline">\(0\)</span>. A legal move is to add or subtract <span class="math inline">\(1\)</span> from one digit to create a new string that has not appeared before. A player with no legal move loses, and the other player wins. Alice goes first, and the players alternate moves. For each <span class="math inline">\(n \ge 1\)</span>, determine which player has a strategy that guarantees winning.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>In the same “rank” or “file”, if you’re a chess
+purist.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>In graph theory literature, these have no consistent
+name; they can also be called “parts”, or “blocks”, or even “partite
+sets”.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Whose name I made up, inspired by the study of
+cops-and-robbers games on graphs, which are something fancier.<a
+href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 13</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="konig.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

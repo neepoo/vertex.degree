@@ -1,0 +1,11 @@
+{
+	"name": "vertex-degree",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "node -e \"import('node:fs').then(fs=>{fs.mkdirSync('public',{recursive:true});fs.copyFileSync('index.html','public/index.html')})\" && cf deploy ./public"
+	},
+	"devDependencies": {
+		"cf": "^1.0.0-rc.7"
+	}
+}

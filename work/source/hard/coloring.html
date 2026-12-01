@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Graph Coloring - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 19;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Graph Coloring</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 19</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="cliques.html">&larr; Previous</a></li>
+  <li><a href="line.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Graph coloring is one of the iconic problems in graph theory, though
+usually people think of it in the context of coloring maps. This
+application was mentioned in <a class="booklink" href="../beginning/examples.html">Chapter 1</a>, and we will see it in
+detail later, in <a class="booklink" href="../planar/coloring-maps.html">Chapter 24</a>. The
+applications you will see in this chapter are more metaphorical versions
+of coloring—but that’s par for the course in graph theory, which is all
+about representing the world with metaphorical points and metaphorical
+lines.</p>
+<p>I begin this chapter with one upper bound and two lower bounds on
+chromatic number, and I think these are the basics you should know of
+the theory of graph coloring. Meanwhile, <a class="booklink"
+href="#thm:interval-coloring" data-reference-type="ref"
+data-reference="thm:interval-coloring">Theorem 19.4</a> and <a class="booklink"
+href="#thm:mycielski" data-reference-type="ref"
+data-reference="thm:mycielski">Theorem 19.7</a> demonstrate how these basics can
+be used. The motivation for these specific demonstrations is to show you
+an example where the clique bound of <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> is very useful, and
+an example where it’s not at all useful; in either case, I hope that it
+gives you a sense of why the clique number does not necessarily tell us
+the chromatic number.</p>
+<p>Brooks’ theorem (which describes the conditions under which <span
+class="math inline">\(\chi(G) \le \Delta(G)\)</span>) is a common result
+to cover in an introductory graph theory class, but I’ve left it out. I
+have done this because I think seeing it for the first time at this
+point is extraordinarily uncompelling—and I say this as someone who has
+both used the theorem in research and taught a week-long class about
+variants of the theorem. When you just start out learning about graph
+coloring, it is unsatisfying to go to great effort to improve
+<a class="booklink" href="#prop:max-degree-coloring"
+data-reference-type="ref"
+data-reference="prop:max-degree-coloring">Proposition 19.1</a> by a tiny amount. I
+recommend seeing Brooks’ theorem for the first time as a more
+experienced graph theorist, for example by reading “Brooks’ Theorem and
+Beyond” by Cranston and Rabern <span class="citation" data-cites="Cranston15"><a href="../appendix/bibliography.html#ref-Cranston15">[22]</a></span>, which presents a variety of proofs of
+the theorem and its extensions.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="graph-coloring-and-sudoku">Graph coloring and Sudoku</h2>
+<figure class="bookfig" id="fig:sudoku">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:sudoku-puzzle">
+<img style="width: 40vw; max-width: 320px" src="../images/19-1.png">
+<figcaption>A Sudoku puzzle</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:sudoku-graph">
+<img style="width: 40vw; max-width: 320px" src="../images/19-2.png">
+<figcaption>The <span class="math inline">\(4\times 4\)</span> Sudoku
+graph</figcaption>
+</figure>
+</div>
+<figcaption>Sudoku puzzles and graph coloring</figcaption>
+</figure>
+<p>In case you have never encountered a Sudoku puzzle, let me explain
+how they work. <a class="booklink" href="#fig:sudoku-puzzle"
+data-reference-type="ref" data-reference="fig:sudoku-puzzle">Figure 19.1(a)</a>
+shows an example of a Sudoku puzzle. It is a <span
+class="math inline">\(9 \times 9\)</span> grid, with its <span
+class="math inline">\(81\)</span> cells grouped together into <span
+class="math inline">\(9\)</span> boxes. Some of the cells already have
+numbers in them. The objective of the puzzle is to figure out which
+numbers should go in the empty cells! The rule is that in each row, each
+column, and each <span class="math inline">\(3\times 3\)</span> box, the
+nine cells should contain the numbers 1 through 9 in some order.</p>
+<p>For example, the top left corner of <a class="booklink"
+href="#fig:sudoku-puzzle" data-reference-type="ref"
+data-reference="fig:sudoku-puzzle">Figure 19.1(a)</a> could not contain the numbers
+<span class="math inline">\(2, 3, 6, 8\)</span>, because they are
+already present in its <span class="math inline">\(3\times 3\)</span>
+box; it could also not contain the numbers <span
+class="math inline">\(1, 5\)</span> (already present in its row) or
+<span class="math inline">\(9\)</span> (already present in its column).
+The numbers <span class="math inline">\(4\)</span> or <span
+class="math inline">\(7\)</span> have not been ruled out, though only
+one of them is correct; the other would eventually lead to a
+contradiction if you wrote it in, even though there’s no obvious problem
+yet.</p>
+<p>As usual, we would like to turn this logic puzzle into a problem of
+graph theory. The first task is to choose a graph to model it with.
+Although other options exist, for us it will be most convenient to make
+the <span class="math inline">\(81\)</span> cells in the grid be the
+vertices of the Sudoku graph. Make two cells adjacent in this graph if
+they are in the same row, the same column, or the same <span
+class="math inline">\(3 \times 3\)</span> box.</p>
+<details class="qa">
+<summary>How can the rules of Sudoku be expressed
+in terms of the edges of this graph?</summary>
+<p>The goal of Sudoku is now to assign one of
+the numbers 1 through 9 to each vertex of the graph, so that adjacent
+vertices are assigned different numbers.</p>
+</details>
+<p>Since a diagram of this Sudoku graph would look like utter chaos and
+not give you any intuition at all, I have drawn a diagram of the <span
+class="math inline">\(4\times 4\)</span> Sudoku graph in <a class="booklink"
+href="#fig:sudoku-graph" data-reference-type="ref"
+data-reference="fig:sudoku-graph">Figure 19.1(b)</a>. In <span
+class="math inline">\(4\times 4\)</span> Sudoku, the rules are the same,
+except that each row, column, and <span class="math inline">\(2\times
+2\)</span> box has four numbers in it, and the cells are allowed to
+contain the numbers 1 through 4.</p>
+<details class="qa">
+<summary>In <a class="booklink" href="#fig:sudoku-graph"
+data-reference-type="ref" data-reference="fig:sudoku-graph">Figure 19.1(b)</a>, the
+1’s are all entered into the grid (and shown in the graph). In general,
+what can you say about the set of all vertices assigned the number <span
+class="math inline">\(1\)</span> in a Sudoku puzzle?</summary>
+<p>Two adjacent vertices cannot both be
+assigned the number <span class="math inline">\(1\)</span>, so the set
+of vertices with a <span class="math inline">\(1\)</span> must be an
+independent set.</p>
+</details>
+<p>The graph-theoretic rules of Sudoku happen to match a well-studied
+problem in graph theory, which is why I used Sudoku as an example to
+begin this chapter. For historical reasons, rather than assigning every
+vertex a number, we assign every vertex a color. For practical reasons,
+graph theorists are very flexible about what “colors” are. It’s fine to
+say, “We will use the set of colors <span
+class="math inline">\(\{1,2,\dots,9\}\)</span>,” for example, in which
+case the numbers in a Sudoku grid are our colors.</p>
+<div class="defn">
+<p><strong>Definition 19.1</strong>. <em>A <strong>proper
+coloring</strong> (or just <strong>coloring</strong>) of a graph <span
+class="math inline">\(G\)</span> is a function <span
+class="math inline">\(f\colon V(G) \to C\)</span> such that for all
+edges <span class="math inline">\(xy \in E(G)\)</span>, <span
+class="math inline">\(f(x) \ne f(y)\)</span>. The elements of <span
+class="math inline">\(C\)</span> are called colors, but can be any set
+we like.</em></p>
+</div>
+<p>Allow me to justify my terminology. The term “proper coloring” is the
+formal name for a coloring <span class="math inline">\(f\)</span> with
+the condition that <span class="math inline">\(f(x) \ne f(y)\)</span>
+for all edges <span class="math inline">\(xy\)</span>, so that’s what we
+should be using. However, almost every single time we color something in
+this book, we will want a proper coloring. To omit needless words, I
+will simply say “coloring” unless emphasis is needed: for example, when
+we want to check that a coloring <span class="math inline">\(f\)</span>
+really is proper. On the rare occasion where we want a coloring that
+might give the same color to both endpoints of an edge, I will call it
+an <em>improper coloring</em> to emphasize this.</p>
+<p>Back to graph theory! Sometimes it is convenient to think about
+coloring a graph in a different way: not as a function, but as a
+partition. We say that a <strong>color class</strong> of a coloring is a
+set of of all vertices of some color. Every vertex is in exactly one
+color class, so the color classes are a partition of <span
+class="math inline">\(V(G)\)</span>; a coloring is proper if and only if
+the endpoints of every edge are in different color classes.</p>
+<details class="qa">
+<summary>What are the color classes in the solution
+to a Sudoku puzzle?</summary>
+<p>There are <span
+class="math inline">\(9\)</span> of them: for each number from <span
+class="math inline">\(1\)</span> to <span
+class="math inline">\(9\)</span>, the set of all cells containing that
+number is a color class.</p>
+</details>
+<p>The study of graph coloring originated with a very practical coloring
+problem: given a map divided into several regions, how can we color the
+regions so that neighboring regions receive different colors? This is a
+coloring of the <em>graph of adjacencies</em> of the map: its vertices
+are the regions, with an edge between every pair of regions that share a
+border. We will not investigate this problem in detail in this chapter;
+we will return to it in <a class="booklink" href="../planar/coloring-maps.html">Chapter 24</a>, once we know
+more properties of graphs we can obtain from a map.</p>
+<p>One thing is still missing from our definition, however. It is too
+easy to color a graph: just give every vertex its own color! We are not
+very happy with this solution, for the same reason that Sudoku puzzles
+would not be very fun if you could solve them by writing the numbers
+<span class="math inline">\(1, 2, \dots, 81\)</span> in the squares in
+any order. We are more interested in a coloring of a graph if it uses
+fewer colors; here are some definitions to express this.</p>
+<div class="defn">
+<p><strong>Definition 19.2</strong>. <em>A <span
+class="math inline">\(k\)</span>-coloring of <span
+class="math inline">\(G\)</span> is a coloring of <span
+class="math inline">\(G\)</span> in which the set of colors has size
+<span class="math inline">\(k\)</span>. A graph which has a (proper)
+<span class="math inline">\(k\)</span>-coloring is called <strong><span
+class="math inline">\(k\)</span>-colorable</strong>.</em></p>
+<p><em>The <strong>chromatic number</strong> <span
+class="math inline">\(\chi(G)\)</span> is the least value of <span
+class="math inline">\(k\)</span> for which <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-colorable.</em></p>
+</div>
+<details class="qa">
+<summary>The Sudoku graph is <span
+class="math inline">\(9\)</span>-colorable; is it <span
+class="math inline">\(8\)</span>-colorable?</summary>
+<p>No: all <span
+class="math inline">\(9\)</span> vertices in a row (or column, or box)
+must use different colors, so at least <span
+class="math inline">\(9\)</span> vertices are necessary. This is because
+the vertices in a row, column, or box form a clique.</p>
+</details>
+<p>Finding the chromatic number <span
+class="math inline">\(\chi(G)\)</span> is an optimization problem, like
+many we’ve seen before, and there are several observations we can make
+which are common to all optimization problems. (See <a class="booklink" href="../appendix/proof-writing.html">Appendix A</a> for more
+details.) Determining that <span
+class="math inline">\(\chi(G)=k\)</span> always comes down to two steps:
+we must show that <span class="math inline">\(\chi(G)\le k\)</span>, and
+that <span class="math inline">\(\chi(G)\ge k\)</span>. These look like
+similar inequalities, but they’re very different in practice.</p>
+<ul>
+<li><p>Every coloring of a graph <span class="math inline">\(G\)</span>
+gives us an upper bound on <span class="math inline">\(\chi(G)\)</span>:
+a <span class="math inline">\(k\)</span>-coloring of <span
+class="math inline">\(G\)</span> tells us that <span
+class="math inline">\(\chi(G) \le k\)</span>. A single example is a
+proof; it might be hard to find, but it is short.</p></li>
+<li><p>To prove a lower bound <span class="math inline">\(\chi(G) \le
+k\)</span>, we must show that no <span
+class="math inline">\((k-1)\)</span>-colorings of <span
+class="math inline">\(G\)</span> are possible. Unless we think of
+something clever, we must resort to an exhaustive search.</p></li>
+</ul>
+<p>We will see arguments for both lower and upper bounds in this
+chapter; however, the graph coloring problem is a hard one in general,
+so we will not always be able to make the bounds meet.</p>
+<details class="qa">
+<summary>For the clique number <span
+class="math inline">\(\omega(G)\)</span> and the independence number
+<span class="math inline">\(\alpha(G)\)</span>, this is reversed: lower
+bounds are proved by example, and upper bounds need an exhaustive
+argument. Why?</summary>
+<p>Both <span
+class="math inline">\(\omega(G)\)</span> and <span
+class="math inline">\(\alpha(G)\)</span> are maximization problems: we
+are trying to find the largest clique or independent set. When coloring
+a graph, we are trying to use the smallest set of colors: <span
+class="math inline">\(\chi(G)\)</span> is a minimization problem.</p>
+</details>
+<p>That being said, the special case of <span
+class="math inline">\(2\)</span>-coloring is much easier than the
+general case, and we have already encountered it in this book.</p>
+<details class="qa">
+<summary>What name do we already have for <span
+class="math inline">\(2\)</span>-colorable graphs?</summary>
+<p>They are precisely the bipartite graphs!
+The two color classes in a <span
+class="math inline">\(2\)</span>-coloring are precisely the two sides of
+a bipartition.</p>
+</details>
+<p>Intuitively, finding a <span
+class="math inline">\(2\)</span>-coloring is easier because, as soon as
+you give a vertex a color, you eliminate that color as an option for its
+neighbors, leaving only one option for them. This breaks down if a third
+color is available: if you give a vertex a color, its neighbors still
+have two options left.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="greedy-coloring">Greedy coloring</h2>
+<p>Just now, I told you that a single example of a <span
+class="math inline">\(k\)</span>-coloring is enough to prove that a
+graph <span class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-colorable. While that’s true, it’s
+often not good enough from a theoretical point of view, because we want
+to prove general results. To deal with a whole family of graphs and not
+just one graph, we need a strategy for coloring them. From a practical
+point of view, of course, a strategy for coloring graphs is also very
+important.</p>
+<p>The simplest graph coloring algorithm is the greedy coloring
+algorithm. It could be briefly summarized as, “Go through the vertices
+and give each vertex the first color not used on its neighbors.” To make
+the algorithm well-specified, though, so that we know what it does in
+every situation and can use it in proofs, we need to be explicit about
+the choices we’re making.</p>
+<p>First of all, we should give the colors an order, so that the phrase
+“the first color not used” makes sense. It does not matter how we do
+this, because the set of colors does not matter beyond its size. We can
+say that the set of colors is <span
+class="math inline">\(\{1,2,\dots,k\}\)</span> for some <span
+class="math inline">\(k\)</span>, in which case the first unused color
+is just the least unused number. Often, we don’t know how many colors
+we’ll need when we start color, so we can begin by allowing all the
+positive integers, and then narrow down the set of colors to the ones we
+ended up using.</p>
+<figure class="bookfig" id="fig:tree-coloring">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:tree-bad-ordering">
+<img style="width: 42vw; max-width: 336px" src="../images/19-3.png">
+<figcaption>A bad vertex ordering</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:tree-good-ordering">
+<img style="width: 42vw; max-width: 336px" src="../images/19-4.png">
+<figcaption>A good vertex ordering</figcaption>
+</figure>
+</div>
+<figcaption>Two ways to order the vertices of a tree before coloring it
+greedily</figcaption>
+</figure>
+<p>More importantly, we should give the vertices an order: the order in
+which we color them. This choice is vitally important to the outcome.
+Consider the two diagrams in <a class="booklink" href="#fig:tree-coloring"
+data-reference-type="ref" data-reference="fig:tree-coloring">Figure 19.2</a>,
+which show the same tree (or isomorphic trees). Of course, we know that
+the tree is <span class="math inline">\(2\)</span>-colorable, because
+all trees are bipartite—but the greedy algorithm doesn’t know!</p>
+<details class="qa">
+<summary>What happens if you greedily color the
+vertices of the tree by going left to right in <a class="booklink"
+href="#fig:tree-bad-ordering" data-reference-type="ref"
+data-reference="fig:tree-bad-ordering">Figure 19.2(a)</a>?</summary>
+<p>The colors used will be <span
+class="math inline">\(1, 2, 1, 3, 1, 2, 1, 4\)</span> in that order; we
+use <span class="math inline">\(4\)</span> colors.</p>
+</details>
+<details class="qa">
+<summary>What happens if you greedily color the
+vertices of the tree by going left to right in <a class="booklink"
+href="#fig:tree-good-ordering" data-reference-type="ref"
+data-reference="fig:tree-good-ordering">Figure 19.2(b)</a>?</summary>
+<p>The colors used will be <span
+class="math inline">\(1, 2, 1, 2, 1, 2, 1, 2\)</span> in that order; we
+use <span class="math inline">\(2\)</span> colors.</p>
+</details>
+<p>In the practice problems at the end of this chapter, I will ask a few
+more questions about these examples. To summarize, if the vertices are
+ordered badly, then the greedy algorithm can color even a tree with
+arbitrarily many colors. However, if you know an optimal way to color a
+graph ahead of time, you can always convince the greedy algorithm to do
+just as well. Finding a good way to order the vertices without knowing
+the answer in advance is the hard part.</p>
+<p>Even if we don’t have a good idea for how to order the vertices,
+though, there are some worst-case guarantees.</p>
+<div id="prop:max-degree-coloring" class="prop">
+<p><strong>Proposition 19.1</strong>. <em>Any graph <span
+class="math inline">\(G\)</span> with maximum degree <span
+class="math inline">\(\Delta(G)\)</span> is <span
+class="math inline">\((\Delta(G)+1)\)</span>-colorable.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Give the vertex set <span
+class="math inline">\(V(G)\)</span> an arbitrary order <span
+class="math inline">\(x_1, x_2, \dots, x_n\)</span>, and color <span
+class="math inline">\(G\)</span> using the greedy algorithm, using the
+positive integers as the set of colors.</p>
+<p>For each <span class="math inline">\(i\)</span>, when the greedy
+algorithm gets to vertex <span class="math inline">\(x_i\)</span>, that
+vertex has at most <span class="math inline">\(\Delta(G)\)</span>
+neighbors among <span class="math inline">\(x_1, x_2, \dots,
+x_{i-1}\)</span>. At most <span class="math inline">\(\Delta(G)\)</span>
+different colors can be represented on those neighbors. Therefore, at
+least one of the colors <span class="math inline">\(1, 2, \dots,
+\Delta(G)+1\)</span> does not appear on any of <span
+class="math inline">\(x_i\)</span>’s neighbors.</p>
+<p>The greedy algorithm will never use a number higher than <span
+class="math inline">\(\Delta(G)+1\)</span> if a lower one is available,
+so it will give <span class="math inline">\(x_i\)</span> some color from
+the set <span class="math inline">\(\{1, 2, \dots,
+\Delta(G)+1\}\)</span>. This is true for each <span
+class="math inline">\(i\)</span>, so at the end, the greedy algorithm
+has found a coloring using at most <span
+class="math inline">\(\Delta(G)+1\)</span> colors. ◻</p>
+</div>
+<p>The bound of <a class="booklink" href="#prop:max-degree-coloring"
+data-reference-type="ref"
+data-reference="prop:max-degree-coloring">Proposition 19.1</a> is better than having
+no bound at all, but it’s not very good. However, that does not mean
+that the greedy algorithm is no good! In this chapter and later in the
+book, we will see examples where we can deduce better upper bounds from
+the greedy algorithm for specific families of graphs. To do this, we
+will use the structure of those graphs to come up with a better ordering
+of the vertices.</p>
+<p>(Of course, there are also proofs based on more sophisticated
+algorithms.)</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="two-lower-bounds">Two lower bounds</h2>
+<p>If we want to know the chromatic number of any graph for certain,
+it’s not enough to find a coloring: we must also prove that we used the
+least number of colors possible. To do this, we need lower bounds.</p>
+<p>Unfortunately, a typical answer to why a graph is not <span
+class="math inline">\(7\)</span>-colorable (for example) might be, “We
+tried all possible ways to color the vertices, by making guesses and
+backtracking and trying something else when they were wrong, and never
+arrived at a <span class="math inline">\(7\)</span>-coloring of the
+entire graph.” State-of-the-art techniques might combine this with a
+sequence of partial deductions of a standard type, but these are outside
+the scope of this textbook and can still be exponentially long in some
+cases.</p>
+<p>In order to make something resembling progress, we will need to lower
+our standards considerably. First, we will accept lower bounds that are
+often far from the truth, in the hope that sometimes they will still
+help us. Second, we will accept lower bounds that are themselves
+difficult to find, as long as they provide us with a short proof of a
+lower bound. This is more useful in theoretical problems, where we can
+generalize that proof to deal with a family of graphs at once.</p>
+<p>To arrive at the first such lower bound, we begin by asking: what’s
+the most straightforward graph that requires <span
+class="math inline">\(k\)</span> colors? It is the complete graph <span
+class="math inline">\(K_k\)</span>: its <span
+class="math inline">\(k\)</span> vertices are all adjacent, so all of
+them need different colors.</p>
+<p>Moreover, if a large graph <span class="math inline">\(G\)</span>
+contains a copy of <span class="math inline">\(K_k\)</span> inside it,
+then we know that <span class="math inline">\(\chi(G) \ge k\)</span> as
+well. Even the copy of <span class="math inline">\(K_k\)</span> inside
+<span class="math inline">\(G\)</span> needs <span
+class="math inline">\(k\)</span> colors: coloring the other vertices can
+only make things worse. (In general, if <span
+class="math inline">\(H\)</span> is a subgraph of <span
+class="math inline">\(G\)</span>, then <span
+class="math inline">\(\chi(G) \ge \chi(H)\)</span>, because to color
+<span class="math inline">\(G\)</span>, we must first color <span
+class="math inline">\(H\)</span>.)</p>
+<p>Copies of <span class="math inline">\(K_k\)</span> inside <span
+class="math inline">\(G\)</span> correspond to <span
+class="math inline">\(k\)</span>-vertex cliques. The size of the largest
+clique in <span class="math inline">\(G\)</span> is the clique number
+<span class="math inline">\(\omega(G)\)</span>. We conclude:</p>
+<div id="prop:coloring-omega-bound" class="prop">
+<p><strong>Proposition 19.2</strong>. <em>For any graph <span
+class="math inline">\(G\)</span>, <span class="math inline">\(\chi(G)
+\ge \omega(G)\)</span>.</em></p>
+</div>
+<p>To be honest, I suspect that I don’t need to work hard to prove to
+you that <a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> is true. The
+difficult thing for most people to accept—and we will see later in this
+book that this has been difficult for serious mathematicians as well as
+beginners in graph theory—is that <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> does not tell us
+everything: that <span class="math inline">\(\chi(G)\)</span> is not
+always equal to <span class="math inline">\(\omega(G)\)</span>.</p>
+<p>To see why this is true, we can start by understanding when <span
+class="math inline">\(\chi(G)\ge 3\)</span>, because another way to say
+“<span class="math inline">\(\chi(G) \ge 3\)</span>” is “<span
+class="math inline">\(G\)</span> is not bipartite”, and we already know
+a lot about bipartite graphs.</p>
+<details class="qa">
+<summary>What does <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> say about when a
+graph is not bipartite?</summary>
+<p>It says that <span
+class="math inline">\(\chi(G) \ge 3\)</span> whenever <span
+class="math inline">\(\omega(G) \ge 3\)</span>: that <span
+class="math inline">\(G\)</span> is not bipartite whenever <span
+class="math inline">\(G\)</span> contains a copy of <span
+class="math inline">\(K_3\)</span>.</p>
+</details>
+<details class="qa">
+<summary>What do we already know about subgraphs
+that mean a graph is not bipartite?</summary>
+<p>By <a class="booklink" href="../matchings/bipartite.html#thm:odd-cycles">Theorem 13.1</a>, such subgraphs are
+copies of <span class="math inline">\(C_3, C_5, C_7, C_9,
+\dots\)</span>: cycles of odd length.</p>
+</details>
+<p>Of these graphs, <span class="math inline">\(C_3\)</span> is
+isomorphic to <span class="math inline">\(K_3\)</span>: in both cases,
+we have three vertices, and any two are adjacent. So we might say that
+<a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> identifies the
+smallest fundamental non-bipartite graph, but misses all the rest.</p>
+<p>For a higher number of colors, the reality is even more complicated,
+and <a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> is even more of an
+oversimplification. Still, it is a useful lower bound that is often
+correct in practice.</p>
+<p>What else can we use?</p>
+<p>The independence number <span
+class="math inline">\(\alpha(G)\)</span> is the exact opposite of the
+clique number <span class="math inline">\(\omega(G)\)</span>: it is the
+size of the largest set of vertices with no edges between them. So it
+may seem surprising that the independence number can also help us put
+lower bounds on the chromatic number.</p>
+<figure class="bookfig" id="fig:color-classes">
+<div class="subfigures" style="align-items: center;">
+<img style="width: 14vw; max-width: 112px" src="../images/19-5.png"> = <img style="width: 12vw; max-width: 96px" src="../images/19-6.png"> + <img style="width: 13vw; max-width: 104px" src="../images/19-7.png"> + <img style="width: 13vw; max-width: 104px" src="../images/19-8.png">
+</div>
+<figcaption>A <span class="math inline">\(3\)</span>-coloring of a graph
+viewed as a partition into color classes</figcaption>
+</figure>
+<p>To see the connection, we switch to thinking of a coloring as a
+partition into color classes; <a class="booklink" href="#fig:color-classes"
+data-reference-type="ref" data-reference="fig:color-classes">Figure 19.3</a>
+shows an example of such a partition. We started with the definition
+that a coloring is proper when the endpoints of any edge are in
+different color classes; however, another way to say this is that no two
+vertices in the same color class are adjacent. In other words, a
+coloring is proper if and only if every color class is an independent
+set.</p>
+<p>The independence number <span
+class="math inline">\(\alpha(G)\)</span> tells us how big such color
+classes can get, and we can use this to deduce another lower bound on
+the chromatic number of <span class="math inline">\(G\)</span>.</p>
+<div id="prop:coloring-alpha-bound" class="prop">
+<p><strong>Proposition 19.3</strong>. <em>For any <span
+class="math inline">\(n\)</span>-vertex graph <span
+class="math inline">\(G\)</span>, <span class="math inline">\(\chi(G)
+\ge \frac{n}{\alpha(G)}\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The independence number <span
+class="math inline">\(\alpha(G)\)</span> is the largest number of
+vertices in any independent set, so in particular every color class in a
+<span class="math inline">\(k\)</span>-coloring has at most <span
+class="math inline">\(\alpha(G)\)</span> vertices. Together, the <span
+class="math inline">\(k\)</span> color classes contain at most <span
+class="math inline">\(k \cdot \alpha(G)\)</span> vertices. Every vertex
+must be in one of the color classes, so if there are <span
+class="math inline">\(n\)</span> vertices, then <span
+class="math inline">\(k \cdot \alpha(G) \ge n\)</span>. Rearranging, we
+get <span class="math inline">\(k \ge
+\frac{n}{\alpha(G)}\)</span>. ◻</p>
+</div>
+<p>If <a class="booklink" href="#prop:coloring-alpha-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-alpha-bound">Proposition 19.3</a> and not
+<a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> is the reason why the
+chromatic number of a graph is large, then this could be a very subtle
+reason. We might not notice, when coloring a small portion of the graph,
+that there is a problem; the effect of having no large independent sets
+is only noticeable when we look at the graph as a whole.</p>
+<p>But is this scenario actually possible? Are there graphs <span
+class="math inline">\(G\)</span> where the independence number, and not
+the clique number, controls <span
+class="math inline">\(\chi(G)\)</span>?</p>
+<p>In fact, not only do such graphs exist, but they are very common. In
+<a class="booklink" href="../hard/cliques.html">Chapter 18</a>, we explored what happens
+when a graph on <span class="math inline">\(1 000 000\)</span> vertices
+is constructed by flipping coins to for each possible edge to decide if
+we include it. We discovered that it is extremely unlikely for this
+graph to have cliques or independent sets with more than <span
+class="math inline">\(40\)</span> vertices.</p>
+<details class="qa">
+<summary>What would <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> tell us about such a
+graph?</summary>
+<p>If there are no cliques with more than
+<span class="math inline">\(40\)</span> vertices, the best we could hope
+is a lower bound of <span class="math inline">\(\chi(G) \ge 40\)</span>,
+and we might not even be able to get that.</p>
+</details>
+<details class="qa">
+<summary>What would <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-alpha-bound">Proposition 19.3</a> tell us about such a
+graph?</summary>
+<p>If there are <span class="math inline">\(1
+000 000\)</span> vertices, but there are no independent sets of more
+than <span class="math inline">\(40\)</span> vertices, then at least
+<span class="math inline">\(\frac{1 000 000}{40} = 25 000\)</span>
+colors are needed in a coloring.</p>
+</details>
+<p>By flipping a coin for every edge, we make every <span
+class="math inline">\(1 000 000\)</span>-vertex graph equally likely.
+This means that, if something is true with a very high probability for
+this random graph, it is true for almost all <span
+class="math inline">\(1 000 000\)</span>-vertex graphs. In other words,
+<span class="math inline">\(\chi(G)\)</span> is much larger than <span
+class="math inline">\(\omega(G)\)</span> for almost all of these
+graphs!</p>
+<p>This does not mean, however, that <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> is useless. While
+random graphs are a good source of examples, they do not actually
+reflect most graphs we study: if a graph is interesting to us, there is
+a good chance that it is atypical somehow. This example does not tell
+the whole story.</p>
+<p>In the rest of this chapter, we will see some alternative scenarios:
+a class of graphs in which the lower bound of <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> always gives the
+chromatic number exactly, and class of graphs in which the chromatic
+number is much larger than both of our lower bounds.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="coloring-interval-graphs">Coloring interval graphs</h2>
+<p>In <a class="booklink" href="../hard/cliques.html">Chapter 18</a>, we introduced interval
+graphs: graphs obtained from a collection of intervals, with an edge
+between vertices whenever the intervals overlap. These are a nice
+application of graph coloring for two reasons: first, coloring interval
+graphs has useful practical applications, and second, it is easier than
+the general graph coloring problem.</p>
+<p>First, on the applications. Suppose that the intervals we use to
+build an interval graph are the start and end times of events: this is
+the setting we looked at in <a class="booklink" href="../hard/cliques.html">Chapter 18</a>.
+We previously said that both cliques and independent sets have meaning
+in this setting: cliques are sets of events all happening at the same
+time, and independent sets are sets of events that don’t conflict with
+each other.</p>
+<details class="qa">
+<summary>Actually, there’s a subtlety: by
+definition, a clique is a set of events where every pair has an overlap,
+but does this mean that there’s a single point in time when all events
+in the clique overlap?</summary>
+<p>Yes; to see this, take a clique of events,
+let <span class="math inline">\(a\)</span> be the first of these events
+to end, and let <span class="math inline">\(z\)</span> be the of these
+events to start. Events <span class="math inline">\(a\)</span> and <span
+class="math inline">\(z\)</span> must overlap, because they’re part of a
+clique together. At any time in that overlap, all events in the clique
+have started (because even <span class="math inline">\(z\)</span> has
+started) but none have ended (because even <span
+class="math inline">\(a\)</span> hasn’t ended).</p>
+</details>
+<p>The chromatic number of an interval graph is also a useful quantity.
+Suppose we want to pick locations for the events. Two events happening
+at the same time should be in different locations. At the same time, we
+would like to use as few locations as possible: this makes it easier to
+go from one event to another, and we might also have a limited number of
+locations available. Choosing locations for the events is exactly a
+graph coloring problem, where the locations are the colors; <a class="booklink"
+href="#fig:interval-coloring" data-reference-type="ref"
+data-reference="fig:interval-coloring">Figure 19.4</a> shows a coloring of an
+interval graph, and the corresponding solution to the scheduling problem
+for the intervals.</p>
+<figure class="bookfig" id="fig:interval-coloring">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:interval-graph-coloring">
+<img style="width: 30vw; max-width: 240px" src="../images/19-9.png">
+<figcaption>A coloring of an interval graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:colored-intervals">
+<img style="width: 38vw; max-width: 304px" src="../images/19-10.png">
+<figcaption>Solving the scheduling problem</figcaption>
+</figure>
+</div>
+<figcaption>Coloring an interval graph</figcaption>
+</figure>
+<p>The same model can be useful in situations where the scheduling is
+more metaphorical. For example, graph coloring can be used in the
+register allocation problem in computer science <span class="citation" data-cites="Chaitin81"><a href="../appendix/bibliography.html#ref-Chaitin81">[15]</a></span>. Here, we want to assign the variables
+used by a program to a limited supply of memory locations called
+registers (if possible); however, two variables cannot be assigned to
+the same register if they are in use at the same time. In simple
+settings, the graph that represent conflicts between the variables
+becomes an interval graph, and the assignment to registers is a coloring
+of that interval graph.<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></p>
+<p>The interesting thing about coloring interval graphs is that the
+complexity I alluded to in previous sections is almost not present. The
+greedy algorithm is enough to color them optimally, and the lower bound
+of <a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> gives the exact
+chromatic number, with no funny business.</p>
+<div id="thm:interval-coloring" class="theorem">
+<p><strong>Theorem 19.4</strong>. <em>If <span
+class="math inline">\(G\)</span> is an interval graph, then <span
+class="math inline">\(\chi(G) = \omega(G)\)</span>. Moreover, if the
+greedy algorithm is given the vertices of <span
+class="math inline">\(G\)</span> in order of the starting points of the
+intervals, then it will use only <span
+class="math inline">\(\omega(G)\)</span> colors.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The second half of the statement of the theorem is
+actually all we need to prove. If the greedy algorithm uses only <span
+class="math inline">\(\omega(G)\)</span> colors, then <span
+class="math inline">\(\chi(G) \le \omega(G)\)</span>; however, by
+<a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a>, <span
+class="math inline">\(\chi(G) \ge \omega(G)\)</span>, so the two must be
+equal.</p>
+<p>Let’s consider an iteration of the greedy algorithm in which it must
+color a vertex <span class="math inline">\(x\)</span> associated to
+interval <span class="math inline">\([a,b]\)</span>. To see which colors
+the algorithm cannot use, we look at the neighbors of <span
+class="math inline">\(x\)</span> that already have a color. What are
+these neighbors? They correspond to intervals that have an overlap
+with <span class="math inline">\([a,b]\)</span>, but have starting
+points less than <span class="math inline">\(a\)</span>.</p>
+<p>In order to overlap <span class="math inline">\([a,b]\)</span>, these
+intervals must contain the point <span class="math inline">\(a\)</span>.
+This means that they all overlap each other, too! In fact, <span
+class="math inline">\(x\)</span> and the neighbors of <span
+class="math inline">\(x\)</span> already given a color must form a
+clique: call this clique <span class="math inline">\(Q\)</span>.</p>
+<p>There are <span class="math inline">\(|Q|-1\)</span> neighbors of
+<span class="math inline">\(x\)</span> that have already been colored,
+because the last element of <span class="math inline">\(Q\)</span> is
+<span class="math inline">\(x\)</span> itself. Therefore at most <span
+class="math inline">\(|Q|-1\)</span> colors are ruled out for <span
+class="math inline">\(x\)</span>, and the greedy algorithm will be able
+to give <span class="math inline">\(x\)</span> one of the first <span
+class="math inline">\(|Q|\)</span> colors on its list.</p>
+<p>The clique <span class="math inline">\(Q\)</span> can be bigger or
+smaller depending on <span class="math inline">\(x\)</span>, but in all
+cases, <span class="math inline">\(|Q| \le \omega(G)\)</span> by
+definition of the clique number. Therefore the greedy algorithm always
+uses one of the first <span class="math inline">\(\omega(G)\)</span>
+colors on the list, completing the proof. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="mycielski-graphs">Mycielski graphs</h2>
+<p>We have already seen that in a randomly chosen graph, the chromatic
+number can be much higher than the clique number. But the truth is even
+worse than this: it is possible to increase the chromatic number
+arbitrarily high while the clique number does not grow at all, and find
+graphs where both <a class="booklink" href="#prop:coloring-omega-bound"
+data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> and <a class="booklink"
+href="#prop:coloring-alpha-bound" data-reference-type="ref"
+data-reference="prop:coloring-alpha-bound">Proposition 19.3</a> drastically
+underestimate the chromatic number!</p>
+<p>One method for doing this is a construction found in 1955 by Jan
+Mycielski <span class="citation" data-cites="Mycielski55"><a href="../appendix/bibliography.html#ref-Mycielski55">[77]</a></span>. We
+will first see it as an operation on graphs: a graph that transforms a
+graph <span class="math inline">\(G\)</span> into its Mycielskian <span
+class="math inline">\(M(G)\)</span>, increasing its chromatic number but
+not its clique number. Then, the sequence of Mycielski graphs is
+obtained by applying this operation over and over again.</p>
+<p>The <em>Mycielskian</em> <span class="math inline">\(M(G)\)</span> of
+a graph <span class="math inline">\(G\)</span> is constructed in three
+steps:</p>
+<ol>
+<li><p>Start with a copy of <span class="math inline">\(G\)</span>. (I
+will call the vertices in this copy of <span
+class="math inline">\(G\)</span> the <em>original vertices</em>, for
+ease of reference.)</p></li>
+<li><p>For each original vertex <span class="math inline">\(x\)</span>,
+add a new vertex <span class="math inline">\(x&#39;\)</span> adjacent to
+the same original vertices as <span class="math inline">\(x\)</span>. (I
+will call <span class="math inline">\(x&#39;\)</span> a <em>shadow
+vertex</em>: the shadow of <span class="math inline">\(x\)</span>.) No
+edges are added between the shadow vertices.</p></li>
+<li><p>Finally, add one more vertex (which I will call the <em>final
+vertex</em>) adjacent to all the shadow vertices.</p></li>
+</ol>
+<p><a class="booklink" href="#fig:mycielskian" data-reference-type="ref"
+data-reference="fig:mycielskian">Figure 19.5</a> illustrates this construction
+in an example. I should note that the terms “original vertices”, “shadow
+vertices”, and “final vertex” are made up by me; there’s no standard
+terminology.</p>
+<figure class="bookfig" id="fig:mycielskian">
+<div class="subfigures">
+<img style="width: 59vw; max-width: 472px" src="../images/19-11.png">
+</div>
+<figcaption>The Mycielskian of a graph</figcaption>
+</figure>
+<p>The first objective of this definition is to avoid increasing the
+clique number: we want <span class="math inline">\(\omega(M(G))\)</span>
+to stay equal to <span class="math inline">\(\omega(G)\)</span>.
+Technically, this is violated when <span
+class="math inline">\(G\)</span> has no edges: then <span
+class="math inline">\(\omega(G)=1\)</span>, but <span
+class="math inline">\(M(G)\)</span> will gain some edges when the final
+vertex is added, so <span class="math inline">\(\omega(M(G))=2\)</span>.
+However, it will be true in all other cases.</p>
+<div id="lemma:mycielski-omega" class="lemma">
+<p><strong>Lemma 19.5</strong>. <em>For all graphs <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(\omega(G) \ge 2\)</span>, <span
+class="math inline">\(\omega(M(G)) = \omega(G)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We do not know anything about cliques formed by the
+original vertices: these are cliques that already existed in <span
+class="math inline">\(G\)</span>. In particular, because <span
+class="math inline">\(M(G)\)</span> contains a copy of <span
+class="math inline">\(G\)</span>, <span
+class="math inline">\(\omega(M(G))\)</span> is at least <span
+class="math inline">\(\omega(G)\)</span>: every clique in <span
+class="math inline">\(G\)</span> can also be found in <span
+class="math inline">\(M(G)\)</span>. It will also be possible that <span
+class="math inline">\(M(G)\)</span> has new large cliques—but we will
+show that none of these are bigger than cliques <span
+class="math inline">\(G\)</span> already had.</p>
+<p>To see this, suppose that <span class="math inline">\(Q\)</span> is a
+clique in <span class="math inline">\(M(G)\)</span>. If <span
+class="math inline">\(|Q| \le 2\)</span>, then we know that <span
+class="math inline">\(|Q| \le \omega(G)\)</span> because we assumed
+<span class="math inline">\(\omega(G) \ge 2\)</span>, so we may assume
+that <span class="math inline">\(Q\)</span> contains at least <span
+class="math inline">\(3\)</span> vertices.</p>
+<details class="qa">
+<summary>Can <span class="math inline">\(Q\)</span>
+contain the final vertex?</summary>
+<p>No, because none of the neighbors of the
+final vertex are adjacent to each other.</p>
+</details>
+<details class="qa">
+<summary>Can <span class="math inline">\(Q\)</span>
+contain any shadow vertices?</summary>
+<p>Yes, but at most one: no two shadow
+vertices are adjacent, so <span class="math inline">\(C\)</span> cannot
+contain two or more shadow vertices.</p>
+</details>
+<p>If <span class="math inline">\(Q\)</span> contains no shadow vertices
+at all, we are not interested: it’s contained in a copy of <span
+class="math inline">\(G\)</span>, therefore <span
+class="math inline">\(|Q| \le \omega(G)\)</span>. So suppose <span
+class="math inline">\(Q\)</span> contains the original vertices <span
+class="math inline">\(x_1, x_2, \dots, x_{k-1}\)</span> and the shadow
+vertex <span class="math inline">\(x_k&#39;\)</span>: the shadow of
+<span class="math inline">\(x_k\)</span>. Since the original vertex
+<span class="math inline">\(x_k\)</span> is not adjacent to its
+shadow <span class="math inline">\(x_k&#39;\)</span>, we know that <span
+class="math inline">\(x_k \notin Q\)</span>.</p>
+<p>By the construction of <span class="math inline">\(x_k&#39;\)</span>,
+among the original vertices, it has only the neighbors that <span
+class="math inline">\(x_k\)</span> does: since <span
+class="math inline">\(x_k&#39;\)</span> is adjacent to <span
+class="math inline">\(x_1, x_2, \dots, x_{k-1}\)</span>, we know <span
+class="math inline">\(x_k\)</span> must be adjacent to them, as well.
+Therefore <span class="math inline">\(\{x_1, x_2, \dots, x_k\}\)</span>
+is also a clique, and it has the same number of vertices as <span
+class="math inline">\(Q\)</span>.</p>
+<p>However, <span class="math inline">\(\{x_1, x_2, \dots,
+x_k\}\)</span> consists solely of original vertices, so it can have at
+most <span class="math inline">\(\omega(G)\)</span> vertices! This means
+that <span class="math inline">\(|Q| \le \omega(G)\)</span> as well.</p>
+<p>We’ve now established the inequality <span class="math inline">\(|Q|
+\le \omega(G)\)</span> for all cliques <span
+class="math inline">\(Q\)</span> in <span
+class="math inline">\(M(G)\)</span>, so we conclude that <span
+class="math inline">\(\omega(M(G)) \le \omega(G)\)</span>. This
+concludes the proof. ◻</p>
+</div>
+<p>The most interesting case of <a class="booklink" href="#lemma:mycielski-omega"
+data-reference-type="ref" data-reference="lemma:mycielski-omega">Lemma 19.5</a>
+is when <span class="math inline">\(\omega(G) = 2\)</span>. (Such graphs
+are sometimes called triangle-free graphs.) In this case, the graphs
+<span class="math inline">\(M(G)\)</span>, <span
+class="math inline">\(M(M(G))\)</span>, and so on all have clique number
+<span class="math inline">\(2\)</span> as well: the least clique number
+that a graph with edges can have.</p>
+<p>Meanwhile, the chromatic number of <span
+class="math inline">\(G\)</span> ticks up!</p>
+<div id="lemma:mycielski-chi" class="lemma">
+<p><strong>Lemma 19.6</strong>. <em>For all graphs <span
+class="math inline">\(G\)</span>, <span class="math inline">\(\chi(M(G))
+= \chi(G)+1\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Here, we are expressing the solution to one
+optimization problem (the chromatic number of <span
+class="math inline">\(M(G)\)</span>) in terms of the solution to another
+optimization problem (the chromatic number of <span
+class="math inline">\(G\)</span>), so it’s worth thinking carefully
+about what we need to prove.</p>
+<p>To show that <span class="math inline">\(\chi(M(G)) \le
+\chi(G)+1\)</span>, we need to show that <span
+class="math inline">\(M(G)\)</span> has a coloring with <span
+class="math inline">\(\chi(G)+1\)</span> colors. But we don’t need to
+come up with the coloring of <span class="math inline">\(M(G)\)</span>
+from scratch: by definition of the chromatic number, we know that <span
+class="math inline">\(G\)</span> has a <span
+class="math inline">\(\chi(G)\)</span>-coloring, and we can use such a
+coloring to help us.</p>
+<p>We might imagine that to show that <span
+class="math inline">\(\chi(M(G)) \ge \chi(G)+1\)</span>, we need to show
+that <span class="math inline">\(M(G)\)</span> cannot be colored with
+fewer colors, but proofs of impossibility are tricky: the paradigm of
+turning one coloring into another is much friendlier. So we rewrite this
+inequality as <span class="math inline">\(\chi(G) \le
+\chi(M(G))-1\)</span>, and now we’re once again proving an upper bound
+on a chromatic number. We need to show that <span
+class="math inline">\(G\)</span> has a coloring with <span
+class="math inline">\(\chi(M(G))-1\)</span> colors, and in the process,
+we may use a <span class="math inline">\(\chi(M(G))\)</span>-coloring of
+<span class="math inline">\(M(G)\)</span>.</p>
+<p>With the strategy talk out of the way, we can go on to the proof.</p>
+<p>For the first step… I don’t like phrases like, “The obvious thing
+will work,” because what’s obvious and what isn’t depends on your
+experience. But the obvious thing will work. It’s okay if it doesn’t
+feel obvious yet; use it to train your intuition so that future
+arguments like it will be be more intuitive.</p>
+<p>We start with a coloring of <span class="math inline">\(G\)</span>
+using <span class="math inline">\(\chi(G)\)</span> colors. We would like
+to color <span class="math inline">\(M(G)\)</span> using only one more
+color than that. Since <span class="math inline">\(M(G)\)</span> starts
+with a copy of <span class="math inline">\(G\)</span> inside it, the
+natural thing to do is to give every original vertex the same color as
+in the <span class="math inline">\(\chi(G)\)</span>-coloring of <span
+class="math inline">\(G\)</span>. Next, for each original vertex <span
+class="math inline">\(x\)</span>, give its shadow <span
+class="math inline">\(x&#39;\)</span> the same color as <span
+class="math inline">\(x\)</span>: this is guaranteed to work, because
+the vertices adjacent to <span class="math inline">\(x&#39;\)</span> are
+all original vertices adjacent to <span
+class="math inline">\(x\)</span>, so none of them can have the same
+color as <span class="math inline">\(x\)</span>. For the final vertex,
+use a new color we haven’t used yet.</p>
+<p>The second step is harder. Let <span class="math inline">\(k =
+\chi(M(G))\)</span>, so that there is a <span
+class="math inline">\(k\)</span>-coloring of <span
+class="math inline">\(M(G)\)</span>. We would like a coloring of <span
+class="math inline">\(G\)</span> using only <span
+class="math inline">\(k-1\)</span> colors. Inside our coloring of <span
+class="math inline">\(M(G)\)</span>, there is a coloring of <span
+class="math inline">\(G\)</span>… but it may well use all <span
+class="math inline">\(k\)</span> colors. <a class="booklink"
+href="#fig:m(g)-coloring" data-reference-type="ref"
+data-reference="fig:m(g)-coloring">Figure 19.6(a)</a> shows an example, using the
+same <span class="math inline">\(M(G)\)</span> as in <a class="booklink"
+href="#fig:mycielskian" data-reference-type="ref"
+data-reference="fig:mycielskian">Figure 19.5</a>.</p>
+<figure class="bookfig" id="fig:mycielski-coloring">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:m(g)-coloring">
+<img style="width: 38vw; max-width: 304px" src="../images/19-12.png">
+<figcaption>A proper coloring of <span
+class="math inline">\(M(G)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:m(g)-modified">
+<img style="width: 38vw; max-width: 304px" src="../images/19-13.png">
+<figcaption>An improper coloring of <span
+class="math inline">\(M(G)\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Going from a <span class="math inline">\(k\)</span>-coloring
+of <span class="math inline">\(M(G)\)</span> to a <span
+class="math inline">\((k-1)\)</span>-coloring of <span
+class="math inline">\(G\)</span></figcaption>
+</figure>
+<p>We want to modify this coloring so that it only uses <span
+class="math inline">\(k-1\)</span> colors on the original vertices.
+Motivated by our first step, we would like the color used on the final
+vertex (let <span class="math inline">\(c\)</span> be this color) to be
+the color we get rid of. It’s a problem if any of the original vertices
+have color <span class="math inline">\(c\)</span>; to “fix” it, whenever
+an original vertex <span class="math inline">\(x\)</span> is assigned
+color <span class="math inline">\(c\)</span>, we give <span
+class="math inline">\(x\)</span> the color of its shadow <span
+class="math inline">\(x&#39;\)</span>.</p>
+<details class="qa">
+<summary>What if the shadow <span
+class="math inline">\(x&#39;\)</span> is also assigned color <span
+class="math inline">\(c\)</span>?</summary>
+<p>That’s impossible: <span
+class="math inline">\(x&#39;\)</span> is adjacent to the final vertex,
+which has color <span class="math inline">\(c\)</span>, so <span
+class="math inline">\(x&#39;\)</span> must have some other color.</p>
+</details>
+<p>An example of the modified coloring we get is shown in <a class="booklink"
+href="#fig:mycielski-coloring" data-reference-type="ref"
+data-reference="fig:mycielski-coloring">Figure 19.6</a>, and you can see from
+this example that it might be an improper coloring. In <a class="booklink"
+href="#fig:mycielski-coloring" data-reference-type="ref"
+data-reference="fig:mycielski-coloring">Figure 19.6</a>, an original vertex
+recolored to is adjacent to two shadow vertices that also have color .
+In general, when we give <span class="math inline">\(x\)</span> the
+color of <span class="math inline">\(x&#39;\)</span>, there is no
+guarantee that no neighbor of <span class="math inline">\(x\)</span> has
+this color.</p>
+<p>If we’ve gotten an improper coloring, surely our attempt was a
+failure? Not quite: remember, we only want a coloring of <span
+class="math inline">\(G\)</span>, not all of <span
+class="math inline">\(M(G)\)</span>. It turns out that if we only look
+at the original vertices, the coloring we have is a proper coloring!</p>
+<p>To see this, let <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> be two adjacent original vertices. If
+neither <span class="math inline">\(x\)</span> nor <span
+class="math inline">\(y\)</span> had color <span
+class="math inline">\(c\)</span>, then the colors of <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are unchanged from the <span
+class="math inline">\(k\)</span>-coloring we started with, so the colors
+of <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are still different. It’s also not
+possible that both <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> both had color <span
+class="math inline">\(c\)</span>; because we started with a proper <span
+class="math inline">\(k\)</span>-coloring.</p>
+<p>The last case is that only one of <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> (without loss of generality, <span
+class="math inline">\(x\)</span>) had color <span
+class="math inline">\(c\)</span>. In this case, the color of <span
+class="math inline">\(x\)</span> is changed to the color of <span
+class="math inline">\(x&#39;\)</span> in the <span
+class="math inline">\(k\)</span>-coloring. By the construction of <span
+class="math inline">\(M(G)\)</span>, <span
+class="math inline">\(x&#39;\)</span> and <span
+class="math inline">\(y\)</span> are also adjacent; therefore the color
+of <span class="math inline">\(x&#39;\)</span> is not the same as the
+color of <span class="math inline">\(y\)</span>. It follows that <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> still have different colors after the
+change.</p>
+<p>As a result, if we keep only the original vertices, then we do get a
+proper <span class="math inline">\((k-1)\)</span>-coloring of <span
+class="math inline">\(G\)</span>. Therefore <span
+class="math inline">\(\chi(G) \le k-1\)</span>; since <span
+class="math inline">\(k = \chi(M(G))\)</span>, this completes the second
+step and concludes the proof of the theorem. ◻</p>
+</div>
+<p><a class="booklink" href="#lemma:mycielski-omega" data-reference-type="ref"
+data-reference="lemma:mycielski-omega">Lemma 19.5</a> and <a class="booklink"
+href="#lemma:mycielski-chi" data-reference-type="ref"
+data-reference="lemma:mycielski-chi">Lemma 19.6</a> are the two properties of
+the Mycielskian we needed to prove the following theorem.</p>
+<div id="thm:mycielski" class="theorem">
+<p><strong>Theorem 19.7</strong>. <em>For all <span
+class="math inline">\(k\ge 1\)</span>, there exists a <span
+class="math inline">\(M_k\)</span> with <span
+class="math inline">\(\omega(M_k) \le 2\)</span> and <span
+class="math inline">\(\chi(M_k) = k\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We induct on <span class="math inline">\(k\)</span>.
+When <span class="math inline">\(k=1\)</span> and when <span
+class="math inline">\(k=2\)</span>, a complete graph (<span
+class="math inline">\(K_1\)</span> and <span
+class="math inline">\(K_2\)</span>, respectively) will do, so that’s
+what we use for <span class="math inline">\(M_1\)</span> and <span
+class="math inline">\(M_2\)</span>.</p>
+<p>For the induction step, assume that we’ve already constructed a graph
+<span class="math inline">\(M_{k-1}\)</span> with <span
+class="math inline">\(\omega(M_{k-1}) \le 2\)</span> and <span
+class="math inline">\(\chi(M_{k-1}) = k-1\)</span>. Let <span
+class="math inline">\(M_k = M(M_{k-1})\)</span>: the Mycielskian of
+<span class="math inline">\(M_{k-1}\)</span>. By <a class="booklink"
+href="#lemma:mycielski-omega" data-reference-type="ref"
+data-reference="lemma:mycielski-omega">Lemma 19.5</a>, <span
+class="math inline">\(\omega(M_k) \le 2\)</span>; by <a class="booklink"
+href="#lemma:mycielski-chi" data-reference-type="ref"
+data-reference="lemma:mycielski-chi">Lemma 19.6</a>, <span
+class="math inline">\(\chi(M_k) = \chi(M_{k-1}) + 1 = k\)</span>. These
+are exactly the two facts we needed to complete the induction step.</p>
+<p>By induction, <span class="math inline">\(M_k\)</span> exists for all
+<span class="math inline">\(k\ge 1\)</span>. ◻</p>
+</div>
+<p>The graphs in the sequence <span class="math inline">\(M_2, M_3, M_4,
+\dots\)</span> are called the <em>Mycielski graphs</em>. (We rarely
+include <span class="math inline">\(M_1\)</span>, because it is not
+truly part of the recurrence: <span class="math inline">\(M_2\)</span>
+is not the Mycielskian of <span class="math inline">\(M_1\)</span>, but
+a second base case.) <a class="booklink" href="#fig:mycielski-graphs"
+data-reference-type="ref" data-reference="fig:mycielski-graphs">Figure 19.7</a>
+shows the first few graphs in the sequence.</p>
+<figure class="bookfig" id="fig:mycielski-graphs">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:mycielski-m2">
+<img style="width: 5vw; max-width: 40px" src="../images/19-14.png">
+<figcaption><span class="math inline">\(M_2\)</span>: the base
+case</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:mycielski-m3">
+<img style="width: 14vw; max-width: 112px" src="../images/19-15.png">
+<figcaption><span class="math inline">\(M_3\)</span>: the <span
+class="math inline">\(5\)</span>-cycle</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:mycielski-m4">
+<img style="width: 14vw; max-width: 112px" src="../images/19-16.png">
+<figcaption><span class="math inline">\(M_4\)</span>: the Grötzsch
+graph</figcaption>
+</figure>
+</div>
+<figcaption>The first few graphs in the sequence of Mycielski
+graphs</figcaption>
+</figure>
+<p>The graph <span class="math inline">\(M_3\)</span> is isomorphic to
+the cycle graph <span class="math inline">\(C_5\)</span>, though it
+takes some “untwisting” to obtain a symmetric diagram from a 3-layer
+diagram in the style of <a class="booklink" href="#fig:mycielskian"
+data-reference-type="ref" data-reference="fig:mycielskian">Figure 19.5</a>.</p>
+<p>Finally, let help you make sense of how we get from <span
+class="math inline">\(C_5\)</span> to the diagram in <a class="booklink"
+href="#fig:mycielski-m4" data-reference-type="ref"
+data-reference="fig:mycielski-m4">Figure 19.7(c)</a>. The original vertices have
+stayed in their place, with their shadows placed halfway to the center
+of the diagram; the final vertex placed at the center. The resulting
+graph, <span class="math inline">\(M_4\)</span>, is known as the
+Grötzsch graph. It is named after Herbert Grötzsch, who used it in 1959
+for the same purpose as Mycielski: as an example of a triangle-free
+graph with chromatic number <span class="math inline">\(4\)</span> <span class="citation" data-cites="Grotzsch59"><a href="../appendix/bibliography.html#ref-Grotzsch59">[43]</a></span>.</p>
+<details class="qa">
+<summary>Since the Mycielski graphs have clique
+number <span class="math inline">\(2\)</span>, <a class="booklink"
+href="#prop:coloring-omega-bound" data-reference-type="ref"
+data-reference="prop:coloring-omega-bound">Proposition 19.2</a> does not give a good
+lower bound on their chromatic number. What about <a class="booklink"
+href="#prop:coloring-alpha-bound" data-reference-type="ref"
+data-reference="prop:coloring-alpha-bound">Proposition 19.3</a>?</summary>
+<p>It is almost no better: the shadow
+vertices in <span class="math inline">\(M_k\)</span> form an independent
+set containing almost half of all the vertices. Therefore <a class="booklink"
+href="#prop:coloring-alpha-bound" data-reference-type="ref"
+data-reference="prop:coloring-alpha-bound">Proposition 19.3</a> only proves that
+<span class="math inline">\(\chi(M_k) \ge 3\)</span>.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Let <span class="math inline">\(G\)</span> be the <span
+class="math inline">\(25\)</span>-vertex graph shown below:</p>
+<div class="minifig">
+<img style="width: 24vw; max-width: 192px" src="../images/19-17.png">
+</div>
+<ol type="a">
+<li><p>What is the clique number <span
+class="math inline">\(\omega(G)\)</span>? What lower bound on <span
+class="math inline">\(\chi(G)\)</span> does it give?</p></li>
+<li><p>What is the independence number <span
+class="math inline">\(\alpha(G)\)</span>? What lower bound on <span
+class="math inline">\(\chi(G)\)</span> does it give?</p></li>
+<li><p>What is the maximum degree <span
+class="math inline">\(\Delta(G)\)</span>? What upper bound on <span
+class="math inline">\(\chi(G)\)</span> does it give?</p></li>
+<li><p>What is the actual chromatic number of <span
+class="math inline">\(G\)</span>?</p></li>
+</ol></li>
+<li><p>Find a greedy coloring of the circulant graph <span
+class="math inline">\(\operatorname{Ci}_9(1,3)\)</span>, going through
+its vertices in numerical order. Is there a coloring of <span
+class="math inline">\(\operatorname{Ci}_9(1,3)\)</span> that uses fewer
+colors than the greedy coloring you found?</p></li>
+<li><p>Let <span class="math inline">\(G_n\)</span> be the graph with
+<span class="math inline">\(V(G_n) = \{1,2,\dots,3n\}\)</span> in which
+vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are adjacent if <span
+class="math inline">\(|x-y|\)</span> is odd and not equal to <span
+class="math inline">\(1\)</span>.</p>
+<ol type="a">
+<li><p>If <span class="math inline">\(G_n\)</span> is colored greedily
+by going through the vertices in numerical order, how many colors are
+used? Find the answer in terms of <span
+class="math inline">\(n\)</span>.</p></li>
+<li><p>What is the chromatic number of <span
+class="math inline">\(G_n\)</span>, and why?</p></li>
+</ol></li>
+<li><p>Alice and Bob take turns coloring the cube graph <span
+class="math inline">\(Q_3\)</span>, one vertex at a time. They have a
+fixed set of colors <span class="math inline">\(C = \{\text{red},
+\text{blue}, \text{yellow}\}\)</span>, and neither player is allowed to
+give a vertex a color that has already been used on a neighbor of that
+vertex. However, they have different goals: Alice (who goes first) wants
+to get a coloring of <span class="math inline">\(Q_3\)</span>, while Bob
+wants to arrive at a partial coloring which cannot be finished.</p>
+<p>If both players play as well as possible, which player will
+win?</p></li>
+<li><p>Look back at <a class="booklink" href="#fig:tree-bad-ordering"
+data-reference-type="ref"
+data-reference="fig:tree-bad-ordering">Figure 19.2(a)</a>, then:</p>
+<ol type="a">
+<li><p>Find a tree and a vertex ordering of that tree for which the
+greedy algorithm will use <span class="math inline">\(5\)</span>
+different colors.</p></li>
+<li><p>Prove that for all positive integers <span
+class="math inline">\(k\)</span>, there is a tree and a vertex ordering
+of that tree for which the greedy algorithm will use <span
+class="math inline">\(k\)</span> different colors.</p></li>
+</ol></li>
+<li><p>The lowest-degree-last vertex ordering of an <span
+class="math inline">\(n\)</span>-vertex graph <span
+class="math inline">\(G\)</span> is constructed as follows, recursively.
+We choose the last vertex, <span class="math inline">\(x_n\)</span>, to
+be any vertex whose degree is the lowest degree in <span
+class="math inline">\(G\)</span>. To find the ordering <span
+class="math inline">\(x_1, x_2, \dots, x_{n-1}\)</span> of the other
+vertices, we find the lowest-degree-last ordering of the <span
+class="math inline">\((n-1)\)</span>-vertex graph <span
+class="math inline">\(G - x_n\)</span>.</p>
+<p>Prove that if <span class="math inline">\(G\)</span> is a tree, then
+the greedy coloring algorithm, using the lowest-degree-last ordering,
+will never use more than <span class="math inline">\(2\)</span>
+colors.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a graph with
+chromatic number <span class="math inline">\(k\)</span>, and let <span
+class="math inline">\(f \colon V(G) \to \{1,2,\dots,k\}\)</span> be a
+<span class="math inline">\(k\)</span>-coloring of <span
+class="math inline">\(G\)</span>.</p>
+<p>Prove that if we sort the vertices of <span
+class="math inline">\(G\)</span> by their <span
+class="math inline">\(f\)</span>-values (putting all vertices given
+color <span class="math inline">\(1\)</span> first and all the vertices
+given color <span class="math inline">\(k\)</span> last), then the
+greedy algorithm will also find a <span
+class="math inline">\(k\)</span>-coloring of <span
+class="math inline">\(G\)</span>.</p>
+<p>(Be careful: if your proof shows that the greedy algorithm will find
+the coloring <span class="math inline">\(f\)</span> we started with,
+then it’s wrong, because that claim is false in general.)</p></li>
+<li><ol type="a">
+<li><p>Suppose that the greedy algorithm uses <span
+class="math inline">\(k\)</span> colors on a graph <span
+class="math inline">\(G\)</span>. Prove that <span
+class="math inline">\(G\)</span> must have at least <span
+class="math inline">\(1 + 2 + \dots + (k-1) = \binom k2\)</span>
+edges.</p></li>
+<li><p>Prove that if <span class="math inline">\(G\)</span> has <span
+class="math inline">\(m\)</span> edges, then <span
+class="math inline">\(\chi(G) \le 1 + \sqrt{2m}\)</span>.</p></li>
+</ol></li>
+<li><p>The graph below is called the Moser spindle. It is a
+unit-distance graph: its vertices can be placed in the plane in such a
+way that two vertices are adjacent exactly when they are at distance
+<span class="math inline">\(1\)</span> from each other.</p>
+<div class="minifig">
+<img style="width: 12vw; max-width: 96px" src="../images/19-18.png">
+</div>
+<ol type="a">
+<li><p>Find a unit-distance drawing of the Moser spindle.</p></li>
+<li><p>Prove that the Moser spindle has chromatic number <span
+class="math inline">\(4\)</span>.</p></li>
+</ol>
+<p>The chromatic number of the plane is the least number of colors
+needed to color every point of the plane so that no two points at
+distance <span class="math inline">\(1\)</span> from each other are the same color. Leo and William Moser
+constructed the Moser spindle in 1961 <span class="citation" data-cites="Moser61"><a href="../appendix/bibliography.html#ref-Moser61">[76]</a></span>, proving that the chromatic number of the
+plane is at least <span class="math inline">\(4\)</span>.</p>
+<p>This was the best known lower bound until 2018, when Aubrey de Grey
+constructed a <span class="math inline">\(1581\)</span>-vertex unit
+distance graph with chromatic number <span
+class="math inline">\(5\)</span> <span class="citation" data-cites="deGrey18"><a href="../appendix/bibliography.html#ref-deGrey18">[42]</a></span>.</p></li>
+<li><p>The wheel graph with <span class="math inline">\(n\)</span>
+spokes is the graph obtained from the cycle graph <span
+class="math inline">\(C_{n}\)</span> by adding a new vertex <span
+class="math inline">\(n+1\)</span> adjacent to all <span
+class="math inline">\(n\)</span> vertices of the cycle.</p>
+<ol type="a">
+<li><p>Draw a diagram of a wheel graph with <span
+class="math inline">\(5\)</span> spokes.</p></li>
+<li><p>Show that this graph has clique number <span
+class="math inline">\(3\)</span> but chromatic number <span
+class="math inline">\(4\)</span>.</p></li>
+<li><p>Generalize this construction to find a graph <span
+class="math inline">\(G\)</span> in which <span
+class="math inline">\(\omega(G) = k\)</span> but <span
+class="math inline">\(\chi(G)=k+1\)</span>, for every <span
+class="math inline">\(k \ge 3\)</span>.</p></li>
+</ol></li>
+<li><p>It is interesting to think about coloring the co-bipartite
+graphs: graphs whose complement is bipartite. A graph <span
+class="math inline">\(G\)</span> is a co-bipartite graph if and only if
+we can write <span class="math inline">\(V(G)\)</span> as the disjoint
+union of two sets <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> which are both cliques in <span
+class="math inline">\(G\)</span> (and, additionally, there may be some
+edges between <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>).</p>
+<ol type="a">
+<li><p>Show that in any coloring of a co-bipartite graph, each color
+class contains at most <span class="math inline">\(2\)</span>
+vertices.</p></li>
+<li><p>Suppose that a co-bipartite graph <span
+class="math inline">\(G\)</span> has a coloring where <span
+class="math inline">\(k\)</span> of the color classes have <span
+class="math inline">\(2\)</span> vertices.</p>
+<p>How else can you describe those <span
+class="math inline">\(k\)</span> color classes, and their role in the
+complement graph <span class="math inline">\(\overline G\)</span> (a
+bipartite graph)?</p></li>
+<li><p>What is the connection between a clique in a co-bipartite graph
+<span class="math inline">\(G\)</span> and a vertex cover in its
+complement <span class="math inline">\(\overline G\)</span>?</p></li>
+<li><p>Use parts (a)–(c) to prove that if <span
+class="math inline">\(G\)</span> is a co-bipartite graph, then <span
+class="math inline">\(\chi(G) = \omega(G)\)</span>.</p></li>
+</ol></li>
+<li><p>The following inequality is true whenever <span
+class="math inline">\(n_1, n_2, \dots, n_k\)</span> are positive
+integers with <span class="math inline">\(n_1 + n_2 + \dots + n_k =
+n\)</span>: <span class="math display">\[\sum_{i=1}^k \binom{n_i}{2} \ge
+k \binom{n/k}{2} = \frac{n(n-k)}{2k}.\]</span> Use this inequality to
+find the maximum number of edges in an <span
+class="math inline">\(n\)</span>-vertex graph with chromatic
+number <span class="math inline">\(k\)</span>.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>More sophisticated models can produce graphs with fewer
+edges than the interval graph, with a smaller chromatic number that’s
+harder to compute, but I will not get into those details.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 19</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="cliques.html">&larr; Previous</a></li>
+  <li><a href="line.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

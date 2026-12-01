@@ -1,0 +1,963 @@
+[
+  {
+    "path": "beginning/index.html",
+    "title": "The Beginning",
+    "chapters": [
+      {
+        "path": "beginning/examples.html",
+        "title": "Modeling problems with graphs",
+        "sections": [
+          {
+            "id": "coloring-switzerland",
+            "title": "Coloring Switzerland"
+          },
+          {
+            "id": "the-seven-dwarfs",
+            "title": "The seven dwarfs"
+          },
+          {
+            "id": "the-towers-of-hanoi",
+            "title": "The Towers of Hanoi"
+          },
+          {
+            "id": "a-tiling-puzzle",
+            "title": "A tiling puzzle"
+          },
+          {
+            "id": "taking-photos-efficiently",
+            "title": "Taking photos efficiently"
+          },
+          {
+            "id": "match-the-cars-and-drivers",
+            "title": "Match the cars and drivers"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "beginning/isomorphism.html",
+        "title": "Isomorphisms and subgraphs",
+        "sections": [
+          {
+            "id": "circulant-graphs",
+            "title": "Circulant graphs"
+          },
+          {
+            "id": "are-these-the-same",
+            "title": "Are these the same?"
+          },
+          {
+            "id": "section:isomorphism-game",
+            "title": "The isomorphism game"
+          },
+          {
+            "id": "graph-invariants",
+            "title": "Graph invariants"
+          },
+          {
+            "id": "subgraphs-and-some-common-small-graphs",
+            "title": "Subgraphs and some common graphs"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "beginning/walks.html",
+        "title": "Walks, paths, and cycles",
+        "sections": [
+          {
+            "id": "walks-and-paths",
+            "title": "Walks and paths"
+          },
+          {
+            "id": "connected-graphs",
+            "title": "Connected graphs"
+          },
+          {
+            "id": "equivalence-relations",
+            "title": "Equivalence relations"
+          },
+          {
+            "id": "closed-walks-and-cycles",
+            "title": "Closed walks and cycles"
+          },
+          {
+            "id": "lengths-of-walks",
+            "title": "Lengths of walks"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "beginning/degrees.html",
+        "title": "The degree of a vertex",
+        "sections": [
+          {
+            "id": "the-hypercube-graphs",
+            "title": "Hypercube graphs"
+          },
+          {
+            "id": "the-handshake-lemma",
+            "title": "The handshake lemma"
+          },
+          {
+            "id": "degrees-and-connectedness",
+            "title": "Degrees and connectedness"
+          },
+          {
+            "id": "degrees-and-cycles",
+            "title": "Degrees and cycles"
+          },
+          {
+            "id": "average-degree",
+            "title": "Average degree"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "degrees/index.html",
+    "title": "Vertex Degrees",
+    "chapters": [
+      {
+        "path": "degrees/regular.html",
+        "title": "Regular graphs",
+        "sections": [
+          {
+            "id": "degree-sequences",
+            "title": "Degree sequences"
+          },
+          {
+            "id": "regular-graphs",
+            "title": "Regular graphs"
+          },
+          {
+            "id": "how-many-regular-graphs-are-there",
+            "title": "How many regular graphs are there?"
+          },
+          {
+            "id": "the-petersen-graph",
+            "title": "The Petersen graph"
+          },
+          {
+            "id": "the-degreediameter-problem",
+            "title": "The degree/diameter problem"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "degrees/graphic.html",
+        "title": "Graphic sequences",
+        "sections": [
+          {
+            "id": "an-unusual-party",
+            "title": "An unusual party"
+          },
+          {
+            "id": "a-graphic-sequence-algorithm",
+            "title": "A graphic sequence algorithm"
+          },
+          {
+            "id": "two-examples",
+            "title": "Two examples"
+          },
+          {
+            "id": "the-havelhakimi-theorem",
+            "title": "The Havel–Hakimi theorem"
+          },
+          {
+            "id": "more-on-degree-sequences",
+            "title": "More on degree sequences"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "degrees/multigraphs.html",
+        "title": "Multigraphs and digraphs",
+        "sections": [
+          {
+            "id": "multigraphs",
+            "title": "Multigraphs"
+          },
+          {
+            "id": "degrees-in-multigraphs",
+            "title": "Degrees in multigraphs"
+          },
+          {
+            "id": "directed-graphs",
+            "title": "Directed graphs"
+          },
+          {
+            "id": "directed-walks-paths-and-cycles",
+            "title": "Directed walks, paths, and cycles"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "degrees/euler.html",
+        "title": "Euler tours",
+        "sections": [
+          {
+            "id": "dont-lift-your-pencil",
+            "title": "Don't lift your pencil!"
+          },
+          {
+            "id": "first-steps",
+            "title": "First steps"
+          },
+          {
+            "id": "cycle-decompositions",
+            "title": "Cycle decompositions"
+          },
+          {
+            "id": "gluing-cycles-together",
+            "title": "Gluing cycles together"
+          },
+          {
+            "id": "variations-on-euler-tours",
+            "title": "Variations on Euler tours"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "trees/index.html",
+    "title": "Trees",
+    "chapters": [
+      {
+        "path": "trees/spanning.html",
+        "title": "Trees and spanning trees",
+        "sections": [
+          {
+            "id": "spanning-trees",
+            "title": "Spanning trees"
+          },
+          {
+            "id": "bridges",
+            "title": "Bridges"
+          },
+          {
+            "id": "properties-of-trees",
+            "title": "Properties of trees"
+          },
+          {
+            "id": "minimum-cost-spanning-trees",
+            "title": "Minimum-cost spanning trees"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "trees/properties.html",
+        "title": "Properties of trees",
+        "sections": [
+          {
+            "id": "a-square-garden",
+            "title": "A square garden"
+          },
+          {
+            "id": "counting-edges-in-trees",
+            "title": "Counting edges in trees"
+          },
+          {
+            "id": "from-trees-to-forests",
+            "title": "From trees to forests"
+          },
+          {
+            "id": "leaves-in-trees",
+            "title": "Leaves in trees"
+          },
+          {
+            "id": "induction-on-trees",
+            "title": "Induction on trees"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "trees/cayley.html",
+        "title": "Cayley's formula",
+        "sections": [
+          {
+            "id": "how-to-count-graphs",
+            "title": "How to count graphs"
+          },
+          {
+            "id": "trees-and-deletion-sequences",
+            "title": "Trees and deletion sequences"
+          },
+          {
+            "id": "prüfer-codes",
+            "title": "Prüfer codes"
+          },
+          {
+            "id": "working-with-prüfer-codes",
+            "title": "Working with Prüfer codes"
+          },
+          {
+            "id": "unlabeled-trees",
+            "title": "Unlabeled trees"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "trees/dags.html",
+        "title": "Directed acyclic graphs",
+        "sections": [
+          {
+            "id": "directed-acyclic-graphs",
+            "title": "Directed acyclic graphs"
+          },
+          {
+            "id": "topological-orders",
+            "title": "Topological orders"
+          },
+          {
+            "id": "strongly-connected",
+            "title": "Strongly connected"
+          },
+          {
+            "id": "condensations",
+            "title": "Condensations"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "matchings/index.html",
+    "title": "Matchings",
+    "chapters": [
+      {
+        "path": "matchings/bipartite.html",
+        "title": "Bipartite graphs",
+        "sections": [
+          {
+            "id": "two-chess-puzzles",
+            "title": "Two chess puzzles"
+          },
+          {
+            "id": "bipartite-graphs",
+            "title": "Bipartite graphs"
+          },
+          {
+            "id": "odd-cycles",
+            "title": "Odd cycles"
+          },
+          {
+            "id": "matching-problems",
+            "title": "Matching problems"
+          },
+          {
+            "id": "maximum-and-maximal",
+            "title": "Maximum and maximal"
+          },
+          {
+            "id": "vertex-covers",
+            "title": "Vertex covers"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "matchings/konig.html",
+        "title": "Kőnig's theorem",
+        "sections": [
+          {
+            "id": "kőnigs-theorem",
+            "title": "Kőnig's theorem"
+          },
+          {
+            "id": "augmenting-paths",
+            "title": "Augmenting paths"
+          },
+          {
+            "id": "the-augmenting-path-algorithm",
+            "title": "The augmenting path algorithm"
+          },
+          {
+            "id": "analyzing-the-algorithm",
+            "title": "Analyzing the algorithm"
+          },
+          {
+            "id": "using-the-algorithm",
+            "title": "Using the algorithm"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "matchings/hall.html",
+        "title": "Hall's theorem",
+        "sections": [
+          {
+            "id": "halls-theorem",
+            "title": "Hall's theorem"
+          },
+          {
+            "id": "regular-bipartite-graphs",
+            "title": "Regular bipartite graphs"
+          },
+          {
+            "id": "a-three-card-magic-trick",
+            "title": "A three-card magic trick"
+          },
+          {
+            "id": "generalized-tic-tac-toe",
+            "title": "Generalized tic-tac-toe"
+          },
+          {
+            "id": "incomparable-sets",
+            "title": "Incomparable sets"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "matchings/general.html",
+        "title": "Matchings in general graphs",
+        "sections": [
+          {
+            "id": "tutte-sets",
+            "title": "Tutte sets"
+          },
+          {
+            "id": "saturated-graphs",
+            "title": "Saturated graphs"
+          },
+          {
+            "id": "proof-of-tuttes-theorem",
+            "title": "Proof of Tutte's theorem"
+          },
+          {
+            "id": "factorizations",
+            "title": "1-factorizations"
+          },
+          {
+            "id": "increasing-walks",
+            "title": "Increasing walks"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "hard/index.html",
+    "title": "Hard Problems",
+    "chapters": [
+      {
+        "path": "hard/hamilton.html",
+        "title": "Hamilton cycles",
+        "sections": [
+          {
+            "id": "knights-tours",
+            "title": "Knight's tours"
+          },
+          {
+            "id": "two-examples",
+            "title": "Two examples"
+          },
+          {
+            "id": "tough-graphs",
+            "title": "Tough graphs"
+          },
+          {
+            "id": "sufficient-conditions",
+            "title": "Sufficient conditions"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "hard/cliques.html",
+        "title": "Cliques and independent sets",
+        "sections": [
+          {
+            "id": "two-problems-about-queens",
+            "title": "Two problems about queens"
+          },
+          {
+            "id": "redundancies-and-relationships",
+            "title": "Redundancies and relationships"
+          },
+          {
+            "id": "greedy-algorithms",
+            "title": "Greedy algorithms"
+          },
+          {
+            "id": "an-indecisive-algorithm",
+            "title": "An indecisive algorithm"
+          },
+          {
+            "id": "ramsey-numbers",
+            "title": "Ramsey numbers"
+          },
+          {
+            "id": "lower-bounds",
+            "title": "Lower bounds"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "hard/coloring.html",
+        "title": "Graph coloring",
+        "sections": [
+          {
+            "id": "graph-coloring-and-sudoku",
+            "title": "Graph coloring and Sudoku"
+          },
+          {
+            "id": "greedy-coloring",
+            "title": "Greedy coloring"
+          },
+          {
+            "id": "two-lower-bounds",
+            "title": "Two lower bounds"
+          },
+          {
+            "id": "coloring-interval-graphs",
+            "title": "Coloring interval graphs"
+          },
+          {
+            "id": "mycielski-graphs",
+            "title": "Mycielski graphs"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "hard/line.html",
+        "title": "Line graphs",
+        "sections": [
+          {
+            "id": "line-graphs",
+            "title": "Line graphs"
+          },
+          {
+            "id": "euler-tours-and-hamilton-cycles",
+            "title": "Euler tours and Hamilton cycles"
+          },
+          {
+            "id": "de-bruijn-sequences",
+            "title": "De Bruijn sequences"
+          },
+          {
+            "id": "edge-coloring",
+            "title": "Edge coloring"
+          },
+          {
+            "id": "vizings-theorem",
+            "title": "Vizing's theorem"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "planar/index.html",
+    "title": "Planar Graphs",
+    "chapters": [
+      {
+        "path": "planar/planar.html",
+        "title": "Planar graphs",
+        "sections": [
+          {
+            "id": "three-utilities",
+            "title": "Three utilities"
+          },
+          {
+            "id": "planar-graphs",
+            "title": "Planar graphs"
+          },
+          {
+            "id": "faces",
+            "title": "Faces"
+          },
+          {
+            "id": "eulers-formula",
+            "title": "Euler's formula"
+          },
+          {
+            "id": "barycentric-subdivisions",
+            "title": "Barycentric subdivisions"
+          },
+          {
+            "id": "technical-details",
+            "title": "Technical details"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "planar/testing.html",
+        "title": "Planarity testing",
+        "sections": [
+          {
+            "id": "counting-edges-in-planar-graphs",
+            "title": "Counting edges in planar graphs"
+          },
+          {
+            "id": "triangulations",
+            "title": "Triangulations"
+          },
+          {
+            "id": "girth-and-planarity",
+            "title": "Girth and planarity"
+          },
+          {
+            "id": "subdivisions",
+            "title": "Subdivisions"
+          },
+          {
+            "id": "graph-minors",
+            "title": "Graph minors"
+          },
+          {
+            "id": "overlap-graphs",
+            "title": "Overlap graphs"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "planar/polyhedra.html",
+        "title": "Polyhedra",
+        "sections": [
+          {
+            "id": "the-platonic-solids",
+            "title": "The Platonic solids"
+          },
+          {
+            "id": "classifying-the-platonic-solids",
+            "title": "Classifying the Platonic solids"
+          },
+          {
+            "id": "dual-graphs",
+            "title": "Dual graphs"
+          },
+          {
+            "id": "archimedean-solids",
+            "title": "Archimedean solids"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "planar/coloring-maps.html",
+        "title": "Coloring maps",
+        "sections": [
+          {
+            "id": "coloring-maps",
+            "title": "Coloring maps"
+          },
+          {
+            "id": "the-four-color-theorem",
+            "title": "The four color theorem"
+          },
+          {
+            "id": "greedy-coloring",
+            "title": "Greedy coloring"
+          },
+          {
+            "id": "five-colors",
+            "title": "Five colors"
+          },
+          {
+            "id": "hamilton-cycles",
+            "title": "Hamilton cycles"
+          },
+          {
+            "id": "coloring-empires",
+            "title": "Coloring empires"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "connectivity/index.html",
+    "title": "Connectivity",
+    "chapters": [
+      {
+        "path": "connectivity/cut-vertices.html",
+        "title": "Cut vertices",
+        "sections": [
+          {
+            "id": "counting-paths",
+            "title": "Counting paths"
+          },
+          {
+            "id": "cut-vertices",
+            "title": "Cut vertices"
+          },
+          {
+            "id": "connected-graphs",
+            "title": "2-connected graphs"
+          },
+          {
+            "id": "ear-decompositions",
+            "title": "Ear decompositions"
+          },
+          {
+            "id": "induction-on-ears",
+            "title": "Induction on ears"
+          },
+          {
+            "id": "finding-common-cycles",
+            "title": "Finding common cycles"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "connectivity/connectivity.html",
+        "title": "Connectivity",
+        "sections": [
+          {
+            "id": "vertex-and-edge-cuts",
+            "title": "Vertex and edge cuts"
+          },
+          {
+            "id": "some-examples",
+            "title": "Some examples"
+          },
+          {
+            "id": "local-connectivity",
+            "title": "Local connectivity"
+          },
+          {
+            "id": "duality",
+            "title": "Duality"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "connectivity/menger.html",
+        "title": "Menger's theorem",
+        "sections": [
+          {
+            "id": "mengers-theorem",
+            "title": "Menger's theorem"
+          },
+          {
+            "id": "kőnig-type-graphs",
+            "title": "Kőnig-type graphs"
+          },
+          {
+            "id": "reducing-all-other-cases",
+            "title": "Reducing all other cases"
+          },
+          {
+            "id": "extensions",
+            "title": "Extensions"
+          },
+          {
+            "id": "cuts-and-long-cycles",
+            "title": "Cuts and long cycles"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "connectivity/flows.html",
+        "title": "Maximum flows",
+        "sections": [
+          {
+            "id": "shipping-oranges",
+            "title": "Shipping oranges"
+          },
+          {
+            "id": "maximum-flow-problems",
+            "title": "Maximum flow problems"
+          },
+          {
+            "id": "network-cuts",
+            "title": "Network cuts"
+          },
+          {
+            "id": "the-fordfulkerson-algorithm",
+            "title": "The Ford–Fulkerson algorithm"
+          },
+          {
+            "id": "counting-iterations",
+            "title": "Counting iterations"
+          },
+          {
+            "id": "consequences",
+            "title": "Consequences"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "appendix/index.html",
+    "title": "Appendix",
+    "chapters": [
+      {
+        "path": "appendix/proof-writing.html",
+        "title": "Review of proof-writing",
+        "sections": [
+          {
+            "id": "conditional-statements",
+            "title": "Conditional statements"
+          },
+          {
+            "id": "quantifiers",
+            "title": "Quantifiers"
+          },
+          {
+            "id": "unpacking-definitions",
+            "title": "Unpacking definitions"
+          },
+          {
+            "id": "optimization-problems",
+            "title": "Optimization problems"
+          },
+          {
+            "id": "algorithms",
+            "title": "Algorithms"
+          },
+          {
+            "id": "the-extremal-principle",
+            "title": "The extremal principle"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "appendix/induction.html",
+        "title": "Proof by induction",
+        "sections": [
+          {
+            "id": "the-logic-of-induction",
+            "title": "The logic of induction"
+          },
+          {
+            "id": "induction-on-graphs",
+            "title": "Induction on graphs"
+          },
+          {
+            "id": "inductive-definitions",
+            "title": "Inductive definitions"
+          },
+          {
+            "id": "recursive-constructions",
+            "title": "Recursive constructions"
+          },
+          {
+            "id": "practice-problems",
+            "title": "Practice problems"
+          }
+        ]
+      },
+      {
+        "path": "appendix/bibliography.html",
+        "title": "Bibliography",
+        "sections": []
+      }
+    ]
+  }
+]

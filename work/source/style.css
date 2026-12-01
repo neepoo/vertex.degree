@@ -1,0 +1,198 @@
+body {
+	background: #ffffff url("images/tile.png") repeat;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	margin: 40px auto;
+	max-width: 800px;
+	line-height: 1.5;
+	font-size: 16px;
+	padding: 0 10px;
+	counter-reset: chapter section figure;
+}
+
+h1, h2, h3, h4, h5, h6 {line-height:1; color: #005E8C;}
+
+a:link {font-weight: bold; color: #0072B5; border-bottom: 1px solid #0072B5; text-decoration: none;}
+a:visited {color: #005E8C; border-bottom-color: #005E8C;} 
+a:hover {color: #B32D00; border-bottom-color: #B32D00;}
+a.booklink {font-weight: normal;}
+a.sectionlink {font-weight: normal; border-bottom: none;}
+
+div.solidbg{background: #eee; padding: 10px; border-radius: 10px;}
+div.title{text-align:center;}
+div.text, div.list{text-align: left;}
+div.text p{text-align: justify; text-justify: inter-word;}
+div.footer{text-align:center; font-size: 12px;}
+
+.warning {font-weight: bold; color: #B32D00;}
+.missing {font-style: italic; color: #999;}
+
+@counter-style chapter-style {
+	system: cyclic;
+	symbols: "C" "A" "B";
+	range: 29 31;
+}
+
+h1.chapter-title::before {
+	font-weight: bold; color: #005E8C;
+	content: counter(chapter, chapter-style) ". ";
+}
+
+h2.chapter-section::before {
+	counter-increment: section;
+	font-weight: bold; color: #005E8C;
+	content: counter(chapter, chapter-style) "." counter(section) " ";
+}
+
+/*
+<details class="qa">
+<summary>(question goes here)</summary>
+<p>(answer goes here)</p>
+</details>
+*/
+
+details.qa {
+	border: 1px solid black;
+	padding: 5px;
+	border-radius: 5px;
+	margin-bottom: 1em;
+}
+
+details.qa summary::before {font-weight: bold; content: "Question: ";}
+summary + p::before {font-weight: bold; content: "Answer: ";}
+details.qa p {margin: 5px 0 0 0;}
+
+li.bibitem {margin-bottom: 0.5em;}
+li.bibitem > a::before{content: "\A"; white-space: pre;}
+
+.smallcaps {font-variant: small-caps;}
+
+figure.bookfig, figure.bonusfig {
+	display:block;
+	text-align: center;
+	background: white;
+	padding: 10px;
+	margin: 0 0 1em 0;
+	border-radius: 10px;
+	counter-reset: subfigure;
+}
+
+.bookfig > figcaption::before {
+	counter-increment: figure;
+	font-weight: bold; color: #005E8C;
+	content: "Figure " counter(chapter, chapter-style) "." counter(figure) ": ";
+}
+
+.bonusfig > figcaption::before {
+	counter-increment: figure;
+	font-weight: bold; color: #005E8C;
+	content: "Figure " counter(figure) ": ";
+}
+
+.subfigures {
+	display: grid;
+	grid-auto-flow: column;
+	align-items: end;
+	justify-content: center;
+}
+
+.minifig {
+	display: grid;
+	grid-auto-flow: column;
+	align-items: end;
+	justify-content: center;
+	gap: min(3vw, 24px); 
+}
+
+figure.booksubfig, .subfigures > img {
+	margin: min(2vw, 16px);
+}
+
+.booksubfig > figcaption::before {
+  counter-increment: subfigure;
+  font-weight: bold; color: #005E8C;
+  content: "(" counter(subfigure, lower-alpha) ") ";
+}
+
+.csl-entry {
+	margin-bottom: 1em;
+}
+
+table.grid {
+	border: 1px solid black;
+	border-collapse: collapse;
+}
+table.grid td {
+	border: 1px solid black;
+	border-collapse: collapse;
+	width: 1.5em;
+	text-align: center;
+}
+
+ul.breadcrumb {padding: 0 10px; list-style: none;}
+
+ul.breadcrumb li {display: inline;}
+
+/* Adds a slash symbol (/) before/behind each list item */
+ul.breadcrumb li+li::before {padding:0 5px; color: black; content: "/\00a0";}
+
+ol.toc {
+	list-style: none;
+	counter-reset: partCounter 0 chapterCounter 0 appendixCounter 0;
+	padding-inline-start: 1em;
+}
+
+li.part {
+	font-weight: bold; 
+	font-size: 24px;
+	color: #005E8C;
+	counter-increment: partCounter;
+}
+
+li.part::before {
+	content: counter(partCounter, upper-roman) ". ";
+}
+
+ol.toc-part {
+	list-style: none;
+	counter-reset: none;
+	padding-inline-start: 1em;
+}
+
+li.chapter {
+	font-weight: normal;
+	color: black;	
+	font-size: 20px;
+	counter-increment: chapterCounter;
+}
+
+li.chapter::before {
+	content: counter(chapterCounter) ". ";
+}
+
+li.appendix {
+	font-weight: normal;
+	color: black;	
+	font-size: 20px;
+	counter-increment: appendixCounter;
+}
+
+li.appendix::before {
+	content: counter(appendixCounter, upper-alpha) ". ";
+}
+
+ul.toc-chapter {
+	overflow: auto;
+	padding-inline-start: 1em;
+}
+
+li.section {
+	font-size:16px;
+	float: left;
+	margin: 0 10px;
+}
+
+a.download {
+	font-weight: normal;
+	font-size: 16px;
+	margin: 0 10px;
+}

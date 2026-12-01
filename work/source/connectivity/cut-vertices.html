@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Cut Vertices - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 25;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Cut Vertices</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 25</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="connectivity.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>With this chapter, we embark on the topic of connectivity: exploring
+how many vertices or edges must be deleted from a graph to make it
+disconnected, or disconnected in some specific way.</p>
+<p>This is the final part of the textbook, so I will spend more time
+pointing out the connections between the new topics covered in each
+chapter and other parts of graph theory. (For this chapter, none of the
+previous topics are critical for understanding; they only serve as
+examples. Later on, this will change.)</p>
+<p>As a graph theorist, I naturally have a graph-theoretic explanation
+of why pointing out these connections is important. I think of
+mathematical concepts as forming a very large graph of ideas in my head,
+with edges representing these connections. This is an undirected graph;
+in this textbook, I go through some of its vertices in a specific order,
+but if two ideas are related, either one helps understand the other.</p>
+<p>Sometimes you forget things, and the graph of ideas loses a vertex.
+This is natural. But you want your graph to be resilient to forgetting
+things. If you lose a vertex with many neighbors, then you can easily
+recover: you can remember the adjacent ideas and how they related to
+what you forgot. Don’t let your graph of ideas have cut vertices!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="counting-paths">Counting paths</h2>
+<p>Let me begin with a puzzle.</p>
+<div id="problem:counting-paths" class="problem">
+<p><strong>Problem 25.1</strong>. <em>In <a class="booklink"
+href="#fig:counting-paths-puzzle" data-reference-type="ref"
+data-reference="fig:counting-paths-puzzle">Figure 25.1(a)</a>, several Tetris
+pieces have been placed on an <span class="math inline">\(8\times
+8\)</span> grid. How many ways are there to get from point <span
+class="math inline">\(A\)</span> (the bottom left corner) to point <span
+class="math inline">\(Z\)</span> (the top right corner) by a path
+through the square in the grid that does not pass through any Tetris
+pieces and does not visit a square more than once?</em></p>
+</div>
+<figure class="bookfig" id="fig:counting-paths">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:counting-paths-puzzle">
+<img style="width: 35vw; max-width: 280px" src="../images/25-1.png">
+<figcaption>The puzzle, with one sample path</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:counting-paths-marked">
+<img style="width: 35vw; max-width: 280px" src="../images/25-2.png">
+<figcaption>A few useful squares</figcaption>
+</figure>
+</div>
+<figcaption>Count the paths from <span class="math inline">\(A\)</span>
+to <span class="math inline">\(Z\)</span>!</figcaption>
+</figure>
+<p>This is a book, so I can’t ask you to think about the puzzle on your
+own for a bit before I reveal the answer. However, I really do think
+it’s a good idea for you to think about it: you’ll internalize the ideas
+in this chapter better if you come up with some of them on your own
+first. You should especially try to think of a way to solve the problem
+systematically and with as little brute force as possible: there’s many
+paths, so you don’t want to just list them all.</p>
+<p>When you’ve done all the thinking you want to do, keep reading.</p>
+<p>No rush—take your time.</p>
+<p>Alright! So: the first insight that cuts down on the work required is
+that the square marked <span class="math inline">\(T\)</span> in
+<a class="booklink" href="#fig:counting-paths-marked" data-reference-type="ref"
+data-reference="fig:counting-paths-marked">Figure 25.1(b)</a> is special. All paths
+from <span class="math inline">\(A\)</span> to <span
+class="math inline">\(Z\)</span> have to go through <span
+class="math inline">\(T\)</span> (and they are only allowed to go
+through <span class="math inline">\(T\)</span> once). So every <span
+class="math inline">\(A-Z\)</span> path is the union of an <span
+class="math inline">\(A-T\)</span> path and a <span
+class="math inline">\(T-Z\)</span> path; conversely, the union of every
+<span class="math inline">\(A-T\)</span> path and every <span
+class="math inline">\(T-Z\)</span> path is an <span
+class="math inline">\(A-Z\)</span> path. This means that to get our
+final count, we can multiply the number of paths from <span
+class="math inline">\(A\)</span> to <span
+class="math inline">\(T\)</span> by the number of paths from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(Z\)</span>.</p>
+<details class="qa">
+<summary>Which graph are all these paths in?</summary>
+<p>The graph obtained from the <span
+class="math inline">\(8\times 8\)</span> grid graph by deleting every
+vertex covered by a Tetris piece. Squares like <span
+class="math inline">\(A\)</span>, <span
+class="math inline">\(T\)</span>, and <span
+class="math inline">\(Z\)</span> are vertices of this graph.</p>
+</details>
+<p>Let’s make up some notation, just for this problem: let <span
+class="math inline">\(p(x,y)\)</span> be the number of paths from <span
+class="math inline">\(x\)</span> to <span
+class="math inline">\(y\)</span>. In this notation, we are looking for
+<span class="math inline">\(p(A,Z)\)</span>, but we’ve just discovered
+that <span class="math inline">\(p(A,Z) = p(A,T) \cdot
+p(T,Z)\)</span>.</p>
+<details class="qa">
+<summary>What is <span
+class="math inline">\(p(T,Z)\)</span>?</summary>
+<p>It is just <span
+class="math inline">\(2\)</span>: from <span
+class="math inline">\(T\)</span>, we can go up and then right, or right
+and then up, but the grey square Tetris piece stops us from doing
+anything else.</p>
+</details>
+<p>Next, we can simplify <span class="math inline">\(p(A,T)\)</span>
+with just a bit of casework. We can arrive at <span
+class="math inline">\(T\)</span> either from the left (through the
+square marked <span class="math inline">\(R\)</span>) or from below
+(through the square marked <span class="math inline">\(S\)</span>). So
+we can count both kinds of paths separately.</p>
+<details class="qa">
+<summary>Is it true that <span
+class="math inline">\(p(A,T) = p(A,R) + p(A,S)\)</span>?</summary>
+<p>No: as we’ve defined it, <span
+class="math inline">\(p(A,R)\)</span> counts all paths from <span
+class="math inline">\(A\)</span> to <span
+class="math inline">\(R\)</span>, including ones that go through <span
+class="math inline">\(T\)</span> first—and we can’t follow those up by
+going back to <span class="math inline">\(T\)</span>.</p>
+</details>
+<p>Instead, let’s define a second function <span
+class="math inline">\(q(x,y)\)</span>, to be the number of paths from
+<span class="math inline">\(x\)</span> to <span
+class="math inline">\(y\)</span> that don’t go through <span
+class="math inline">\(T\)</span>. Now it’s okay to say that <span
+class="math inline">\(p(A,T) = q(A,R) + q(A,S)\)</span>. Let’s compute
+<span class="math inline">\(q(A,R)\)</span> first, and come back to look
+at <span class="math inline">\(q(A,S)\)</span> second.</p>
+<p>Without going through <span class="math inline">\(T\)</span>, every
+path from <span class="math inline">\(A\)</span> to <span
+class="math inline">\(R\)</span> must pass through <span
+class="math inline">\(F\)</span> first: like our initial identity, this
+lets us factor <span class="math inline">\(q(A,R)\)</span> as <span
+class="math inline">\(q(A,F) \cdot q(F,R)\)</span>. What’s more, the
+paths cannot go through squares <span class="math inline">\(C\)</span>
+or <span class="math inline">\(M\)</span>: if they do, there’s no way to
+return! So <span class="math inline">\(q(A,F)\)</span> can be computed
+just by looking at a <span class="math inline">\(3 \times 2\)</span>
+rectangle in the bottom left corner, and <span
+class="math inline">\(q(F,R)\)</span> can be computed just by looking at
+a <span class="math inline">\(4 \times 2\)</span> rectangle. I have no
+more tricks to suggest here, but there’s not many paths, so we can just
+count them: <span class="math inline">\(q(A,F) = 4\)</span> and <span
+class="math inline">\(q(F,R) = 6\)</span>.</p>
+<p>When we move on to <span class="math inline">\(q(A,S)\)</span>, the
+role of certain squares is reversed. The path cannot go through <span
+class="math inline">\(F\)</span>, because that cuts off our path of
+retreat. It must go through <span class="math inline">\(C\)</span>, and
+then it must go through <span class="math inline">\(G\)</span>. (There
+is only one way to get from <span class="math inline">\(C\)</span> to
+<span class="math inline">\(G\)</span> at this point.) So we can factor
+<span class="math inline">\(q(A,S)\)</span> as <span
+class="math inline">\(q(A,C) \cdot q(G,S)\)</span>. Once again, these
+are small problems we can solve in just one corner of the grid by
+listing out all the paths; you should get <span
+class="math inline">\(q(A,C) = 3\)</span> and <span
+class="math inline">\(q(G,S) = 8\)</span>.</p>
+<p>We are now ready to combine the answers we got: <span
+class="math display">\[\begin{aligned}
+p(A,Z) &amp;= p(A,T) \cdot p(T,Z) \\
+	&amp;= \Big( q(A,R) + q(A,S) \Big) \cdot p(T,Z) \\
+	&amp;= \Big( q(A,F) \cdot q(F,R) + q(A,C) \cdot q(G,S) \Big) \cdot
+p(T,Z) \\
+	&amp;= \Big(4 \cdot 6 + 3 \cdot 8\Big) \cdot 2 = 96.
+\end{aligned}\]</span></p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="cut-vertices">Cut vertices</h2>
+<p>The graph-theoretic concept at work in our solution to <a class="booklink"
+href="#problem:counting-paths" data-reference-type="ref"
+data-reference="problem:counting-paths">Problem 25.1</a> is the notion of a cut
+vertex.</p>
+<p>A <strong>cut vertex</strong> <span class="math inline">\(x\)</span>
+of a graph <span class="math inline">\(G\)</span> is a vertex such that
+<span class="math inline">\(G-x\)</span> has more connected components
+than <span class="math inline">\(G\)</span>. Most commonly, <span
+class="math inline">\(G\)</span> is a connected graph, in which case
+<span class="math inline">\(x\)</span> is a cut vertex if and only if
+<span class="math inline">\(G-x\)</span> is not connected.</p>
+<p>For example, in the graph representing <a class="booklink"
+href="#problem:counting-paths" data-reference-type="ref"
+data-reference="problem:counting-paths">Problem 25.1</a>, vertex <span
+class="math inline">\(T\)</span> is a cut vertex: deleting it separates
+<span class="math inline">\(A\)</span> from <span
+class="math inline">\(Z\)</span>. (Several other vertices marked in
+<a class="booklink" href="#fig:counting-paths-marked" data-reference-type="ref"
+data-reference="fig:counting-paths-marked">Figure 25.1(b)</a>, such as <span
+class="math inline">\(F\)</span> and <span
+class="math inline">\(G\)</span>, are cut vertices of subgraphs of this
+graph.)</p>
+<p>The definition of a cut vertex might resemble the definition of a
+bridge given in <a class="booklink" href="../trees/spanning.html">Chapter 9</a>: we defined a
+bridge to be an edge that disconnects a graph (or increases the number
+of connected components) when we remove it. For this reason, bridges are
+sometimes called cut edges.</p>
+<details class="qa">
+<summary>We know that in a tree, every edge is a
+bridge. Which vertices in a tree are cut vertices?</summary>
+<p>The cut vertices are exactly the vertices
+which are not leaves. When a leaf is deleted, a smaller tree is left;
+however, deleting a vertex of degree <span
+class="math inline">\(k&gt;1\)</span> leaves <span
+class="math inline">\(k\)</span> connected components, one for every
+neighbor of the deleted vertex.</p>
+</details>
+<p>What are cut vertices good for? It’s hard to give a complete answer
+to a question like that in graph theory, because an easy-to-define
+concept can pop up in seemingly unrelated questions. On their own, cut
+vertices are good in applications because they tell us about the
+reliability of computer networks <span class="citation" data-cites="He09"><a href="../appendix/bibliography.html#ref-He09">[54]</a></span> or supply networks <span class="citation" data-cites="Deuerlein08"><a href="../appendix/bibliography.html#ref-Deuerlein08">[23]</a></span>, just to name two examples. Usually,
+identifying the cut vertices does not tell the complete story; in this
+part of the textbook, you will learn some more complicated measures of
+reliability, as well.</p>
+<p>It can also be helpful to know when a graph has a cut vertex no
+matter which problem we’re trying to solve, because it can help us break
+down the problem into smaller and simpler problems: we saw that in
+action in <a class="booklink" href="#problem:counting-paths"
+data-reference-type="ref"
+data-reference="problem:counting-paths">Problem 25.1</a>. Let’s be a bit more
+specific about this, though. Given a connected graph <span
+class="math inline">\(G\)</span>, suppose that <span
+class="math inline">\(x\)</span> is a cut vertex of <span
+class="math inline">\(G\)</span>. Where do we find the subproblems?</p>
+<p>Well, we could start by identifying <span class="math inline">\(G_1,
+G_2, \dots, G_k\)</span>, the connected components of <span
+class="math inline">\(G-x\)</span>. But that’s not usually quite what we
+want, because none of these connected components “remember” how they fit
+together. Instead, we want subgraphs <span class="math inline">\(H_1,
+H_2, \dots, H_k\)</span> that all come together at <span
+class="math inline">\(x\)</span>. Formally, let <span
+class="math inline">\(H_i\)</span> be the subgraph of <span
+class="math inline">\(G\)</span> induced by <span
+class="math inline">\(V(G_i) \cup \{x\}\)</span>; this subgraph includes
+only one connected component of <span
+class="math inline">\(G-x\)</span>, but also keeps track of how that
+component is attached to <span class="math inline">\(x\)</span>. An
+example is shown in <a class="booklink" href="#fig:cut-vertex-breakdown"
+data-reference-type="ref"
+data-reference="fig:cut-vertex-breakdown">Figure 25.2</a>.</p>
+<figure class="bookfig" id="fig:cut-vertex-breakdown">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cut-vertex">
+<img style="width: 36vw; max-width: 288px" src="../images/25-3.png">
+<figcaption>A cut vertex in <span
+class="math inline">\(G\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cut-vertex-pieces">
+<img style="width: 40vw; max-width: 320px" src="../images/25-4.png">
+<figcaption><span class="math inline">\(H_1, H_2, H_3,
+H_4\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Using a cut vertex to break <span
+class="math inline">\(G\)</span> down into <span
+class="math inline">\(H_1, H_2, \dots, H_k\)</span></figcaption>
+</figure>
+<p>Let’s look at some examples to see how this helps us solve a few of
+the problems that have been covered so far in this book.</p>
+<details class="qa">
+<summary>How does determining whether <span
+class="math inline">\(H_1, H_2, \dots, H_k\)</span> are planar help us
+decide if <span class="math inline">\(G\)</span> is planar?</summary>
+<p>If all <span
+class="math inline">\(k\)</span> subgraphs are planar, their plane
+embeddings can be combined by placing them around <span
+class="math inline">\(x\)</span> like the petals of a flower, so <span
+class="math inline">\(G\)</span> is also planar; <a class="booklink"
+href="#fig:cut-vertex-breakdown" data-reference-type="ref"
+data-reference="fig:cut-vertex-breakdown">Figure 25.2</a> is an example of this.
+If one of the subgraphs is not planar, then <span
+class="math inline">\(G\)</span> as a whole isn’t planar, either.</p>
+</details>
+<details class="qa">
+<summary>How does coloring the graphs <span
+class="math inline">\(H_1, H_2, \dots, H_k\)</span> help us find a
+coloring of <span class="math inline">\(G\)</span>?</summary>
+<p>Though the colorings are not
+necessarily compatible “out of the box”, we can permute the colors used
+on each subgraph so that all of them give <span
+class="math inline">\(x\)</span> the same color. Then, by combining the
+colorings, we get a coloring of all of <span
+class="math inline">\(G\)</span>.</p>
+<p>In particular, <span class="math inline">\(\chi(G) = \max\{\chi(H_1),
+\chi(H_2), \dots, \chi(H_k)\}\)</span>.</p>
+</details>
+<details class="qa">
+<summary>How does finding the largest clique in
+<span class="math inline">\(H_1, H_2, \dots, H_k\)</span> help us find
+the largest clique in <span class="math inline">\(G\)</span>?</summary>
+<p>A clique in <span
+class="math inline">\(G\)</span> must be entirely contained in some
+<span class="math inline">\(H_i\)</span>: if we take two vertices other
+than <span class="math inline">\(x\)</span> from different subgraphs,
+then they won’t be adjacent.</p>
+<p>In particular, <span class="math inline">\(\omega(G) =
+\max\{\omega(H_1), \omega(H_2), \dots, \omega(H_k)\}\)</span>.</p>
+</details>
+<details class="qa">
+<summary>How does finding a spanning tree of <span
+class="math inline">\(H_1, H_2, \dots, H_k\)</span> help us find a
+spanning tree of <span class="math inline">\(G\)</span>?</summary>
+<p>We can just take the union of the spanning
+trees of all the subgraphs. This is always a spanning tree of <span
+class="math inline">\(G\)</span>, and every spanning tree of <span
+class="math inline">\(G\)</span> is obtained in this way, so this can be
+used to count the spanning trees of <span
+class="math inline">\(G\)</span>, or to find a minimum-cost spanning
+tree.</p>
+</details>
+<p>There are many more examples, but let’s move on.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="connected-graphs">2-connected graphs</h2>
+<p>What happens if we split up a graph at its cut vertices (as in the
+previous section) as many times as possible? Eventually, we arrive at a
+bunch of smaller graphs with no more cut vertices.</p>
+<p>We’ll probably have to use some other tools to solve whatever problem
+we were trying to solve in those small graphs. However, maybe the
+property of having no cut vertices will make them special somehow? We
+should study graphs with no cut vertices to see if we can learn anything
+useful about them.</p>
+<p>(From the point of view of reliability of a network, graphs with no
+cut vertices are also special: they are the graphs that stay connected
+even if something happens to one of the vertices.)</p>
+<p>I’m going to do something a bit strange with the definition here, and
+say that a <em><span class="math inline">\(2\)</span>-connected</em>
+graph is a connected graph with at least <span
+class="math inline">\(3\)</span> vertices and no cut vertices.<a
+href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> Why is that clause “at least <span
+class="math inline">\(3\)</span> vertices” there?</p>
+<p>It’s possible to have a <span class="math inline">\(2\)</span>-vertex
+graph with no cut vertices: the graph <span
+class="math inline">\(K_2\)</span>. (We even saw <span
+class="math inline">\(K_2\)</span> among the smaller graphs we got in
+<a class="booklink" href="#fig:cut-vertex-breakdown" data-reference-type="ref"
+data-reference="fig:cut-vertex-breakdown">Figure 25.2</a>.) However, in many
+ways, <span class="math inline">\(K_2\)</span> is unusual for graphs
+with no cut vertices. The reason is that we can rephrase the definition
+as saying “For any three different vertices <span
+class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, and <span
+class="math inline">\(z\)</span>, if <span
+class="math inline">\(x\)</span> is deleted, there is still a path from
+<span class="math inline">\(y\)</span> to <span
+class="math inline">\(z\)</span>.” A graph that doesn’t have three
+different vertices satisfies this definition in a trivial way.</p>
+<p>Many of the theorems we prove about <span
+class="math inline">\(2\)</span>-connected graphs will be false for
+<span class="math inline">\(K_2\)</span>, which is why we exclude it
+from the definition. This starts with the following theorem, which would
+be false if <span class="math inline">\(K_2\)</span> were considered to
+be a <span class="math inline">\(2\)</span>-connected graph:</p>
+<div id="thm:common-cycle" class="theorem">
+<p><strong>Theorem 25.1</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected if and only if any two
+vertices of <span class="math inline">\(G\)</span> lie on a common
+cycle. (That is, for all <span class="math inline">\(x,y \in
+V(G)\)</span> there exists a cycle in <span
+class="math inline">\(G\)</span> through both <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.)</em></p>
+</div>
+<p><a class="booklink" href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a> is an if-and-only-if result,
+so it is saying two things:</p>
+<ol>
+<li><p>If any two vertices of <span class="math inline">\(G\)</span> lie
+on a common cycle, then <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected.</p></li>
+<li><p>If <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, then any two vertices of
+<span class="math inline">\(G\)</span> lie on a common cycle.</p></li>
+</ol>
+<p>Of these, statement 1 is the easier of the two directions to show, so
+we will go ahead and prove it right away; we will return and prove the
+second direction of the theorem later in this chapter.</p>
+<div class="proof">
+<p><em>Proof of half of <a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>.</em> Suppose that any two
+vertices of a graph <span class="math inline">\(G\)</span> lie on a
+common cycle. (In particular, <span class="math inline">\(G\)</span>
+must contain at least one cycle, which means that there must be at least
+<span class="math inline">\(3\)</span> vertices.)</p>
+<p>Let <span class="math inline">\(x\)</span> be any vertex of <span
+class="math inline">\(G\)</span>. To verify that <span
+class="math inline">\(G-x\)</span> is connected, let <span
+class="math inline">\(y\)</span> and <span
+class="math inline">\(z\)</span> be two vertices of <span
+class="math inline">\(G-x\)</span>. How do we show that in <span
+class="math inline">\(G-x\)</span>, there is a <span
+class="math inline">\(y-z\)</span> path?</p>
+<p>Well, in <span class="math inline">\(G\)</span>, there is a cycle
+containing both <span class="math inline">\(y\)</span> and <span
+class="math inline">\(z\)</span>. We can represent this cycle by a
+closed walk <span class="math display">\[(x_0, x_1, \dots,
+x_{l-1},x_0)\]</span> where <span class="math inline">\(x_0 = y\)</span>
+and <span class="math inline">\(x_i = z\)</span> for some <span
+class="math inline">\(i\)</span>. This walk can be split in two: <span
+class="math display">\[(x_0, x_1, \dots, x_{i-1}, x_i) \quad \text{and}
+\quad (x_0, x_{l-1}, \dots, x_{i+1}, x_i).\]</span> Both of these walks
+represent <span class="math inline">\(y-z\)</span> paths, and they have
+no vertices other than <span class="math inline">\(y\)</span> and <span
+class="math inline">\(z\)</span> in common. Therefore <span
+class="math inline">\(x\)</span> (the vertex we delete) can only appear
+as a vertex on one of the paths, which means that the other <span
+class="math inline">\(y-z\)</span> path survives to <span
+class="math inline">\(G-x\)</span>. ◻</p>
+</div>
+<p>Through <a class="booklink" href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>, <span
+class="math inline">\(2\)</span>-connected graphs have some ties to
+topics covered earlier in this book. Here’s a quick example:</p>
+<div id="prop:2-connected-ham" class="prop">
+<p><strong>Proposition 25.2</strong>. <em>If <span
+class="math inline">\(G\)</span> is a Hamiltonian graph, then it is
+<span class="math inline">\(2\)</span>-connected.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> If <span class="math inline">\(G\)</span> has a
+Hamilton cycle, then any two vertices of <span
+class="math inline">\(G\)</span> lie on that cycle, so <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected by <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>. ◻</p>
+</div>
+<details class="qa">
+<summary>In fact, <a class="booklink"
+href="#prop:2-connected-ham" data-reference-type="ref"
+data-reference="prop:2-connected-ham">Proposition 25.2</a> is a special case of an
+earlier result about Hamiltonian graphs. How?</summary>
+<p>From <a class="booklink" href="../hard/hamilton.html#cor:tough-graphs">Corollary 17.3</a>, we know that
+all Hamiltonian graphs are tough: if <span class="math inline">\(k \ge
+1\)</span> vertices are deleted, at most <span
+class="math inline">\(k\)</span> connected components are left. In the
+special case <span class="math inline">\(k=1\)</span>, this tells us
+that there cannot be any cut vertices.</p>
+</details>
+<p>Much of the early work on <span
+class="math inline">\(2\)</span>-connected graphs and connectivity in
+general was done by Hassler Whitney, who proved <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>, <a class="booklink"
+href="#thm:ear-decomposition" data-reference-type="ref"
+data-reference="thm:ear-decomposition">Theorem 25.4</a>, <a class="booklink"
+href="#prop:2-connected-planar" data-reference-type="ref"
+data-reference="prop:2-connected-planar">Proposition 25.5</a>, and <a class="booklink" href="../connectivity/connectivity.html#thm:kappa-delta">Theorem 26.3</a> in 1932 <span class="citation" data-cites="Whitney32a"><a href="../appendix/bibliography.html#ref-Whitney32a">[106]</a></span>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="ear-decompositions">Ear decompositions</h2>
+<p>Many times in this textbook, we’ve discussed the following kind of
+question: if you’ve solved a graph-theoretic problem, how do you give a
+short but convincing demonstration that your solution is correct? Let’s
+recap a few instances of this:</p>
+<ul>
+<li><p>If two graphs are isomorphic, then we can write down an
+isomorphism, and it will be tedious but straightforward to check that it
+is an isomorphism.</p>
+<p>If two graphs are not isomorphic, a quick way to demonstrate this is
+by finding a graph invariant that the two graphs disagree in. However,
+finding such an invariant might be hard.</p></li>
+<li><p>If we want to know the matching number <span
+class="math inline">\(\alpha&#39;(G)\)</span> of a bipartite graph, and
+we’ve found a large matching <span class="math inline">\(M\)</span>,
+that’s only a proof that <span class="math inline">\(\alpha&#39;(G) \ge
+|E(M)|\)</span>. What if there’s a larger matching? But by Kőnig’s
+theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>), we can always find a vertex
+cover <span class="math inline">\(U\)</span> with <span
+class="math inline">\(|E(M)| = |U|\)</span>, and use it as a proof that
+<span class="math inline">\(M\)</span> is as large as possible.</p></li>
+<li><p>If a graph is Hamiltonian, we might still have to work very hard
+to find a Hamilton cycle; but once we’ve found it, it is very easy to
+check.</p>
+<p>What do we do if a graph <span class="math inline">\(G\)</span> is
+not Hamiltonian? Sometimes, if we’re lucky, the graph will not be
+<em>tough</em> (as defined in <a class="booklink" href="../hard/hamilton.html">Chapter 17</a>), either. In that case,
+after yet more hard work, we can find a set <span
+class="math inline">\(S \subseteq V(G)\)</span> such that <span
+class="math inline">\(G-S\)</span> has more than <span
+class="math inline">\(|S|\)</span> connected components, proving that
+<span class="math inline">\(G\)</span> is not tough and not Hamiltonian.
+But there are graphs for which this will not work; we might not always
+have a short proof.</p></li>
+<li><p>If a graph is planar, then we can demonstrate this by drawing a
+plane embedding. What if the graph is not planar? Kuratowski’s theorem
+(<a class="booklink" href="../planar/testing.html#thm:kuratowski">Theorem 22.7</a>) tells us that we
+can demonstrate this by finding a subdivision of <span
+class="math inline">\(K_{3,3}\)</span> or <span
+class="math inline">\(K_5\)</span> inside the graph. Finding the
+subdivision might take some work, but checking it takes much less work;
+it’s great for busy teachers grading graph theory homework.</p></li>
+</ul>
+<p>These ideas are not just important when applied to individual graphs.
+They also often come up when writing a proof! Often, proving that
+something does exist is a lot easier than proving that something does
+not exist. The ideas here tell us how we can turn the second kind of
+proof-writing back into the first kind.</p>
+<p>Let’s think about how the idea of short demonstrations applies to
+<span class="math inline">\(2\)</span>-connected graphs.</p>
+<details class="qa">
+<summary>Suppose a connected graph <span
+class="math inline">\(G\)</span> is not <span
+class="math inline">\(2\)</span>-connected. How can you demonstrate
+this?</summary>
+<p>You could find a cut vertex <span
+class="math inline">\(x\)</span>.</p>
+</details>
+<details class="qa">
+<summary>Okay, but how do you demonstrate that
+<span class="math inline">\(x\)</span> is a cut vertex?</summary>
+<p>You’d need to show that <span
+class="math inline">\(G-x\)</span> is not connected; <a class="booklink" href="../beginning/walks.html#lemma:disconnected">Lemma 3.2</a> can be a
+useful tool for this.</p>
+</details>
+<p>It’s less straightforward to consider the other direction: if a graph
+is <span class="math inline">\(2\)</span>-connected, and you want to
+prove it, how do you do so? Working directly from the definition, you
+could check for every vertex <span class="math inline">\(x\)</span> that
+<span class="math inline">\(G-x\)</span> is connected, perhaps by giving
+a spanning tree of <span class="math inline">\(G-x\)</span> (but
+verifying that a graph is a tree also takes some work). We could also
+try to find a collection of cycles so that every pair of vertices lies
+on a common cycle in our collection, and apply <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>. However, we might need a lot
+of cycles to make this happen, and checking them will not be easy.</p>
+<p>All this is a lengthy introduction to a new idea: ears, and ear
+decompositions.</p>
+<p>Let an <strong>ear</strong> of a graph <span
+class="math inline">\(G\)</span> be a path in <span
+class="math inline">\(G\)</span> in which every vertex except the first
+and last has degree <span class="math inline">\(2\)</span>. From now on,
+we will also refer to the vertices of a path except the first and last
+as the <strong>internal</strong> vertices of the path, to make them
+easier to refer to.</p>
+<p>When we <strong>add an ear</strong> to a graph <span
+class="math inline">\(G\)</span>, we pick two different vertices <span
+class="math inline">\(x_0\)</span> and <span
+class="math inline">\(x_l\)</span> already in <span
+class="math inline">\(V(G)\)</span>; we add new vertices <span
+class="math inline">\(x_1, x_2, \dots, x_{l-1}\)</span> and new edges
+<span class="math inline">\(x_0x_1, x_1x_2, \dots, x_{l-1}x_l\)</span>.
+This creates the ear represented by the walk <span
+class="math inline">\((x_0, x_1, x_2, \dots, x_l)\)</span>.</p>
+<figure class="bookfig" id="fig:adding-an-ear">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cube-with-no-ears">
+<img style="width: 11vw; max-width: 88px" src="../images/25-5.png">
+<figcaption>The cube graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-with-one-ear">
+<img style="width: 18vw; max-width: 144px" src="../images/25-6.png">
+<figcaption>The cube, plus an ear</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-with-two-ears">
+<img style="width: 24vw; max-width: 192px" src="../images/25-7.png">
+<figcaption>The cube, plus two ears</figcaption>
+</figure>
+</div>
+<figcaption>Adding ears to a cube graph</figcaption>
+</figure>
+<p>It’s easier to show what it means to add an ear by means of a
+picture, rather than with words. <a class="booklink" href="#fig:adding-an-ear"
+data-reference-type="ref" data-reference="fig:adding-an-ear">Figure 25.3</a>
+shows how, starting with a cube graph (<a class="booklink"
+href="#fig:cube-with-no-ears" data-reference-type="ref"
+data-reference="fig:cube-with-no-ears">Figure 25.3(a)</a>), we add an ear to arrive
+at <a class="booklink" href="#fig:cube-with-one-ear" data-reference-type="ref"
+data-reference="fig:cube-with-one-ear">Figure 25.3(b)</a>. This particular ear has
+many internal vertices, but that’s not necessary. Adding an edge to a
+graph (as in <a class="booklink" href="#fig:cube-with-two-ears"
+data-reference-type="ref"
+data-reference="fig:cube-with-two-ears">Figure 25.3(c)</a>) is a special case of
+adding an ear: it’s adding an ear of length <span
+class="math inline">\(1\)</span>.</p>
+<p>The following lemma is the reason why we introduce ears.</p>
+<div id="lemma:add-ear" class="lemma">
+<p><strong>Lemma 25.3</strong>. <em>If <span
+class="math inline">\(G\)</span> is a <span
+class="math inline">\(2\)</span>-connected graph and we add an ear to
+<span class="math inline">\(G\)</span>, the resulting graph is also
+<span class="math inline">\(2\)</span>-connected.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(H\)</span> be a graph
+obtained from <span class="math inline">\(G\)</span> by adding an ear
+<span class="math inline">\(R\)</span>: an <span
+class="math inline">\(x-y\)</span> path for two different vertices <span
+class="math inline">\(x,y \in V(G)\)</span> whose internal vertices only
+exist in <span class="math inline">\(H\)</span>. We will prove that the
+new graph <span class="math inline">\(H\)</span> still does not have a
+cut vertex.</p>
+<p>To do this, we see what happens when we delete a vertex of <span
+class="math inline">\(H\)</span>:</p>
+<ul>
+<li><p>Suppose we delete a vertex <span class="math inline">\(z \in
+V(G)\)</span> other than <span class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span>. Because <span
+class="math inline">\(G-z\)</span> is connected, all vertices of <span
+class="math inline">\(G-z\)</span> are in the same connected component
+of <span class="math inline">\(H-z\)</span>. Also, vertices of <span
+class="math inline">\(R\)</span> all have a path to <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> (because <span
+class="math inline">\(R\)</span> is connected), so they are also in that
+same connected component: <span class="math inline">\(H-z\)</span> is
+connected.</p></li>
+<li><p>If we delete <span class="math inline">\(x\)</span>, essentially
+the same thing happens. The only change is that an internal vertex of
+the ear we added to <span class="math inline">\(G\)</span> has only only
+one path to the connected component of <span
+class="math inline">\(G-x\)</span>: its path to <span
+class="math inline">\(y\)</span> in <span
+class="math inline">\(R-x\)</span>. Swapping the roles of <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, the same thing happens if we delete
+<span class="math inline">\(y\)</span>.</p></li>
+<li><p>If we delete a vertex <span class="math inline">\(z\)</span>
+which is an internal vertex of <span class="math inline">\(R\)</span>,
+then <span class="math inline">\(G\)</span> remains connected, and <span
+class="math inline">\(R-z\)</span> is divided into two path components:
+one containing <span class="math inline">\(x\)</span> and one containing
+<span class="math inline">\(y\)</span>. Every internal vertex of <span
+class="math inline">\(R\)</span> other than <span
+class="math inline">\(z\)</span> still has a path to either <span
+class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span>, so it is in the same connected
+component as the vertices of <span
+class="math inline">\(G\)</span>.</p></li>
+</ul>
+<p>In all cases, <span class="math inline">\(H\)</span> remains
+connected when we delete a vertex, so it is <span
+class="math inline">\(2\)</span>-connected. ◻</p>
+</div>
+<p>In particular, if we start with a cycle and repeatedly add ears, the
+result will be connected by <a class="booklink" href="#lemma:add-ear"
+data-reference-type="ref" data-reference="lemma:add-ear">Lemma 25.3</a> and by
+induction. We can use this to give a short proof that a graph <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, if we can find a way to
+build <span class="math inline">\(G\)</span> from a cycle inside <span
+class="math inline">\(G\)</span> by adding ears. <a class="booklink"
+href="#fig:cube-ear-decomposition" data-reference-type="ref"
+data-reference="fig:cube-ear-decomposition">Figure 25.4</a> shows a way to do
+this for the cube graph <span class="math inline">\(Q_3\)</span>.</p>
+<figure class="bookfig" id="fig:cube-ear-decomposition">
+<div class="subfigures">
+<img style="width: 6vw; max-width: 48px" src="../images/25-8.png"> <img style="width: 11vw; max-width: 88px" src="../images/25-9.png"> <img style="width: 11vw; max-width: 88px" src="../images/25-10.png"> <img style="width: 11vw; max-width: 88px" src="../images/25-11.png"> <img style="width: 11vw; max-width: 88px" src="../images/25-12.png">
+</div>
+<figcaption>An ear decomposition of the cube graph</figcaption>
+</figure>
+<p>We refer to a demonstration of <span
+class="math inline">\(2\)</span>-connectedness via <a class="booklink"
+href="#lemma:add-ear" data-reference-type="ref"
+data-reference="lemma:add-ear">Lemma 25.3</a> as an ear decomposition. Since
+we’d like to use ear decompositions in proofs, let’s give a formal
+definition. An <strong>ear decomposition</strong> of a graph <span
+class="math inline">\(G\)</span> is a sequence <span
+class="math inline">\(R_1, R_2, \dots, R_k\)</span> of subgraphs of
+<span class="math inline">\(G\)</span> with the following
+properties:</p>
+<ol>
+<li><p><span class="math inline">\(R_1\)</span> is a cycle.</p></li>
+<li><p><span class="math inline">\(R_i\)</span> is an ear of <span
+class="math inline">\(R_1 \cup R_2 \cup \dots \cup R_i\)</span> for all
+<span class="math inline">\(i &gt; 1\)</span>.</p></li>
+<li><p>Each edge of <span class="math inline">\(G\)</span> is in exactly
+one of the subgraphs <span class="math inline">\(R_i\)</span>.</p>
+<p>As a consequence, <span class="math inline">\(G = R_1 \cup R_2 \cup
+\dots \cup R_k\)</span>.</p></li>
+</ol>
+<p>(The last of these three properties is, as you might remember,
+exactly what we mean by a decomposition in general.)</p>
+<p>Does such a proof always exist? Yes!</p>
+<div id="thm:ear-decomposition" class="theorem">
+<p><strong>Theorem 25.4</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected if and only if it has an ear
+decomposition.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> In both directions of this proof, we will have a
+sequence <span class="math inline">\(R_1, R_2, \dots\)</span> of
+subgraphs of <span class="math inline">\(G\)</span>, which we will
+either assume to be an ear decomposition or prove to be all or part of
+one. To simplify notation, let’s write <span
+class="math inline">\(G_i\)</span> for the union <span
+class="math inline">\(R_1 \cup R_2 \cup \dots \cup R_i\)</span>. In the
+case of an ear decomposition, <span class="math inline">\(R_i\)</span>
+should be an ear of <span class="math inline">\(G_i\)</span>, and we
+obtain <span class="math inline">\(G_{i+1}\)</span> from <span
+class="math inline">\(G_i\)</span> by adding the ear <span
+class="math inline">\(R_{i+1}\)</span>.</p>
+<p>If <span class="math inline">\(G\)</span> has an ear decomposition,
+then it is <span class="math inline">\(2\)</span>-connected by repeated
+use of <a class="booklink" href="#lemma:add-ear" data-reference-type="ref"
+data-reference="lemma:add-ear">Lemma 25.3</a> in a short induction. Let the
+sequence <span class="math inline">\(R_1, R_2, \dots, R_k\)</span> be
+the ear decomposition; then we prove by induction on <span
+class="math inline">\(i\)</span> that <span
+class="math inline">\(G_i\)</span> is <span
+class="math inline">\(2\)</span>-connected. The base case <span
+class="math inline">\(i=1\)</span> holds because cycles are <span
+class="math inline">\(2\)</span>-connected: deleting any vertex from
+<span class="math inline">\(R_1\)</span> leaves a path. Since <span
+class="math inline">\(G_{i+1}\)</span> is obtained from <span
+class="math inline">\(G_i\)</span> by adding an ear, <a class="booklink"
+href="#lemma:add-ear" data-reference-type="ref"
+data-reference="lemma:add-ear">Lemma 25.3</a> is exactly the induction step we
+need. Finally, <span class="math inline">\(G_k = G\)</span>, so reaching
+<span class="math inline">\(i=k\)</span> proves that <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected.</p>
+<p>To prove the other direction of the if-and-only-if statement, we have
+to reason in the opposite way from <a class="booklink" href="#lemma:add-ear"
+data-reference-type="ref" data-reference="lemma:add-ear">Lemma 25.3</a>,
+building up the ear decomposition <span class="math inline">\(R_1, R_2,
+\dots, R_k\)</span> step by step.</p>
+<p>We can start by letting <span class="math inline">\(R_1\)</span> be
+any cycle in <span class="math inline">\(G\)</span>. Why does a cycle
+exist? Well, we know <span class="math inline">\(G\)</span> is connected
+and has at least three vertices. If <span
+class="math inline">\(G\)</span> contained a leaf <span
+class="math inline">\(x\)</span>, then the only neighbor of <span
+class="math inline">\(x\)</span> would be a cut vertex, separating <span
+class="math inline">\(x\)</span> from the rest of the graph. This is not
+allowed, so <span class="math inline">\(G\)</span> must have minimum
+degree at least <span class="math inline">\(2\)</span>, giving it a
+cycle by <a class="booklink" href="../beginning/degrees.html#thm:min-degree-cycle">Theorem 4.4</a>.</p>
+<details class="qa">
+<summary>Doesn’t this also follow from <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>?</summary>
+<p>It does, but I want to avoid that
+argument. We are soon going to use ear decompositions to prove
+<a class="booklink" href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>, and I want to make sure that
+proof is not circular.</p>
+</details>
+<p>Next, suppose we’ve gotten partway through the process, finding the
+subgraphs <span class="math inline">\(R_1, R_2, \dots, R_i\)</span>.
+These should satisfy the first two properties of an ear decomposition.
+Because we’re not done yet, they don’t have to satisfy the third
+property. However, we assume that <span class="math inline">\(R_1, R_2,
+\dots, R_i\)</span> share no edges, and that <span
+class="math inline">\(G_i = R_1 \cup R_2 \cup \dots \cup R_i\)</span> is
+a subgraph of <span class="math inline">\(G\)</span>. We would like to
+make <span class="math inline">\(G_i\)</span> bigger by adding an ear,
+which we’ll call <span class="math inline">\(R_{i+1}\)</span>; however,
+we want to add an ear that’s still entirely contained in <span
+class="math inline">\(G\)</span>.</p>
+<p>The first question we ask is this: is <span
+class="math inline">\(V(G_i) = V(G)\)</span>? If so, then we’re nearly
+done, and continuing the ear decomposition is easy. Pick any edge <span
+class="math inline">\(xy \in E(G)\)</span> that is not in <span
+class="math inline">\(G_i\)</span>, and make that edge (or, more
+precisely, the subgraph consisting of <span
+class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, and edge <span
+class="math inline">\(xy\)</span>) be the ear <span
+class="math inline">\(R_{i+1}\)</span> we add next.</p>
+<details class="qa">
+<summary>What will steps <span
+class="math inline">\(i+2, i+3, \dots\)</span> look like, in this
+case?</summary>
+<p>Since <span
+class="math inline">\(V(G_{i+1}) = V(G)\)</span> as well, we’ll stay in
+this case until the end. We will add the remaining edges of <span
+class="math inline">\(G\)</span>, one at a time, as ears of length <span
+class="math inline">\(1\)</span>.</p>
+</details>
+<p>So it’s the early steps that we have to worry about, when <span
+class="math inline">\(V(G_i)\)</span> is still not all of <span
+class="math inline">\(V(G)\)</span>. In this case, let <span
+class="math inline">\(xy\)</span> be any edge where <span
+class="math inline">\(x \in V(G_i)\)</span> and <span
+class="math inline">\(y \notin V(G_i)\)</span>; we will try to construct
+an ear that begins with the edge <span
+class="math inline">\(xy\)</span>.</p>
+<details class="qa">
+<summary>How do we know such an edge <span
+class="math inline">\(xy\)</span> exists?</summary>
+<p>If there is no such edge, then <span
+class="math inline">\(G\)</span> would not have any edges between <span
+class="math inline">\(V(G_i)\)</span> and its complement <span
+class="math inline">\(V(G) - V(G_i)\)</span>, so it would not be
+connected.</p>
+</details>
+<p>Since <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, in particular <span
+class="math inline">\(G-x\)</span> is connected, so we can find a path
+in <span class="math inline">\(G-x\)</span> from <span
+class="math inline">\(y\)</span> to any other vertex. Choose that other
+vertex to be a vertex <span class="math inline">\(z \in V(G_i)\)</span>,
+not equal to <span class="math inline">\(x\)</span>, of course. There is
+a <span class="math inline">\(y-z\)</span> path in <span
+class="math inline">\(G-x\)</span>; represent it by a walk <span
+class="math inline">\((x_1, x_2, \dots, x_l)\)</span> with <span
+class="math inline">\(y = x_1\)</span> and <span class="math inline">\(z
+= x_l\)</span>. By setting <span class="math inline">\(x_0 = x\)</span>,
+we get an walk <span class="math inline">\((x_0, x_1, x_2, \dots,
+x_l)\)</span>; this walk represents an <span
+class="math inline">\(x-z\)</span> path that starts and ends in <span
+class="math inline">\(G_i\)</span>.</p>
+<details class="qa">
+<summary>Is this path an ear we can add to <span
+class="math inline">\(G_i\)</span>?</summary>
+<p>Not necessarily.</p>
+</details>
+<details class="qa">
+<summary>What could be the matter with it?</summary>
+<p>We don’t know for sure that none of its
+internal vertices are in <span class="math inline">\(V(G_i)\)</span>. We
+only know this about <span class="math inline">\(x_1\)</span>, because
+<span class="math inline">\(x_1 = y\)</span> was chosen for this
+purpose.</p>
+</details>
+<p>To fix this, let <span class="math inline">\(j&gt;0\)</span> be the
+first positive number such that <span class="math inline">\(x_j \in
+V(G_i)\)</span>. (Since <span class="math inline">\(x_l = z\)</span> and
+<span class="math inline">\(z \in V(G_i)\)</span>, we know that <span
+class="math inline">\(j\)</span> exists, but it’s possible that we
+return to <span class="math inline">\(V(G_i)\)</span> before
+reaching <span class="math inline">\(z\)</span>; in that case, <span
+class="math inline">\(j&lt;k\)</span>.) Now the truncated walk <span
+class="math inline">\((x_0, x_1, x_2, \dots, x_j)\)</span> represents an
+ear we can add to <span class="math inline">\(G_i\)</span>: if we define
+<span class="math inline">\(R_{i+1}\)</span> to be the path represented
+by this walk, then <span class="math inline">\(R_{i+1}\)</span> is an
+ear of <span class="math inline">\(R_1 \cup R_2 \cup \dots \cup
+R_{i+1}\)</span>.</p>
+<details class="qa">
+<summary>How do we know this?</summary>
+<p>All the internal vertices of <span
+class="math inline">\(R_{i+1}\)</span> are not in <span
+class="math inline">\(G_i\)</span>, so in <span
+class="math inline">\(G_i \cup R_{i+1}\)</span>, they only have two
+neighbors: their neighbors along the path <span
+class="math inline">\(R_{i+1}\)</span>. This also shows that the edges
+<span class="math inline">\(R_{i+1}\)</span> are not in <span
+class="math inline">\(G_i\)</span>, because they all involve at least
+one of these internal vertices.</p>
+</details>
+<p>To recap, we’ve shown that in all cases, if we’ve picked <span
+class="math inline">\(R_1, R_2, \dots, R_i\)</span>, then we can
+continue by picking <span class="math inline">\(R_{i+1}\)</span> that
+can be part of the ear decomposition. At each step, we add at least one
+edge that wasn’t in the partial ear decomposition yet; therefore we’re
+guaranteed to eventually build all of <span
+class="math inline">\(G\)</span>, and obtain an ear decomposition of
+<span class="math inline">\(G\)</span>. ◻</p>
+</div>
+<p>An important observation is that no matter how we’ve constructed
+<span class="math inline">\(R_1, R_2, \dots, R_i\)</span>, if we haven’t
+finished, then we can always choose <span
+class="math inline">\(R_{i+1}\)</span> somehow. This makes the algorithm
+in the proof a greedy one! The initial cycle <span
+class="math inline">\(R_1\)</span> can be any cycle, and later on, each
+ear <span class="math inline">\(R_i\)</span> can be any ear. We don’t
+have to worry about making choices that lead us to a dead end later.</p>
+<p>In particular, the strategy of picking vertices <span
+class="math inline">\(x, y, z\)</span>, finding a <span
+class="math inline">\(y-z\)</span> path, and seeing where it returns to
+<span class="math inline">\(V(G_i)\)</span> is just one way to guarantee
+that we find an ear. We do not have to follow this strategy if have an
+alternative. If we’re working with a small graph, such as the cube graph
+whose ear decomposition we found in <a class="booklink"
+href="#fig:cube-ear-decomposition" data-reference-type="ref"
+data-reference="fig:cube-ear-decomposition">Figure 25.4</a>, then it’s much
+easier to just look at the graph and find an ear among the vertices and
+edges we haven’t included yet.</p>
+<details class="qa">
+<summary>Is there a shorter ear decomposition of
+the cube graph?</summary>
+<p>Yes and no. We can work to get to a
+spanning subgraph more quickly, at which point we just have edges to
+add; for example, we could let <span class="math inline">\(R_1\)</span>
+be a Hamilton cycle in the cube graph. However, we’ll have to add those
+edges one at a time, and we’ll still have the same total number of
+steps.</p>
+</details>
+<p>In a practice problem at the end of this chapter, I’ll ask you to
+prove that this is always true: two ear decompositions of the same graph
+always have the same number of pieces.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="induction-on-ears">Induction on ears</h2>
+<p><a class="booklink" href="#thm:ear-decomposition" data-reference-type="ref"
+data-reference="thm:ear-decomposition">Theorem 25.4</a> can be thought of as an
+inductive definition of <span class="math inline">\(2\)</span>-connected
+graphs: a graph <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected if and only if it is either a
+cycle, or the result of adding an ear to a smaller <span
+class="math inline">\(2\)</span>-connected graph. Whenever we have such
+a definition of a combinatorial object of any kind, it suggests that
+induction is a good strategy for proving properties of such an object.
+(See <a class="booklink" href="../appendix/induction.html">Appendix B</a> for more details about
+such definitions.)</p>
+<p>Let me begin by giving you an example, which is an application of
+<span class="math inline">\(2\)</span>-connectedness to planar graphs.
+(I will be lighter on the geometric details, because they are not the
+focus here. In a more careful approach, using <a class="booklink" href="../planar/planar.html#lemma:planar-bridge">Lemma 21.2</a> to
+confirm that all edges must separate two faces is a key step.)</p>
+<div id="prop:2-connected-planar" class="prop">
+<p><strong>Proposition 25.5</strong>. <em>If a planar graph <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, then in every plane
+embedding of <span class="math inline">\(G\)</span>, the boundary of
+every face is a single cycle.</em></p>
+</div>
+<details class="qa">
+<summary>What are all the ways in which the
+boundary of a face might fail to be a cycle?</summary>
+<p>It’s possible that a face has multiple
+boundary walks. This happens when <span class="math inline">\(G\)</span>
+is not connected, and the face touches multiple components of <span
+class="math inline">\(G\)</span>.</p>
+<p>It’s possible that a boundary walk does not represent a cycle because
+repeats an edge; we know that this happens when the edge is a
+bridge.</p>
+<p>Finally, a boundary walk might not repeat any edges, but still repeat
+a vertex <span class="math inline">\(x\)</span>. In this case, <span
+class="math inline">\(x\)</span> is a cut vertex; intuitively, because
+we can draw a closed curve in the face that only crosses the embedding
+at <span class="math inline">\(x\)</span>, and separates two parts of
+<span class="math inline">\(G\)</span>. In a plane embedding of <span
+class="math inline">\(G-x\)</span>, the same closed curve will separate
+two connected components.</p>
+</details>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#prop:2-connected-planar"
+data-reference-type="ref"
+data-reference="prop:2-connected-planar">Proposition 25.5</a>.</em> Since <span
+class="math inline">\(G\)</span> is planar, begin by picking a plane
+embedding of <span class="math inline">\(G\)</span>.</p>
+<p>Since <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, let <span
+class="math inline">\(R_1, R_2, \dots, R_k\)</span> be an ear
+decomposition of <span class="math inline">\(G\)</span> (which exists by
+<a class="booklink" href="#thm:ear-decomposition" data-reference-type="ref"
+data-reference="thm:ear-decomposition">Theorem 25.4</a>) and let <span
+class="math inline">\(G_i = R_1 \cup R_2 \cup \dots \cup R_i\)</span>.
+Since <span class="math inline">\(G_i\)</span> is a subgraph of <span
+class="math inline">\(G\)</span>, the plane embedding of <span
+class="math inline">\(G\)</span> contains a plane embedding of <span
+class="math inline">\(G_i\)</span>: just erase every vertex and edge of
+<span class="math inline">\(G\)</span> that’s not in <span
+class="math inline">\(G_i\)</span>.</p>
+<p>We will prove by induction on <span class="math inline">\(i\)</span>
+that in this plane embedding of <span
+class="math inline">\(G_i\)</span>, the boundary of every face is a
+single cycle. The base case is <span class="math inline">\(i=1\)</span>.
+In this case, <span class="math inline">\(G_1 = R_1\)</span> is a cycle; in every plane embedding of the cycle, there are two faces, an inner
+face and an outer face, and the entire cycle is the boundary between
+them.</p>
+<p>Now assume for some <span class="math inline">\(i&gt;1\)</span> that
+in the plane embedding of <span class="math inline">\(G_{i-1}\)</span>,
+the boundary of every face is a single cycle. Then <span
+class="math inline">\(G_i\)</span> is obtained from <span
+class="math inline">\(G_{i-1}\)</span> by adding the ear <span
+class="math inline">\(R_i\)</span>: a path whose ends are in <span
+class="math inline">\(G_{i-1}\)</span>, but whose internal vertices are
+not. In the plane embedding, this path cannot cross any edges of <span
+class="math inline">\(G_{i-1}\)</span>, so there must be some face <span
+class="math inline">\(F\)</span> in <span
+class="math inline">\(G_{i-1}\)</span> that contains it entirely. The
+boundary of <span class="math inline">\(F\)</span> in <span
+class="math inline">\(G_{i-1}\)</span> is a cycle, by the induction
+hypothesis.</p>
+<figure class="bookfig" id="fig:planar-ear-decomposition">
+<div class="subfigures">
+<img style="width: 12vw; max-width: 96px" src="../images/25-13.png"> <img style="width: 12vw; max-width: 96px" src="../images/25-14.png"> <img style="width: 12vw; max-width: 96px" src="../images/25-15.png"> <img style="width: 12vw; max-width: 96px" src="../images/25-16.png"> <img style="width: 12vw; max-width: 96px" src="../images/25-17.png">
+</div>
+<figcaption>In a plane embedding of the cube graph, each ear divides a
+face in two</figcaption>
+</figure>
+<p>In <span class="math inline">\(G_i\)</span>, <span
+class="math inline">\(F\)</span> is divided by <span
+class="math inline">\(R_i\)</span> into two faces <span
+class="math inline">\(F_1 \cup F_2\)</span>. Their boundaries must share
+the path <span class="math inline">\(R_i\)</span>, and divide up the
+original boundary of <span class="math inline">\(F\)</span> somehow. The
+only way to do this is by two cycles, each of which follows the boundary
+of <span class="math inline">\(F\)</span> from one endpoint of <span
+class="math inline">\(R_i\)</span> to the other, and returns along <span
+class="math inline">\(R_i\)</span>. See <a class="booklink"
+href="#fig:planar-ear-decomposition" data-reference-type="ref"
+data-reference="fig:planar-ear-decomposition">Figure 25.5</a> for an
+illustration of such induction steps in a planar ear decomposition of
+the cube graph; in each diagram, the two faces divided by the recently
+added ear are shaded.</p>
+<p>This completes the induction. Now, <a class="booklink"
+href="#prop:2-connected-planar" data-reference-type="ref"
+data-reference="prop:2-connected-planar">Proposition 25.5</a> follows from the <span
+class="math inline">\(i=k\)</span> case, because <span
+class="math inline">\(G_k\)</span> is all of <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+<p>In general, inducting on ear decompositions follows the pattern of
+this proof. First, we choose an ear decomposition, and verify that the
+claim holds for <span class="math inline">\(R_1\)</span> (a cycle).
+Next, we verify that if the claim is true for <span
+class="math inline">\(G_{i-1}\)</span>, it holds for <span
+class="math inline">\(G_i\)</span>: in other words, that the claim
+continues to hold if we add an ear.</p>
+<p>Earlier, we observed that an ear decomposition can be found greedily;
+in particular, that we can begin the ear decomposition by choosing <span
+class="math inline">\(R_1\)</span> to be any cycle we like. This is
+occasionally useful when writing a proof by induction, since we can make
+sure that some key vertices end up in <span
+class="math inline">\(R_1\)</span>.</p>
+<p>Of course, if we want to do this, we need to prove that the cycle we
+want exists, first. Once we’ve shown <a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref" data-reference="thm:common-cycle">Theorem 25.1</a>, it
+will be an excellent tool for the base case, because it’s all about
+cycles existing. Unfortunately, my plan for <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a> is to use an induction on ear
+decompositions! So we will need to begin with a silly lemma that will no
+longer be necessary once <a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref" data-reference="thm:common-cycle">Theorem 25.1</a> is
+there to replace it, but will be useful in that particular proof.</p>
+<div id="lemma:cycle-through-x" class="lemma">
+<p><strong>Lemma 25.6</strong>. <em>If <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, and <span
+class="math inline">\(x\)</span> is any vertex, then <span
+class="math inline">\(G\)</span> has a cycle containing <span
+class="math inline">\(x\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> To have any hope of finding a cycle through <span
+class="math inline">\(x\)</span>, we need to know that <span
+class="math inline">\(x\)</span> has two neighbors. Well, if <span
+class="math inline">\(x\)</span> had only one neighbor, we’d be able to
+delete that neighbor to disconnect <span
+class="math inline">\(x\)</span> from the rest of the graph: the
+neighbor of <span class="math inline">\(x\)</span> would be a cut
+vertex.</p>
+<p>So we can choose two neighbors of <span
+class="math inline">\(x\)</span>; call them <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span>.</p>
+<p>Because <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, <span
+class="math inline">\(G-x\)</span> is still connected, and in particular
+there is a <span class="math inline">\(u-v\)</span> path <span
+class="math inline">\(P\)</span> in <span
+class="math inline">\(G-x\)</span>. We obtain a cycle through <span
+class="math inline">\(x\)</span> from <span
+class="math inline">\(P\)</span> by adding vertex <span
+class="math inline">\(x\)</span> and edges <span
+class="math inline">\(\{ux,vx\}\)</span> to <span
+class="math inline">\(P\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary><a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref" data-reference="thm:common-cycle">Theorem 25.1</a>
+would be false if we considered <span class="math inline">\(K_2\)</span>
+to be a <span class="math inline">\(2\)</span>-connected graph, and so
+would <a class="booklink" href="#lemma:cycle-through-x" data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a>. At which step would the
+proof fail, if <span class="math inline">\(G = K_2\)</span>?</summary>
+<p>When we talk about a vertex deletion that
+would “disconnect <span class="math inline">\(x\)</span> from the rest
+of the graph”, we assume that there is a rest of the graph, which is
+false in the case of <span class="math inline">\(K_2\)</span>.</p>
+</details>
+<p>In the next section, we will see two more examples of induction on
+ear decompositions, and we will see how <a class="booklink"
+href="#lemma:cycle-through-x" data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a> fits in.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="finding-common-cycles">Finding common cycles</h2>
+<p>Before we prove <a class="booklink" href="#thm:ear-decomposition"
+data-reference-type="ref"
+data-reference="thm:ear-decomposition">Theorem 25.4</a>, we will prove a second
+lemma. Unlike <a class="booklink" href="#lemma:cycle-through-x"
+data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a>, this one remains useful
+in the study of <span class="math inline">\(2\)</span>-connected graphs;
+it’s not just a tool for this one particular proof.</p>
+<div id="lemma:path-through-x" class="lemma">
+<p><strong>Lemma 25.7</strong>. <em>If <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, and <span
+class="math inline">\(u,v,x\)</span> are any three vertices, then <span
+class="math inline">\(G\)</span> contains a <span
+class="math inline">\(u-v\)</span> path that passes through <span
+class="math inline">\(x\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> By <a class="booklink" href="#lemma:cycle-through-x"
+data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a>, <span
+class="math inline">\(G\)</span> contains a cycle containing <span
+class="math inline">\(x\)</span>. Let <span class="math inline">\(R_1,
+R_2, \dots, R_k\)</span> be an ear decomposition of <span
+class="math inline">\(G\)</span> in which <span
+class="math inline">\(R_1\)</span> is a cycle containing <span
+class="math inline">\(x\)</span>, and let <span
+class="math inline">\(G_i = R_1 \cup R_2 \cup \dots \cup R_i\)</span>.
+We will prove by induction on <span class="math inline">\(i\)</span>
+that if <span class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> are any two vertices in <span
+class="math inline">\(G_i\)</span>, then <span
+class="math inline">\(G_i\)</span> contains a <span
+class="math inline">\(u-v\)</span> path that passes through <span
+class="math inline">\(x\)</span>.</p>
+<p>When <span class="math inline">\(k=1\)</span>, the graph <span
+class="math inline">\(G_1\)</span> consists only of the ear <span
+class="math inline">\(R_1\)</span>: it is a cycle. No matter where <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> are on the cycle, there are two <span
+class="math inline">\(u-v\)</span> paths going around the cycle from
+<span class="math inline">\(u\)</span> in either direction, and one of
+them passes through <span class="math inline">\(x\)</span>, proving the
+base case.</p>
+<p>Now assume that for some <span class="math inline">\(i &gt;
+1\)</span> that the paths we want exist in <span
+class="math inline">\(G_{i-1}\)</span>. Then <span
+class="math inline">\(G_i\)</span> is obtained from <span
+class="math inline">\(G_{i-1}\)</span> by adding the ear <span
+class="math inline">\(R_i\)</span>. Let <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> be arbitrary vertices of <span
+class="math inline">\(G_i\)</span>; we consider three cases for where
+they might be, illustrated in <a class="booklink" href="#fig:x-path-cases"
+data-reference-type="ref"
+data-reference="fig:x-path-cases">Figure 25.6</a>.</p>
+<figure class="bookfig" id="fig:x-path-cases">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:x-path-case-1">
+<img style="width: 23vw; max-width: 184px" src="../images/25-18.png">
+<figcaption>Case 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:x-path-case-2">
+<img style="width: 24vw; max-width: 192px" src="../images/25-19.png">
+<figcaption>Case 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:x-path-case-3">
+<img style="width: 23vw; max-width: 184px" src="../images/25-20.png">
+<figcaption>Case 3</figcaption>
+</figure>
+</div>
+<figcaption>Three cases in the induction step of <a class="booklink"
+href="#lemma:path-through-x" data-reference-type="ref"
+data-reference="lemma:path-through-x">Lemma 25.7</a></figcaption>
+</figure>
+<p><strong>Case 1.</strong> Both <span class="math inline">\(u\)</span>
+and <span class="math inline">\(v\)</span> are vertices of <span
+class="math inline">\(G_{i-1}\)</span>. By the induction hypothesis,
+<span class="math inline">\(G_{i-1}\)</span> contains a <span
+class="math inline">\(u-v\)</span> path through <span
+class="math inline">\(x\)</span>. This is also a path in <span
+class="math inline">\(G_i\)</span>.</p>
+<p><strong>Case 2.</strong> Only one of <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> is a vertex of <span
+class="math inline">\(G_{i-1}\)</span>; without loss of generality,
+<span class="math inline">\(u \in V(G_{i-1})\)</span> and <span
+class="math inline">\(v\)</span> is an internal vertex of <span
+class="math inline">\(R_i\)</span>. In this case, let <span
+class="math inline">\(u&#39;\)</span> be the start or end of <span
+class="math inline">\(R_i\)</span>. By the induction hypothesis, <span
+class="math inline">\(G_{i-1}\)</span> contains a <span
+class="math inline">\(u&#39;-v\)</span> path through <span
+class="math inline">\(x\)</span>. We can extend it to a <span
+class="math inline">\(u-v\)</span> path through <span
+class="math inline">\(x\)</span> in <span
+class="math inline">\(G_i\)</span> if we begin by going from <span
+class="math inline">\(u\)</span> to <span
+class="math inline">\(u&#39;\)</span> along the ear <span
+class="math inline">\(R_i\)</span>.</p>
+<p><strong>Case 3.</strong> Both <span class="math inline">\(u\)</span>
+and <span class="math inline">\(v\)</span> are internal vertices of
+<span class="math inline">\(R_i\)</span>. In this case, let <span
+class="math inline">\(u&#39;\)</span> and <span
+class="math inline">\(v&#39;\)</span> be the ends of <span
+class="math inline">\(R_i\)</span> closer to <span
+class="math inline">\(u\)</span> and to <span
+class="math inline">\(v\)</span>, respectively; that is, <span
+class="math inline">\(R_i\)</span> is a path of the form <span
+class="math inline">\((u&#39;, \dots, u, \dots, v, \dots,
+v&#39;)\)</span>. By the induction hypothesis, <span
+class="math inline">\(G_{i-1}\)</span> contains a <span
+class="math inline">\(u&#39;-v&#39;\)</span> path through <span
+class="math inline">\(x\)</span>. We can extend it to a <span
+class="math inline">\(u-v\)</span> path through <span
+class="math inline">\(x\)</span> in <span
+class="math inline">\(G_i\)</span> if we begin by going from <span
+class="math inline">\(u\)</span> to <span
+class="math inline">\(u&#39;\)</span> and end by going from <span
+class="math inline">\(v\)</span> to <span
+class="math inline">\(v&#39;\)</span>, both along the ear <span
+class="math inline">\(R_{i}\)</span>.</p>
+<p>In all cases, we’ve found the <span
+class="math inline">\(u-v\)</span> path through <span
+class="math inline">\(x\)</span> we wanted; therefore <span
+class="math inline">\(G_i\)</span> contains such a path for any <span
+class="math inline">\(u,v \in V(G_i)\)</span>. By induction, this is
+true for all <span class="math inline">\(i\)</span> and in particular
+for <span class="math inline">\(i=k\)</span>; because <span
+class="math inline">\(G_k = G\)</span>, this proves the lemma. ◻</p>
+</div>
+<p>With the aid of <a class="booklink" href="#lemma:add-ear"
+data-reference-type="ref" data-reference="lemma:add-ear">Lemma 25.3</a>, a
+second induction on the ear decomposition is now enough to prove
+<a class="booklink" href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a> that any two vertices <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> of a <span
+class="math inline">\(2\)</span>-connected graph <span
+class="math inline">\(G\)</span> lie on a common cycle.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a>.</em> Let <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> be two vertices of a <span
+class="math inline">\(2\)</span>-connected graph <span
+class="math inline">\(G\)</span>; we want to show that there is a cycle
+in <span class="math inline">\(G\)</span> containing both <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+<p>By <a class="booklink" href="#lemma:cycle-through-x" data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a>, <span
+class="math inline">\(G\)</span> contains a cycle containing <span
+class="math inline">\(x\)</span>. Let <span class="math inline">\(R_1,
+R_2, \dots, R_k\)</span> be an ear decomposition of <span
+class="math inline">\(G\)</span> in which <span
+class="math inline">\(R_1\)</span> is a cycle containing <span
+class="math inline">\(x\)</span>, and let <span
+class="math inline">\(G_i = R_1 \cup R_2 \cup \dots \cup R_i\)</span>.
+We will prove by induction on <span class="math inline">\(i\)</span>
+that if <span class="math inline">\(y \in V(G_i)\)</span>, then <span
+class="math inline">\(G_i\)</span> contains a cycle that passes through
+both <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+<p>When <span class="math inline">\(i=1\)</span>, this is automatic:
+<span class="math inline">\(G_1 = R_1\)</span> is the cycle we want.</p>
+<p>Now assume for some <span class="math inline">\(i&gt;1\)</span> that
+every vertex <span class="math inline">\(y \in V(G_{i-1})\)</span> lies
+on a cycle in <span class="math inline">\(G_{i-1}\)</span> that also
+passes through <span class="math inline">\(x\)</span>. We would like to
+prove the same thing for <span class="math inline">\(G_i\)</span>, which
+is obtained from <span class="math inline">\(G_{i-1}\)</span> by adding
+the ear <span class="math inline">\(R_i\)</span>. Since we have the
+induction hypothesis, we only need to find a cycle through <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> when <span
+class="math inline">\(y\)</span> is one of the new vertices: an internal
+vertex of <span class="math inline">\(R_i\)</span>.</p>
+<p>Let <span class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> be the ends of ear <span
+class="math inline">\(R_i\)</span>. By <a class="booklink"
+href="#lemma:cycle-through-x" data-reference-type="ref"
+data-reference="lemma:cycle-through-x">Lemma 25.6</a>, there is a <span
+class="math inline">\(u-v\)</span> path <span
+class="math inline">\(P\)</span> in <span
+class="math inline">\(G_{i-1}\)</span> passing through <span
+class="math inline">\(x\)</span>. The paths <span
+class="math inline">\(P\)</span> and <span
+class="math inline">\(R_i\)</span> have only their ends <span
+class="math inline">\(u\)</span> and <span
+class="math inline">\(v\)</span> in common: none of the internal
+vertices of <span class="math inline">\(R_i\)</span> are in <span
+class="math inline">\(V(G_{i-1})\)</span>, and all vertices of <span
+class="math inline">\(P\)</span> are. Therefore the union <span
+class="math inline">\(P \cup R_i\)</span> is a cycle containing <span
+class="math inline">\(x\)</span> (because <span
+class="math inline">\(P\)</span> contains <span
+class="math inline">\(x\)</span>) and <span
+class="math inline">\(y\)</span> (because <span
+class="math inline">\(R_i\)</span> contains <span
+class="math inline">\(y\)</span>).</p>
+<p>By induction, for every <span class="math inline">\(y \in
+V(G_k)\)</span> there is a cycle in <span
+class="math inline">\(G_k\)</span> that passes through <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>; since <span class="math inline">\(G =
+G_k\)</span>, this proves the theorem. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Give an example of each of the following:</p>
+<ol type="a">
+<li><p>A <span class="math inline">\(10\)</span>-vertex graph with <span
+class="math inline">\(8\)</span> cut vertices.</p></li>
+<li><p>A graph with the same number of vertices and edges as in (a), but
+only one cut vertex.</p></li>
+<li><p>A regular graph with only one cut vertex.</p></li>
+</ol></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a graph consisting
+of two copies of <span class="math inline">\(K_5\)</span> joined at a
+vertex:</p>
+<div class="minifig">
+<img style="width: 23vw; max-width: 184px" src="../images/25-21.png">
+</div>
+<p>How many spanning trees does <span class="math inline">\(G\)</span>
+have?</p></li>
+<li><p>Suppose <span class="math inline">\(G\)</span> has a cut vertex
+<span class="math inline">\(x\)</span>, and that the graphs <span
+class="math inline">\(H_1, H_2, \dots, H_k\)</span> are the subgraphs
+of <span class="math inline">\(G\)</span> meeting at <span
+class="math inline">\(x\)</span> (as in <a class="booklink"
+href="#fig:cut-vertex-breakdown" data-reference-type="ref"
+data-reference="fig:cut-vertex-breakdown">Figure 25.2</a>).</p>
+<ol type="a">
+<li><p>Explain why knowing the independence numbers <span
+class="math inline">\(\alpha(H_1), \alpha(H_2), \dots,
+\alpha(H_k)\)</span> is not enough to find <span
+class="math inline">\(\alpha(G)\)</span>.</p></li>
+<li><p>Without knowing <span class="math inline">\(G\)</span>, if all I
+tell you is the values of <span class="math inline">\(\alpha(H_1),
+\alpha(H_2), \dots, \alpha(H_k)\)</span>, what are the minimum and
+maximum possible values of <span
+class="math inline">\(\alpha(G)\)</span>?</p></li>
+</ol></li>
+<li><p>Prove that if <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, and <span
+class="math inline">\(H\)</span> is a <em>subdivision</em> of <span
+class="math inline">\(G\)</span> (as defined in <a class="booklink" href="../planar/testing.html">Chapter 22</a>), then <span
+class="math inline">\(H\)</span> is <span
+class="math inline">\(2\)</span>-connected.</p></li>
+<li><p>Find an ear decomposition of:</p>
+<ol type="a">
+<li><p><span class="math inline">\(K_{3,3}\)</span>.</p></li>
+<li><p><span class="math inline">\(K_{2,5}\)</span>.</p></li>
+<li><p><span class="math inline">\(K_{2,n}\)</span> for every <span
+class="math inline">\(n\)</span>.</p></li>
+</ol></li>
+<li><p>You might wonder: is there a shortest ear decomposition in a
+graph? In fact, every ear decomposition contains the same number of
+pieces.</p>
+<ol type="a">
+<li><p>Suppose that <span class="math inline">\(G\)</span> has the ear
+decomposition <span class="math inline">\(R_1, R_2, \dots, R_k\)</span>,
+where <span class="math inline">\(R_1\)</span> is a cycle of length
+<span class="math inline">\(l_1\)</span> and for each <span
+class="math inline">\(i \ge 2\)</span>, <span
+class="math inline">\(R_i\)</span> is a path of length <span
+class="math inline">\(l_i\)</span>.</p>
+<p>Find the number of edges in <span class="math inline">\(G\)</span> in
+terms of <span class="math inline">\(l_1, l_2, \dots,
+l_k\)</span>.</p></li>
+<li><p>Find the number of vertices in <span
+class="math inline">\(G\)</span> in terms of <span
+class="math inline">\(l_1, l_2, \dots, l_k\)</span>.</p></li>
+<li><p>If <span class="math inline">\(G\)</span> has <span
+class="math inline">\(n\)</span> vertices, <span
+class="math inline">\(m\)</span> edges, and <span
+class="math inline">\(k\)</span> ears in an ear decomposition, find a
+relationship between <span class="math inline">\(n\)</span>, <span
+class="math inline">\(m\)</span>, and <span
+class="math inline">\(k\)</span> from your answers to the first two
+parts.</p>
+<p>Conclude that the value of <span class="math inline">\(k\)</span> is
+predetermined by <span class="math inline">\(G\)</span>, and doesn’t
+depend on the ear decomposition.</p></li>
+</ol></li>
+<li><p>One way to interpret <a class="booklink" href="#thm:common-cycle"
+data-reference-type="ref" data-reference="thm:common-cycle">Theorem 25.1</a> is
+that for any two vertices <span class="math inline">\(x,y\)</span> in a
+<span class="math inline">\(2\)</span>-connected graph <span
+class="math inline">\(G\)</span>, there are two <span
+class="math inline">\(x-y\)</span> paths that share none of their
+internal vertices. (Such paths are said to be <em>internally
+disjoint</em>, a term we will introduce in <a class="booklink" href="../connectivity/connectivity.html">Chapter 26</a>.) Here is an
+INCORRECT proof of a FALSE generalization:</p>
+<p><strong>Claim.</strong> If <span class="math inline">\(G\)</span> is
+<span class="math inline">\(2\)</span>-connected and <span
+class="math inline">\(P\)</span> is any <span
+class="math inline">\(x-y\)</span> path, there is a second <span
+class="math inline">\(x-y\)</span> path <span
+class="math inline">\(P&#39;\)</span> that shares no vertices with <span
+class="math inline">\(P\)</span> other than <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+<p><strong>“Proof”.</strong> Suppose there is no such path <span
+class="math inline">\(P&#39;\)</span>. That means that all other paths
+<span class="math inline">\(P&#39;\)</span> end up sharing some other
+vertex of <span class="math inline">\(P\)</span>. But then, deleting
+that vertex of <span class="math inline">\(P\)</span> destroys all <span
+class="math inline">\(x-y\)</span> paths, and so that vertex was a cut
+vertex. This cannot happen in a <span
+class="math inline">\(2\)</span>-connected graph; contradiction! So a
+path <span class="math inline">\(P&#39;\)</span> must exist.</p>
+<ol type="a">
+<li><p>Point out the mistake in the proof.</p></li>
+<li><p>Give a counterexample to the claim.</p></li>
+</ol></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a connected graph
+with at least <span class="math inline">\(3\)</span> vertices in which
+<span class="math inline">\(xy\)</span> is a bridge (that is, <span
+class="math inline">\(G-xy\)</span> is not connected.)</p>
+<ol type="a">
+<li><p>Prove that either <span class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span> is a cut vertex of <span
+class="math inline">\(G\)</span>. Give an example showing that they’re
+not necessarily both cut vertices of <span
+class="math inline">\(G\)</span>.</p></li>
+<li><p>Prove that <span class="math inline">\(xy\)</span> is a cut
+vertex of the line graph <span
+class="math inline">\(L(G)\)</span>.</p></li>
+</ol></li>
+<li><p>In a <span class="math inline">\(3\)</span>-regular graph:</p>
+<ol type="a">
+<li><p>Prove that a vertex <span class="math inline">\(x\)</span> is a
+cut vertex if and only if it is incident to a bridge.</p></li>
+<li><p>Prove that every cut vertex is incident to either <span
+class="math inline">\(1\)</span> or <span
+class="math inline">\(3\)</span> bridges.</p></li>
+<li><p>Prove that the number of cut vertices is even.</p></li>
+</ol></li>
+<li><p>The ear decompositions in this chapter are sometimes called
+proper ear decompositions. There is also a corresponding notion of
+improper ear decompositions. In the improper case, an ear of a graph
+<span class="math inline">\(G\)</span> is also allowed<a href="#fn2"
+class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> to
+be a cycle in which every vertex except one has degree <span
+class="math inline">\(2\)</span>. (That is, when we add an ear, we are
+allowed to start and end at the same vertex.)</p>
+<ol type="a">
+<li><p>Prove by example that a graph with an improper ear decomposition
+is not necessarily <span
+class="math inline">\(2\)</span>-connected.</p></li>
+</ol>
+<p>Instead, improper ear decompositions correspond to
+<em>2-edge-connected</em> graphs: connected graphs with no bridges.
+(These are a special case of a definition we will make in <a class="booklink" href="../connectivity/connectivity.html">Chapter 26</a>.)</p>
+<ol type="a" start="2">
+<li><p>Prove that if a graph <span class="math inline">\(G\)</span> has
+an improper ear decomposition, then it is 2-edge-connected.</p></li>
+<li><p>Prove that if a graph is 2-edge-connected, then it has an
+improper ear decomposition.</p></li>
+</ol></li>
+<li><p>There is an alternate proof of <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a> which does not use ear
+decompositions. Instead, we prove that any two vertices <span
+class="math inline">\(x,y\)</span> lie on a common cycle (equivalently,
+there are two <span class="math inline">\(x-y\)</span> paths with no
+internal vertices in common) by inducting on the distance <span
+class="math inline">\(d(x,y)\)</span>.</p>
+<ol type="a">
+<li><p>For the base case, prove (without relying on any of our other
+results) that if <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected, then for any edge <span
+class="math inline">\(xy \in E(G)\)</span>, there is a cycle containing
+<span class="math inline">\(xy\)</span>.</p></li>
+<li><p>For the induction step, we assume that <a class="booklink"
+href="#thm:common-cycle" data-reference-type="ref"
+data-reference="thm:common-cycle">Theorem 25.1</a> holds for any two vertices at
+some distance <span class="math inline">\(k \ge 1\)</span>, and let
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> be two vertices with <span
+class="math inline">\(d(x,y)=k+1\)</span>. To apply the induction
+hypothesis, we let <span class="math inline">\(z\)</span> be the first
+vertex on a shortest <span class="math inline">\(x-y\)</span> path, so
+that <span class="math inline">\(d(z,y)=k\)</span>. Let <span
+class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span> be two internally disjoint <span
+class="math inline">\(z-y\)</span> paths, and let <span
+class="math inline">\(R\)</span> be an <span
+class="math inline">\(x-y\)</span> path in <span
+class="math inline">\(G-z\)</span>, as shown below:</p>
+<div class="minifig">
+<img style="width: 31vw; max-width: 248px" src="../images/25-22.png">
+</div>
+<p>Prove that no matter how <span class="math inline">\(R\)</span>
+intersects <span class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span>, we can find two <span
+class="math inline">\(x-y\)</span> paths with no internal vertices in
+common.</p></li>
+</ol></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>I am also making this an italicized, “minor” definition,
+because in <a class="booklink" href="../connectivity/connectivity.html">Chapter 26</a>, we will define
+what it means for a graph to be <em><span
+class="math inline">\(k\)</span>-connected</em>, and will not need to
+refer to this special case again.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>An “improper” ear decomposition should maybe be called a
+“not-necessarily-proper” ear decomposition: it could be proper, it just
+doesn’t have to be.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 25</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="connectivity.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

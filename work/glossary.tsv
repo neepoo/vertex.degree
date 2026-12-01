@@ -1,0 +1,165 @@
+graph	图	1
+vertex	顶点	1
+edge	边	1
+adjacent	相邻	1
+incident	关联	1
+neighbor	邻点	1
+endpoint	端点	1
+union	并	1
+disjoint union	不交并	1
+complement	补图	1
+isomorphism	同构	2
+automorphism	自同构	2
+circulant graph	循环图	2
+graph invariant	图不变量	2
+subgraph	子图	2
+induced subgraph	诱导子图	2
+spanning subgraph	生成子图	2
+complete graph	完全图	2
+path graph	路径图	2
+cycle graph	圈图	2
+walk	游走	3
+path	路径	3
+closed walk	闭游走	3
+cycle	圈	3
+length	长度	3
+distance	距离	3
+connected graph	连通图	3
+connected component	连通分量	3
+equivalence relation	等价关系	3
+equivalence class	等价类	3
+degree	度	4
+maximum degree	最大度	4
+minimum degree	最小度	4
+isolated vertex	孤立顶点	4
+leaf	叶	4
+hypercube graph	超立方体图	4
+cube graph	立方体图	4
+handshake lemma	握手引理	4
+average degree	平均度	4
+degree sequence	度序列	5
+regular graph	正则图	5
+Petersen graph	彼得森图	5
+diameter	直径	5
+graphic sequence	可图序列	6
+Havel–Hakimi theorem	哈韦尔–哈基米定理	6
+multigraph	多重图	7
+simple graph	简单图	7
+parallel edges	平行边	7
+loop	环（自环）	7
+digraph / directed graph	有向图	7
+arc / directed edge	弧／有向边	7
+underlying graph	底图	7
+indegree	入度	7
+outdegree	出度	7
+source / sink	源点／汇点	7
+Euler tour	欧拉回路	8
+Euler walk	欧拉游走	8
+Eulerian graph	欧拉图	8
+cycle decomposition	圈分解	8
+balanced vertex	平衡顶点	8
+weakly connected	弱连通	8
+tree	树	9
+spanning tree	生成树	9
+bridge	桥	9
+weighted graph	带权图（加权图）	9
+minimum-cost spanning tree	最小代价生成树	9
+forest	森林	10
+grid graph	网格图	10
+star graph	星图	10
+labeled graph	有标号图	11
+Cayley’s formula	凯莱公式	11
+Prüfer code	普吕弗编码	11
+directed acyclic graph	有向无环图	12
+topological order	拓扑序	12
+strongly connected	强连通	12
+condensation	凝聚图	12
+bipartite graph	二分图	13
+bipartition	二分划分	13
+complete bipartite graph	完全二分图	13
+matching	匹配	13
+maximum matching	最大匹配	13
+maximal matching	极大匹配	13
+perfect matching	完美匹配	13
+vertex cover	顶点覆盖	13
+Kőnig’s theorem	柯尼希定理	14
+augmenting path	增广路径	14
+alternating path	交替路径	14
+matching number	匹配数	14
+vertex cover number	顶点覆盖数	14
+Hall’s theorem	霍尔定理	15
+Hall’s condition	霍尔条件	15
+neighborhood	邻域	15
+incomparable sets	不可比集合	15
+Tutte’s theorem	图特定理	16
+Tutte set	图特集	16
+factor	因子	16
+1-factorization	1-因子分解	16
+Hamilton path	哈密顿路径	17
+Hamilton cycle	哈密顿圈	17
+Hamiltonian graph	哈密顿图	17
+tough graph	韧图	17
+Dirac’s theorem	狄拉克定理	17
+clique	团	18
+independent set	独立集	18
+clique number	团数	18
+independence number	独立数	18
+greedy algorithm	贪心算法	18
+Ramsey number	拉姆齐数	18
+interval graph	区间图	18
+proper coloring	正常着色	18
+graph coloring	图着色	19
+chromatic number	色数	19
+color class	色类	19
+Mycielski graph	米切尔斯基图	19
+line graph	线图	20
+line digraph	有向线图	20
+de Bruijn sequence	德布鲁因序列	20
+edge coloring	边着色	20
+edge chromatic number / chromatic index	边色数／色指数	20
+Vizing’s theorem	维辛定理	20
+planar graph	平面图	21
+plane embedding / planar embedding	平面嵌入	21
+face	面	21
+outer face	外部面	21
+Euler’s formula	欧拉公式	21
+barycentric subdivision	重心细分	21
+triangulation	三角剖分	22
+girth	围长	22
+subdivision	细分	22
+graph minor	图的子式	22
+overlap graph	重叠图	22
+Kuratowski’s theorem	库拉托夫斯基定理	22
+polyhedron	多面体	23
+Platonic solid	柏拉图立体	23
+Archimedean solid	阿基米德立体	23
+dual graph	对偶图	23
+four-color theorem	四色定理	24
+five-color theorem	五色定理	24
+cut vertex	割点	25
+2-connected graph	2-连通图	25
+ear decomposition	耳分解	25
+vertex cut	点割	26
+edge cut	边割	26
+edge boundary	边界	26
+vertex connectivity	点连通度	26
+edge connectivity	边连通度	26
+local connectivity	局部连通度	26
+internally vertex-disjoint paths	内部顶点不相交的路径	26
+edge-disjoint paths	边不相交的路径	26
+Menger’s theorem	门格尔定理	27
+network (in network flows)	网络（流网络）	28
+capacity	容量	28
+feasible flow	可行流	28
+flow conservation	流守恒	28
+maximum flow	最大流	28
+minimum cut	最小割	28
+network cut	网络割	28
+arc cut	弧割	28
+residual network	残余网络	28
+residual capacity	残余容量	28
+max-flow min-cut theorem	最大流最小割定理	28
+Ford–Fulkerson algorithm	福特–富尔克森算法	28
+quantifier	量词	A
+extremal principle	极值原理	A
+mathematical induction	归纳法（数学归纳法）	B

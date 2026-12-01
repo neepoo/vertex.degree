@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mikhail Lavrov 的图论入门教材《动手学图论》英中对照版。">
+  <title>动手学图论 · 英中对照版</title>
+  <style>
+@@STYLE@@
+  </style>
+</head>
+<body>
+  <a class="skip" href="#reading">跳到正文</a>
+  <header class="masthead">
+    <a class="wordmark" href="#top">
+      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+        <path d="M5 20 10 6 23 10 20 23 5 20 23 10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g fill="var(--paper)" stroke="currentColor" stroke-width="1.6">
+          <circle cx="5" cy="20" r="2.5"/><circle cx="10" cy="6" r="2.5"/><circle cx="23" cy="10" r="2.5"/><circle cx="20" cy="23" r="2.5"/>
+        </g>
+      </svg>
+      <span>动手学图论</span>
+    </a>
+    <span class="edition">英中对照版</span>
+    <a class="original" href="https://vertex.degree/">原站 ↗</a>
+  </header>
+  <div class="spread" id="top">
+    <aside class="shelf">
+      <details class="nav-shell" open>
+        <summary>全书目录</summary>
+        <nav id="contents" aria-label="全书目录">
+@@NAV@@
+        </nav>
+      </details>
+    </aside>
+    <main id="reading">
+      <section class="cover" aria-labelledby="book-title">
+        <div class="cover-text">
+          <div class="eyebrow">START DOING GRAPH THEORY</div>
+          <h1 id="book-title">动手学图论</h1>
+          <p class="credit">米哈伊尔·拉夫罗夫 <span lang="en">Mikhail Lavrov</span></p>
+          <p class="intro">@@INTRO@@</p>
+          <div class="cover-actions">
+            <a class="primary" href="@@FIRST@@">开始阅读 <span aria-hidden="true">→</span></a>
+            <a href="#glossary">英中术语表</a>
+            <a href="https://vertex.degree/pdf/book.pdf">原版 PDF ↗</a>
+          </div>
+        </div>
+        <img class="cover-art" src="@@COVER@@" width="581" height="505" alt="原书封面图，橙色和蓝色顶点及连线">
+      </section>
+      @@STATUS@@
+      <div id="stage"></div>
+@@GLOSSARY@@
+      <footer class="colophon">
+        <strong>动手学图论</strong> · 英中对照版
+        <p>原著 <cite lang="en">Start Doing Graph Theory</cite> © 2025 Mikhail Lavrov。底本为原站 2026 年 11 月 5 日版。中文译本调整了语言和网页编排，并增编英中术语表。原作与中文译本均采用 <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。<a href="https://vertex.degree/book">原作与许可说明</a></p>
+        <p>公式、原图和书目信息按原样保留。影响理解的原文疑误在相应位置用「译注」标出。</p>
+        <a href="#top">返回书首 ↑</a>
+      </footer>
+    </main>
+  </div>
+@@BOOK@@
+  <script>
+    // The book is stored as one inert <template> per page. Only the page
+    // being read is placed in the document, and its formulas are typeset in
+    // small batches, nearest to the viewport first, so the browser stays
+    // responsive even though the file contains the whole book.
+    const shelf = document.querySelector('.nav-shell');
+    const mobile = matchMedia('(max-width: 900px)');
+    const stage = document.getElementById('stage');
+    const templates = new Map(Array.from(
+      document.querySelectorAll('template[data-page]'), node => [node.dataset.page, node]));
+    const HOME = new Set(['', 'top', 'reading']);
+    const CACHED_PAGES = 3;
+    const BATCH = 80;
+    const pages = new Map();
+    const waiters = [];
+    let current = null;
+    let mathReady = false;
+    let working = false;
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    function findPage(id) {
+      let best = null;
+      for (const page of templates.keys()) {
+        if ((id === page || id.startsWith(page + '--')) && (!best || page.length > best.length)) best = page;
+      }
+      if (best && (id === best || templates.get(best).content.getElementById(id))) return best;
+      for (const [page, template] of templates) {
+        if (template.content.getElementById(id)) return page;
+      }
+      return null;
+    }
+
+    function evict() {
+      for (const [id, state] of pages) {
+        if (pages.size <= CACHED_PAGES) break;
+        if (state === current) continue;
+        if (mathReady) MathJax.typesetClear([state.root]);
+        pages.delete(id);
+      }
+    }
+
+    function mount(id) {
+      let state = pages.get(id);
+      if (state) {
+        pages.delete(id);
+      } else {
+        const root = document.importNode(templates.get(id).content, true).firstElementChild;
+        state = { id, root, pending: Array.from(root.querySelectorAll('.math')) };
+      }
+      pages.set(id, state);
+      if (current !== state) {
+        stage.replaceChildren(state.root);
+        current = state;
+        // A cached page may have been laid out at another window width.
+        fitInlineMath(state.root);
+      }
+      evict();
+      work();
+    }
+
+    function unmount() {
+      stage.replaceChildren();
+      current = null;
+      settle();
+    }
+
+    function route() {
+      let id;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return;
+      }
+      let target = null;
+      if (HOME.has(id)) {
+        document.body.dataset.view = 'home';
+        unmount();
+      } else if ((target = document.getElementById(id)) && !stage.contains(target)) {
+        if (target.closest('.glossary')) {
+          document.body.dataset.view = 'glossary';
+          unmount();
+        }
+      } else if (!target) {
+        const page = findPage(id);
+        if (page) {
+          mount(page);
+          document.body.dataset.view = 'page';
+          target = document.getElementById(id);
+        }
+      }
+
+      shelf.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      const chapter = current && document.getElementById('nav-' + current.id);
+      if (chapter) {
+        chapter.setAttribute('aria-current', 'location');
+        const part = chapter.closest('details.nav-part');
+        if (part) part.open = true;
+      }
+      for (let item = target?.parentElement; item; item = item.parentElement) {
+        if (item.matches('details')) item.open = true;
+      }
+      if (HOME.has(id)) scrollTo(0, 0);
+      else target?.scrollIntoView();
+    }
+
+    // Typeset the pending formulas of the visible page, starting with the
+    // first one that is on or below the screen, and yield between batches.
+    function nextBatch(state) {
+      const top = -innerHeight;
+      let start = state.pending.findIndex(node => {
+        const box = node.getBoundingClientRect();
+        return box.height && box.bottom > top;
+      });
+      if (start < 0) start = 0;
+      return state.pending.splice(start, BATCH);
+    }
+
+    async function work() {
+      if (working || !mathReady) return;
+      working = true;
+      try {
+        while (current?.pending.length) {
+          const batch = nextBatch(current);
+          await MathJax.typesetPromise(batch);
+          fitInlineMath(batch);
+          await new Promise(resolve => setTimeout(resolve));
+        }
+      } finally {
+        working = false;
+        settle();
+      }
+    }
+
+    function settle() {
+      if (!mathReady || working || current?.pending.length) return;
+      while (waiters.length) waiters.shift()();
+    }
+
+    // Resolves once the page on screen has all of its formulas typeset.
+    window.reader = {
+      get ready() {
+        return new Promise(resolve => {
+          waiters.push(resolve);
+          settle();
+        });
+      },
+    };
+
+    function resizeContents() {
+      shelf.open = !mobile.matches;
+    }
+
+    shelf.addEventListener('click', event => {
+      if (mobile.matches && event.target.closest('a')) shelf.open = false;
+    });
+    resizeContents();
+    route();
+    mobile.addEventListener('change', resizeContents);
+    addEventListener('hashchange', route);
+
+    // Preserve MathJax's native inline alignment except when the complete
+    // formula is wider than the text block that contains it.
+    function fitInlineMath(scope = stage) {
+      const formulas = scope instanceof Element ? scope.querySelectorAll('.math.inline') : scope;
+      const blocks = new Map();
+      const updates = [];
+      for (const formula of formulas) {
+        const svg = formula.matches('.math.inline') && formula.querySelector(':scope > mjx-container > svg');
+        if (!svg) continue;
+        const width = svg.getBoundingClientRect().width;
+        if (!width) continue;
+        let block = formula.parentElement;
+        while (block && !block.clientWidth) block = block.parentElement;
+        if (!block) continue;
+        if (!blocks.has(block)) {
+          const style = getComputedStyle(block);
+          blocks.set(block, block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+        }
+        updates.push([formula, width > blocks.get(block) - .12 * parseFloat(getComputedStyle(formula).fontSize)]);
+      }
+      for (const [formula, scrolls] of updates) {
+        formula.classList.toggle('math-scroll', scrolls);
+        if (scrolls) formula.tabIndex = 0;
+        else formula.removeAttribute('tabindex');
+      }
+    }
+
+    let resizeFrame;
+    addEventListener('resize', () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => fitInlineMath());
+    });
+    document.addEventListener('toggle', event => {
+      if (event.target.matches('article details[open]')) fitInlineMath(event.target);
+    }, true);
+
+    window.MathJax = {
+      startup: {
+        typeset: false,
+        pageReady() {
+          return MathJax.startup.defaultPageReady().then(() => {
+            mathReady = true;
+            work();
+          });
+        }
+      },
+      svg: {fontCache: 'global'},
+      options: {ignoreHtmlClass: 'no-math', processHtmlClass: 'math'}
+    };
+  </script>
+  @@MATHJAX@@
+</body>
+</html>

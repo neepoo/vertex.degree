@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Matchings in General Graphs - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 16;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Matchings in General Graphs</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 16</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="hall.html">&larr; Previous</a></li>
+  <li><a href="../hard/index.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>In the previous three chapters, we discussed matchings in bipartite
+graphs; here, we are going to take another chapter to consider matchings
+in general graphs. This division is not because the generalization is
+easy, but because it is hard. We will have to do quite a bit of work
+just to prove Tutte’s theorem (<a class="booklink" href="#thm:tutte"
+data-reference-type="ref" data-reference="thm:tutte">Theorem 16.1</a>): the
+equivalent of Hall’s theorem in cases where the graph is not necessarily
+bipartite.</p>
+<p>There is a lot more that we’re going to leave undone. We proved
+Kőnig’s theorem which deals with the size of a maximum matching; we will
+not prove the Tutte–Berge formula, which generalizes Tutte’s theorem to
+a Kőnig-type result. We used an algorithm to find maximum matchings in
+bipartite graphs. There is a more general algorithm, known as the
+blossom algorithm, which can handle non-bipartite graphs, but we will
+not discuss it; it is considerably more complicated. If you would like
+to learn more about matchings, I recommend Lovász and Plummer’s book
+<em>Matching Theory</em> <span class="citation" data-cites="Lovasz86"><a href="../appendix/bibliography.html#ref-Lovasz86">[71]</a></span>.</p>
+<p>Compared to the material on Tutte’s theorem, the second half of the
+chapter on <span class="math inline">\(1\)</span>-factorizations is less
+intense, and gives some graph-theoretical solutions to problems that
+come up in real life. A more relaxed path through this chapter is to
+learn about Tutte sets and the statement of Tutte’s theorem, then dive
+into <span class="math inline">\(1\)</span>-factorizations and the
+geometric proof of <a class="booklink" href="#thm:kn-factorization"
+data-reference-type="ref"
+data-reference="thm:kn-factorization">Theorem 16.3</a>.</p>
+<p>There are a lot of other problems about factorizations I could have
+included instead of the section on increasing walks. In the end, though,
+I felt that many people could write a chapter about decomposing <span
+class="math inline">\(K_n\)</span> into triangles or Hamilton cycles,
+but if I did not mention this beautiful problem in my textbook, it is
+not likely that someone else would write about it in theirs.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="tutte-sets">Tutte sets</h2>
+<p>In the case of bipartite graphs, we have a complete list of all the
+reasons that a perfect matching might fail to exist: the violations of
+Hall’s condition. We can summarize these violations as problems of
+insufficiency: some vertices do not have enough neighbors for us to get
+a perfect matching.</p>
+<p>If our graphs don’t have to be bipartite, a second reason that we
+might not have a perfect matching appears, and that is parity. The
+complete graph <span class="math inline">\(K_{99}\)</span>, or indeed
+<span class="math inline">\(K_{2n+1}\)</span> for any <span
+class="math inline">\(n\)</span>, does not have a perfect matching, even
+though it has all the edges we could wish for, simply because the number
+of vertices is odd. Each edge in a matching covers <span
+class="math inline">\(2\)</span> vertices, and so the number of vertices
+covered by a matching is always even.</p>
+<details class="qa">
+<summary>Why didn’t we need to worry about parity
+when proving theorems about bipartite graphs?</summary>
+<p>In a graph with bipartition <span
+class="math inline">\((A,B)\)</span>, we already know that a perfect
+matching only exists if <span class="math inline">\(|A|=|B|\)</span>.
+When this happens, the total number of vertices is guaranteed to be
+even.</p>
+</details>
+<p>If we only had to worry about whether the total number of vertices is
+odd or even, that wouldn’t be so bad. But there are examples showing
+that our life can be even worse:</p>
+<figure class="bookfig" id="fig:tutte-obstacles">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:four-houses">
+<img style="width: 24vw; max-width: 192px" src="../images/16-1.png">
+<figcaption>Four houses</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:three-houses">
+<img style="width: 24vw; max-width: 192px" src="../images/16-2.png">
+<figcaption>Three houses and one more vertex</figcaption>
+</figure>
+</div>
+<figcaption>Obstacles to the existence of a perfect
+matching</figcaption>
+</figure>
+<details class="qa">
+<summary>In <a class="booklink" href="#fig:four-houses"
+data-reference-type="ref" data-reference="fig:four-houses">Figure 16.1(a)</a>, the
+total number of vertices is even, and yet there’s still a parity issue
+stopping us from having a perfect matching. How?</summary>
+<p>Each house is a connected component with
+an odd number of vertices, so it has no perfect matching, and different
+houses cannot help each other.</p>
+</details>
+<p>We will use this idea throughout this chapter, and so we will say
+that a connected component with an odd number of vertices is an <em>odd
+component</em>, for short. However, odd components all by themselves are
+not the only problem.</p>
+<details class="qa">
+<summary>In <a class="booklink" href="#fig:three-houses"
+data-reference-type="ref" data-reference="fig:three-houses">Figure 16.1(b)</a>,
+there is a parity issue even though the graph has no odd components.
+How?</summary>
+<p>Each of the three houses has no perfect
+matching on its own, and the extra vertex can be matched to only one of
+the houses.</p>
+</details>
+<p>We can imagine that the three houses in <a class="booklink"
+href="#fig:three-houses" data-reference-type="ref"
+data-reference="fig:three-houses">Figure 16.1(b)</a> are on fire, and the vertex in
+place of the fourth house is a superhero that can put the fires out.
+However, the superhero can only be in one place, and cannot put out all
+the fires. This problem is a combination of parity and insufficiency: we
+have three parity problems in the graph, but only one vertex that can
+help us fix them.</p>
+<p>We can think of Hall’s theorem (<a class="booklink" href="../matchings/hall.html#thm:hall">Theorem 15.1</a>) as
+saying that if a bipartite graph does not have a perfect matching, then
+we can summarize why, by giving an example where Hall’s condition fails.
+Similarly, we would like to have somewhere to point the finger of blame
+when a general graph does not have a perfect matching.</p>
+<p>In both examples in <a class="booklink" href="#fig:tutte-obstacles"
+data-reference-type="ref" data-reference="fig:tutte-obstacles">Figure 16.1</a>,
+we were able to tell a story about what went wrong, but can we
+generalize? The generalization was first found in 1947 by William Thomas
+Tutte <span class="citation" data-cites="Tutte47"><a href="../appendix/bibliography.html#ref-Tutte47">[100]</a></span>.</p>
+<p>We say that a set of vertices <span class="math inline">\(U\)</span>
+in a graph <span class="math inline">\(G\)</span> is a <em>Tutte
+set</em> if the graph <span class="math inline">\(G-U\)</span> has more
+than <span class="math inline">\(|U|\)</span> odd components.</p>
+<details class="qa">
+<summary>Is there a Tutte set in <a class="booklink"
+href="#fig:three-houses" data-reference-type="ref"
+data-reference="fig:three-houses">Figure 16.1(b)</a>?</summary>
+<p>Yes: the “superhero” vertex in the bottom
+right.</p>
+</details>
+<details class="qa">
+<summary>Is there a Tutte set in <a class="booklink"
+href="#fig:four-houses" data-reference-type="ref"
+data-reference="fig:four-houses">Figure 16.1(a)</a>?</summary>
+<p>Yes, and the simplest is the empty set!
+(This is allowed, and sometimes it is the only option.)</p>
+</details>
+<p>Tutte not only described what we now call Tutte sets, but proved the
+following theorem showing that they are the only kind of obstacle to be
+found.</p>
+<div id="thm:tutte" class="theorem">
+<p><strong>Theorem 16.1</strong> (Tutte’s theorem). <em>Every graph <span
+class="math inline">\(G\)</span> has a perfect matching if and only if
+it has no Tutte set.</em></p>
+</div>
+<p>As with Hall’s theorem, one direction of Tutte’s theorem is much
+shorter than the other, and the proof of that direction is what
+motivated our definitions: we defined a Tutte set specifically because
+we had an argument in mind for why a graph with a Tutte set could not
+have a perfect matching.</p>
+<div class="proof">
+<p><em>Proof of the “only if” direction of <a class="booklink" href="#thm:tutte"
+data-reference-type="ref" data-reference="thm:tutte">Theorem 16.1</a>.</em>
+Suppose that <span class="math inline">\(U\)</span> is a Tutte set in a
+graph <span class="math inline">\(G\)</span>, so that <span
+class="math inline">\(G-U\)</span> has <span class="math inline">\(k
+&gt; |U|\)</span> odd components. Let <span
+class="math inline">\(M\)</span> be a maximum matching in <span
+class="math inline">\(G\)</span>, and let <span
+class="math inline">\(M&#39;\)</span> be the largest subgraph of <span
+class="math inline">\(M\)</span> that is also a matching in <span
+class="math inline">\(G-U\)</span>. Then <span
+class="math inline">\(M&#39;\)</span> must leave at least <span
+class="math inline">\(k\)</span> vertices of <span
+class="math inline">\(G-U\)</span> uncovered: at least one from each odd
+component. However, <span class="math inline">\(M\)</span> cannot do
+much better! An edge of <span class="math inline">\(M\)</span> is
+missing from <span class="math inline">\(M&#39;\)</span> only if it has
+an endpoint in <span class="math inline">\(U\)</span>, and there are at
+most <span class="math inline">\(|U|\)</span> such edges; these can
+cover at most <span class="math inline">\(|U|\)</span> of the vertices
+of <span class="math inline">\(G-U\)</span> that <span
+class="math inline">\(M&#39;\)</span> left uncovered. Since <span
+class="math inline">\(k &gt; |U|\)</span>, we know that there are still
+some vertices of <span class="math inline">\(G-U\)</span> that are
+uncovered by <span class="math inline">\(M\)</span>; therefore <span
+class="math inline">\(M\)</span> is not a perfect matching. ◻</p>
+</div>
+<p>To prove the other direction of Tutte’s theorem, we will not use
+Tutte’s original argument, which relied on linear algebra. Instead, we
+will see an argument from Lovász and Plummer’s <em>Matching Theory</em>.
+We will arrive at it indirectly, by first describing a special class of
+graphs called “saturated graphs” for which the proof will be easier.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="saturated-graphs">Saturated graphs</h2>
+<p>Call a graph <span class="math inline">\(G\)</span>
+<em>saturated</em><a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> if <span
+class="math inline">\(G\)</span> has no perfect matching, but if <span
+class="math inline">\(e\)</span> is any edge not already present in
+<span class="math inline">\(G\)</span>, then adding <span
+class="math inline">\(e\)</span> to <span
+class="math inline">\(G\)</span> would create a perfect matching. (This
+includes the case of odd complete graphs <span
+class="math inline">\(K_{2n+1}\)</span>: they are saturated because they
+do not have a perfect matching, and there is no edge <span
+class="math inline">\(e\)</span> that can be added.)</p>
+<p>Starting from any graph that does not have a perfect matching, we can
+arrive at a saturated graph by adding edges, one at a time, for as long
+as this is possible without creating a perfect matching.</p>
+<details class="qa">
+<summary>How could we do that in <a class="booklink"
+href="#fig:three-houses" data-reference-type="ref"
+data-reference="fig:three-houses">Figure 16.1(b)</a>?</summary>
+<p>We could add edges to each house to make
+it a copy of <span class="math inline">\(K_5\)</span>, and then add
+edges from the extra vertex to every vertex of each house.</p>
+</details>
+<p><a class="booklink" href="#fig:saturated-graphs" data-reference-type="ref"
+data-reference="fig:saturated-graphs">Figure 16.2</a> shows several more
+examples of saturated graphs. The idea of Tutte sets helps us come up
+with more: if we have a Tutte set, we can add any edges that don’t
+change its structure.</p>
+<figure class="bookfig" id="fig:saturated-graphs">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:saturated-k7">
+<img style="width: 12vw; max-width: 96px" src="../images/16-3.png">
+<figcaption><span class="math inline">\(K_7\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:saturated-2k5">
+<img style="width: 21vw; max-width: 168px" src="../images/16-4.png">
+<figcaption>Two copies of <span
+class="math inline">\(K_5\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:saturated-3k3+">
+<img style="width: 12vw; max-width: 96px" src="../images/16-5.png">
+<figcaption>A nonempty Tutte set</figcaption>
+</figure>
+</div>
+<figcaption>Several examples of saturated graphs</figcaption>
+</figure>
+<details class="qa">
+<summary>If we start with the four houses in
+<a class="booklink" href="#fig:four-houses" data-reference-type="ref"
+data-reference="fig:four-houses">Figure 16.1(a)</a>, and turn each house into a
+copy of <span class="math inline">\(K_5\)</span>, is the result
+saturated?</summary>
+<p>No: if we add an edge between two houses,
+that increases the size of the matching, but it’s still not a perfect
+matching. We can go all the way up to a graph with a copy of <span
+class="math inline">\(K_5\)</span> and a copy of <span
+class="math inline">\(K_{15}\)</span> before it’s saturated.</p>
+</details>
+<p>Using Tutte’s theorem, we can describe what saturated graphs look
+like without too much trouble. (<a class="booklink"
+href="#prop:saturated-graphs" data-reference-type="ref"
+data-reference="prop:saturated-graphs">Proposition 16.2</a> does not describe
+saturated graphs completely, but it will be enough for us.)</p>
+<div id="prop:saturated-graphs" class="prop">
+<p><strong>Proposition 16.2</strong>. <em>If a graph <span
+class="math inline">\(G\)</span> is saturated, then for some set of
+vertices <span class="math inline">\(U\)</span>, <span
+class="math inline">\(G\)</span> contains every edge with at least one
+endpoint in <span class="math inline">\(U\)</span>, and every edge
+between two vertices in the same connected component of <span
+class="math inline">\(G-U\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#prop:saturated-graphs"
+data-reference-type="ref" data-reference="prop:saturated-graphs">Proposition 16.2</a>
+using Tutte’s theorem.</em> If a graph <span
+class="math inline">\(G\)</span> is saturated, then it has no perfect
+matching, so by Tutte’s theorem, it must have a Tutte set <span
+class="math inline">\(U\)</span>. If an edge <span
+class="math inline">\(e\)</span> can be added to <span
+class="math inline">\(G\)</span> that would not change <span
+class="math inline">\(U\)</span>’s status as a Tutte set, then the
+resulting graph <span class="math inline">\(G+e\)</span> still wouldn’t
+have a perfect matching (again, by Tutte’s theorem), which would violate
+the definition of a saturated graph. Therefore every such edge must
+already exist in <span class="math inline">\(G\)</span>. Which edges are
+these?</p>
+<p>Well, every edge with at least one endpoint in <span
+class="math inline">\(U\)</span> is such an edge, because adding it
+wouldn’t affect <span class="math inline">\(G-U\)</span>, so <span
+class="math inline">\(U\)</span> would still be a Tutte set. Also, every
+edge within a connected component of <span
+class="math inline">\(G-U\)</span> is such an edge, because adding it
+wouldn’t affect the number of vertices in that component of <span
+class="math inline">\(G-U\)</span>.</p>
+<p>Therefore all such edges are already present in <span
+class="math inline">\(G\)</span>, proving the proposition. ◻</p>
+</div>
+<p>I made a point to say that this proof used Tutte’s theorem, because
+it means that the proof is not good enough for our purposes. What are
+those purposes? We are going to reverse the logic, using <a class="booklink"
+href="#prop:saturated-graphs" data-reference-type="ref"
+data-reference="prop:saturated-graphs">Proposition 16.2</a> to prove Tutte’s
+theorem!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="proof-of-tuttes-theorem">Proof of Tutte’s theorem</h2>
+<p>Let’s begin with a fresh proof of <a class="booklink"
+href="#prop:saturated-graphs" data-reference-type="ref"
+data-reference="prop:saturated-graphs">Proposition 16.2</a>, so that we can use this
+proposition in a proof of Tutte’s theorem without making the argument
+circular.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#prop:saturated-graphs"
+data-reference-type="ref" data-reference="prop:saturated-graphs">Proposition 16.2</a>
+without using Tutte’s theorem.</em> Start by taking <span
+class="math inline">\(U\)</span> to be the set of all vertices that are
+adjacent to every other vertex.</p>
+<p>Suppose that some connected component <span
+class="math inline">\(C\)</span> of <span
+class="math inline">\(G-U\)</span> does not contain every edge it
+possibly could. Choose <span class="math inline">\(x \in V(C)\)</span>
+such that not every vertex of <span class="math inline">\(C\)</span> is
+adjacent to <span class="math inline">\(x\)</span>; let <span
+class="math inline">\(z\)</span> be a vertex in <span
+class="math inline">\(C\)</span> at distance <span
+class="math inline">\(2\)</span> from <span
+class="math inline">\(x\)</span>, and let <span
+class="math inline">\(y\)</span> be their common neighbor. Because <span
+class="math inline">\(x,y,z \notin U\)</span>, vertex <span
+class="math inline">\(y\)</span> must not be adjacent to every vertex;
+there must be a fourth vertex <span class="math inline">\(w\)</span>
+(potentially outside <span class="math inline">\(C\)</span>) not
+adjacent to <span class="math inline">\(y\)</span>. This is illustrated
+in <a class="booklink" href="#fig:saturated-xyzw" data-reference-type="ref"
+data-reference="fig:saturated-xyzw">Figure 16.3</a>.</p>
+<figure class="bookfig" id="fig:saturated-xyzw">
+<div class="subfigures">
+<img style="width: 50vw; max-width: 400px" src="../images/16-6.png">
+</div>
+<figcaption>Vertices <span class="math inline">\(x,y,z,w\)</span> in the
+proof of <a class="booklink" href="#prop:saturated-graphs"
+data-reference-type="ref"
+data-reference="prop:saturated-graphs">Proposition 16.2</a>; edges <span
+class="math inline">\(xz\)</span> and <span
+class="math inline">\(yw\)</span> are not present</figcaption>
+</figure>
+<p>We have two ways to make <span class="math inline">\(G\)</span>
+bigger: we could add edge <span class="math inline">\(xz\)</span>, or we
+could add edge <span class="math inline">\(wy\)</span>. Because <span
+class="math inline">\(G\)</span> is saturated, each of these bigger
+graphs must have a perfect matching; because <span
+class="math inline">\(G\)</span> has no perfect matching, those two
+matchings must each use the added edge. So if we remove the added edge,
+we see that <span class="math inline">\(G\)</span> has two matchings
+that are nearly perfect: a matching <span
+class="math inline">\(M_{xz}\)</span> that covers all vertices except
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(z\)</span>, and a matching <span
+class="math inline">\(M_{wy}\)</span> that covers all vertices except
+<span class="math inline">\(w\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+<p>In <a class="booklink" href="../matchings/konig.html">Chapter 14</a>, to compare two matchings <span
+class="math inline">\(M\)</span> and <span
+class="math inline">\(N\)</span>, we looked at their symmetric
+difference <span class="math inline">\(M\oplus N\)</span>. We will do
+the same here. We know in general that <span
+class="math inline">\(M_{xz} \oplus M_{wy}\)</span> consists of cycles
+and <em>alternating paths</em>: paths that alternate between edges of
+<span class="math inline">\(M_{xz}\)</span> and edges of <span
+class="math inline">\(M_{wy}\)</span>. In this case, we can say even
+more.</p>
+<details class="qa">
+<summary>Where can the alternating paths in <span
+class="math inline">\(M_{xz} \oplus M_{wy}\)</span> start and end?</summary>
+<p>Only at the vertices <span
+class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, <span
+class="math inline">\(z\)</span>, and <span
+class="math inline">\(w\)</span>. All other vertices have degree <span
+class="math inline">\(1\)</span> in both <span
+class="math inline">\(M_{xz}\)</span> and <span
+class="math inline">\(M_{wy}\)</span>, so they have degree <span
+class="math inline">\(2\)</span> or <span
+class="math inline">\(0\)</span> in <span class="math inline">\(M_{xz}
+\oplus M_{wy}\)</span>.</p>
+</details>
+<p>So <span class="math inline">\(M_{xz} \oplus M_{wy}\)</span> contains
+an <span class="math inline">\(M_{wy}\)</span>-alternating path that
+starts at vertex <span class="math inline">\(w\)</span> and ends at one
+of the three vertices <span class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, or <span
+class="math inline">\(z\)</span>. All three options are good for us:</p>
+<ul>
+<li><p>If it ends at <span class="math inline">\(y\)</span>, then it’s
+an <span class="math inline">\(M_{wy}\)</span>-augmenting path, since it
+starts and ends at an uncovered vertex.</p></li>
+<li><p>If it ends at <span class="math inline">\(x\)</span> or <span
+class="math inline">\(z\)</span>, then we can follow up with edge <span
+class="math inline">\(xy\)</span> or <span
+class="math inline">\(zy\)</span> to go to <span
+class="math inline">\(y\)</span>; again, we get an <span
+class="math inline">\(M_{wy}\)</span>-augmenting path.</p></li>
+</ul>
+<details class="qa">
+<summary>If we follow up a <span
+class="math inline">\(w-x\)</span> alternating path by going from <span
+class="math inline">\(x\)</span> to <span
+class="math inline">\(y\)</span>, why is that path still
+alternating?</summary>
+<p>We must have arrived to <span
+class="math inline">\(x\)</span> by an edge of <span
+class="math inline">\(M_{wy}\)</span>, because <span
+class="math inline">\(M_{xz}\)</span> leaves <span
+class="math inline">\(x\)</span> uncovered. Meanwhile, <span
+class="math inline">\(xy\)</span> is not an edge of <span
+class="math inline">\(M_{wy}\)</span>, because <span
+class="math inline">\(M_{wy}\)</span> leaves <span
+class="math inline">\(y\)</span> uncovered.</p>
+</details>
+<p>By <a class="booklink" href="../matchings/konig.html#lemma:augment">Lemma 14.3</a>, we can use the <span
+class="math inline">\(M_{wy}\)</span>-augmenting path to improve <span
+class="math inline">\(M_{wy}\)</span> to a perfect matching in <span
+class="math inline">\(G\)</span>. But we assumed <span
+class="math inline">\(G\)</span> was saturated, and didn’t have a
+perfect matching! This is the contradiction that finishes the
+proof. ◻</p>
+</div>
+<p>Let me explain the reasons behind what’s happened so far. It’s common
+that when proving a theorem about graphs that don’t have a property
+(such as a perfect matching), it is enough to prove the theorem about
+graphs that don’t have the property, but have as many edges as possible:
+in our case, about saturated graphs. We’re about to see in a moment that
+this is true here: proving Tutte’s theorem will be much easier for
+saturated graphs than for graphs with no special properties.</p>
+<p>So we want to learn about saturated graphs. Since we suspect that
+Tutte’s theorem is true even before we have a proof, we started by using
+it to understand what saturated graphs ought to look like. Then, we went
+back and proved the same result in legitimate ways, so that it’s no
+longer circular reasoning to use it to prove Tutte’s theorem.</p>
+<p>Now let’s see if our efforts have paid off!</p>
+<div class="proof">
+<p><em>Proof of the “if” direction of <a class="booklink" href="#thm:tutte"
+data-reference-type="ref" data-reference="thm:tutte">Theorem 16.1</a>.</em> Let
+<span class="math inline">\(G\)</span> be a graph that does not have a
+perfect matching.</p>
+<details class="qa">
+<summary>How can we finish the proof if <span
+class="math inline">\(G\)</span> has an odd number of vertices?</summary>
+<p>In this case, <span
+class="math inline">\(U = \varnothing\)</span> is a Tutte set in <span
+class="math inline">\(G\)</span>, so Tutte’s theorem holds.</p>
+</details>
+<p>So we assume that <span class="math inline">\(G\)</span> has an even
+number of vertices. Then the reason that <span
+class="math inline">\(G\)</span> doesn’t have a perfect matching is
+simply because it’s missing some edges.</p>
+<p>Greedily add edges to <span class="math inline">\(G\)</span>, one by
+one, for as long as this does not create a perfect matching, until we
+cannot add edges any longer. The result is a saturated graph <span
+class="math inline">\(H\)</span> that contains <span
+class="math inline">\(G\)</span> as a spanning subgraph.</p>
+<p>By <a class="booklink" href="#prop:saturated-graphs"
+data-reference-type="ref" data-reference="prop:saturated-graphs">Proposition 16.2</a>
+applied to <span class="math inline">\(H\)</span>, there is some set of
+vertices <span class="math inline">\(U\)</span> such that <span
+class="math inline">\(H\)</span> contains every edge with at least one
+endpoint in <span class="math inline">\(U\)</span>, and every edge with
+both endpoints in the same connected component of <span
+class="math inline">\(H-U\)</span>. We will first prove that <span
+class="math inline">\(U\)</span> is a Tutte set in <span
+class="math inline">\(H\)</span>, and then that it is a Tutte set in
+<span class="math inline">\(G\)</span>.</p>
+<p>Let <span class="math inline">\(M\)</span> be a maximum matching in
+<span class="math inline">\(H-U\)</span>. In every connected component
+<span class="math inline">\(C\)</span> of <span
+class="math inline">\(H-U\)</span>, all edges are present, so the only
+possible reason why <span class="math inline">\(M\)</span> might not
+cover every vertex of <span class="math inline">\(C\)</span> is
+that <span class="math inline">\(C\)</span> is an odd component. What’s
+more, if there are <span class="math inline">\(|U|\)</span> or fewer odd
+components, then we can extend <span class="math inline">\(M\)</span> to
+a perfect matching of <span class="math inline">\(H\)</span>: match
+vertices in <span class="math inline">\(U\)</span> to vertices outside
+<span class="math inline">\(U\)</span> not covered by <span
+class="math inline">\(M\)</span>, and if any vertices in <span
+class="math inline">\(U\)</span> are left, match them to each other. So
+there must be more than <span class="math inline">\(|U|\)</span> odd
+components in <span class="math inline">\(H-U\)</span>, which exactly
+means that <span class="math inline">\(U\)</span> is a Tutte set in
+<span class="math inline">\(H\)</span>.</p>
+<details class="qa">
+<summary>Where did we need the assumption that
+<span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> have an even number of vertices?</summary>
+<p>Otherwise, “if any vertices in <span
+class="math inline">\(U\)</span> are left, match them to each other”
+might not work: we might end with one vertex uncovered.</p>
+</details>
+<p>Since <span class="math inline">\(G\)</span> is a subgraph of <span
+class="math inline">\(H\)</span>, every connected component of <span
+class="math inline">\(H-U\)</span> breaks down into one or more
+components of <span class="math inline">\(G-U\)</span>. However, an odd
+number cannot be the sum of many even numbers; therefore every odd
+component of <span class="math inline">\(H-U\)</span> must contain at
+least one odd component of <span class="math inline">\(G-U\)</span>. We
+conclude that <span class="math inline">\(G-U\)</span> has at least
+<span class="math inline">\(|U|\)</span> odd components, which means
+that <span class="math inline">\(U\)</span> is also a Tutte set in <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="factorizations">1-factorizations</h2>
+<p>A practical application of matchings in graphs that we have yet to
+consider is tournament design. (We will only explore the basics of the
+overlap between this field and graph theory.)</p>
+<p>Suppose that we would like to organize a round-robin chess
+tournament<a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a> between <span
+class="math inline">\(n\)</span> players. A single chess game can take a
+while, so we want to schedule as many games at the same time as
+possible. When <span class="math inline">\(n\)</span> is even, we can
+always begin by dividing <span class="math inline">\(n\)</span> people
+into <span class="math inline">\(n/2\)</span> arbitrary pairs and
+scheduling a game between each pair. This is a perfect matching in <span
+class="math inline">\(K_n\)</span>, which is not a very difficult
+matching problem.</p>
+<p>However, this only tells us what to do in the first round; future
+rounds are more difficult, because we don’t want to repeat any games. If
+the first round is a perfect matching <span
+class="math inline">\(M_1\)</span> in <span
+class="math inline">\(K_n\)</span>, then we would like the second round
+to be a perfect matching <span class="math inline">\(M_2\)</span> in the
+complement <span class="math inline">\(\overline{M_1}\)</span>, the
+third round to be a perfect matching in <span
+class="math inline">\(\overline{M_1 \cup M_2}\)</span>, and so on. These
+matching problems can easily become impossible if we schedule rounds of
+the tournament with no foresight.</p>
+<p>For example, with <span class="math inline">\(6\)</span> players, we
+hope to finish in <span class="math inline">\(5\)</span> rounds, because
+each player has <span class="math inline">\(5\)</span> opponents to
+face. However, if our first three matchings are poorly chosen, then they
+might leave us with a graph that has no perfect matching of its own. We
+would have to ask two people to sit out of the fourth round, and then we
+would have to schedule <span class="math inline">\(6\)</span> rounds
+total.</p>
+<details class="qa">
+<summary>Can this problem really occur? How do we
+run a <span class="math inline">\(6\)</span>-player tournament
+badly?</summary>
+<p>Taking <span
+class="math inline">\(V(K_6)\)</span> to be <span
+class="math inline">\(\{1,2,3,4,5,6\}\)</span>, we might mistakenly
+begin with three matchings that all match even numbers to odd numbers:
+for example, <span class="math inline">\(\{12, 34, 56\}\)</span>, then
+<span class="math inline">\(\{14, 25, 36\}\)</span>, then <span
+class="math inline">\(\{16,23,45\}\)</span>. Now, the remaining graph
+has two odd components and no perfect matching.</p>
+</details>
+<p>Instead of solving this problem one matching at a time, we will have
+to solve it all at once: we want to find a decomposition of <span
+class="math inline">\(G\)</span>, writing at as a union of perfect
+matchings that share no vertices. There is a special term for this kind
+of decomposition.</p>
+<div class="defn">
+<p><strong>Definition 16.1</strong>. <em>A <strong><span
+class="math inline">\(1\)</span>-factorization</strong> of a graph <span
+class="math inline">\(G\)</span> is a decomposition of <span
+class="math inline">\(G\)</span> into perfect matchings: a
+representation <span class="math display">\[G = M_1 \cup M_2 \cup \dots
+\cup M_k\]</span> where each <span class="math inline">\(M_i\)</span> is
+a perfect matching, and each edge of <span
+class="math inline">\(G\)</span> appears in exactly one <span
+class="math inline">\(M_i\)</span>.</em></p>
+</div>
+<p>The term “<span class="math inline">\(1\)</span>-factorization” goes
+back to the early days of graph theory, where the idea of a graph was
+more algebraic: an edge <span class="math inline">\(xy\)</span> was
+really thought of as the product of two variables <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, and a graph was just the product of
+such edges. For example, a cycle with vertices <span
+class="math inline">\(\{x, y, z\}\)</span> would be the expression <span
+class="math inline">\((xy)(xz)(yz)\)</span>. Some other modern terms
+have their origin in those days. For example, if you simplify the
+product that we use to represent our cycle, you get <span
+class="math inline">\(x^2 y^2 z^2\)</span>; the degree of each variable
+(in the algebraic sense) is exactly the degree of the corresponding
+vertex (in the graph-theoretic sense)!</p>
+<figure class="bookfig" id="fig:1-factorization">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:factor-12-34">
+<img style="width: 11vw; max-width: 88px" src="../images/16-7.png">
+<figcaption>The <span class="math inline">\(1\)</span>-factor <span
+class="math inline">\((x_1x_2)(x_3x_4)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:factor-13-24">
+<img style="width: 11vw; max-width: 88px" src="../images/16-8.png">
+<figcaption>The <span class="math inline">\(1\)</span>-factor <span
+class="math inline">\((x_1x_3)(x_2x_4)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:factor-14-23">
+<img style="width: 11vw; max-width: 88px" src="../images/16-9.png">
+<figcaption>The <span class="math inline">\(1\)</span>-factor <span
+class="math inline">\((x_1x_4)(x_2x_3)\)</span></figcaption>
+</figure>
+</div>
+<figcaption>A <span class="math inline">\(1\)</span>-factorization of
+<span class="math inline">\(K_4\)</span>: three disjoint <span
+class="math inline">\(1\)</span>-factors whose product is <span
+class="math inline">\(x_1^3 x_2^3 x_3^3 x_4^3\)</span></figcaption>
+</figure>
+<p>Viewed from this point of view, a <span
+class="math inline">\(1\)</span>-factorization really is a factorization
+of the graph: a way to write it as a product of factors in which every
+variable has degree <span class="math inline">\(1\)</span>. (For this
+reason, perfect matchings are also sometimes called <span
+class="math inline">\(1\)</span>-factors.) For example, the graph <span
+class="math inline">\(K_4\)</span>, viewed as the product <span
+class="math inline">\((x_1x_2)(x_1x_3)(x_1x_4)(x_2x_3)(x_2x_4)(x_3x_4)\)</span>,
+has the <span class="math inline">\(1\)</span>-factorization <span
+class="math display">\[\underbrace{(x_1x_2)(x_3x_4)}_{\text{1-factor}}
+		\cdot
+	\underbrace{(x_1x_3)(x_2x_4)}_{\text{1-factor}}
+		\cdot
+	\underbrace{(x_1x_4)(x_2x_3)}_{\text{1-factor}}.\]</span> <a class="booklink"
+href="#fig:1-factorization" data-reference-type="ref"
+data-reference="fig:1-factorization">Figure 16.4</a> shows this factorization
+in a more modern way.</p>
+<p>Of course, what’s important is finding the <span
+class="math inline">\(1\)</span>-factorization, not representing it.</p>
+<div id="thm:kn-factorization" class="theorem">
+<p><strong>Theorem 16.3</strong>. <em>The complete graph <span
+class="math inline">\(K_n\)</span> has a <span
+class="math inline">\(1\)</span>-factorization whenever <span
+class="math inline">\(n\)</span> is even.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> It is much easier to draw a diagram of the <span
+class="math inline">\(1\)</span>-factorization than it is to give a
+diagram-free proof. Begin with a diagram of <span
+class="math inline">\(K_n\)</span> that places <span
+class="math inline">\(n-1\)</span> of the vertices at evenly spaced
+points around a circle, and the last vertex in the middle of the circle.
+For the <span class="math inline">\(i^{\text{th}}\)</span> matching
+<span class="math inline">\(M_i\)</span>, take the edge between the
+middle vertex to the <span class="math inline">\(i^{\text{th}}\)</span>
+vertex around the circle, as well as all edges perpendicular to this
+edge in the diagram.</p>
+<p>(<a class="booklink" href="#fig:k8-factorization" data-reference-type="ref"
+data-reference="fig:k8-factorization">Figure 16.5</a> shows an example of this
+construction in the case <span class="math inline">\(n=8\)</span>.)</p>
+<p>In a way, the diagram also leads to a geometric proof. Name the <span
+class="math inline">\(n-1\)</span> matchings after the <span
+class="math inline">\(n-1\)</span> radial edges. For each edge <span
+class="math inline">\(xy\)</span> between two outer vertices, construct
+the diameter perpendicular to <span class="math inline">\(xy\)</span>,
+and one half of that diameter will be an edge from the middle vertex.
+This tells us which matching contains edge <span
+class="math inline">\(xy\)</span>; in particular, it tells us that <span
+class="math inline">\(xy\)</span> is in exactly one matching. To see
+that it’s a matching, we first check that <span
+class="math inline">\(xy\)</span> does not share a vertex with the
+radial edge perpendicular to it (the lines intersect at the midpoint of
+edge <span class="math inline">\(xy\)</span>, not at a vertex). In all
+other cases, two edges <span class="math inline">\(xy\)</span> and <span
+class="math inline">\(x&#39;y&#39;\)</span> in the same matching are
+parallel: they do not share a vertex because, as lines, they do not
+intersect.</p>
+<p>For a diagram-free proof, we rely on modular arithmetic instead.
+Number the vertices <span class="math inline">\(0\)</span> through <span
+class="math inline">\(n-1\)</span>. For each <span
+class="math inline">\(i=0,1,\dots,n-2\)</span>, define the matching
+<span class="math inline">\(M_i\)</span> to contain the edge <span
+class="math inline">\(\{i, n-1\}\)</span> as well as all the edges <span
+class="math inline">\(\{i-k \bmod n-1, i+k \bmod n-1\}\)</span> for
+<span class="math inline">\(k=1, \dots, n/2 - 1\)</span>. Since the
+<span class="math inline">\(n-1\)</span> values <span
+class="math display">\[i - (n/2 - 1), i - (n/2 - 2), \dots, i-1, i, i+1,
+\dots, i + (n/2 - 1)\]</span> are distinct modulo <span
+class="math inline">\(n-1\)</span>, no vertices are repeated, and
+therefore <span class="math inline">\(M_i\)</span> really is a
+matching.</p>
+<p>Next, we show that no edge is contained in multiple matchings. This
+is true for edges incident to <span class="math inline">\(n-1\)</span>,
+since each matching is defined to contain a different one of these
+edges. Otherwise, take an edge <span class="math inline">\(xy \in E(M_i)
+\cap E(M_j)\)</span>. Since <span class="math inline">\(xy \in
+E(M_i)\)</span>, we can write it as <span class="math display">\[\{x,y\}
+= \{i-k \bmod n-1, i+k \bmod n-1\}\]</span> for some <span
+class="math inline">\(k\)</span>, so <span class="math inline">\(x+y
+\equiv (i-k) + (i+k) = 2i \pmod{n-1}\)</span>. Similarly, since <span
+class="math inline">\(xy \in E(M_j)\)</span>, then <span
+class="math inline">\(x+y = 2j \pmod{n-1}\)</span>. But <span
+class="math inline">\(n\)</span> is even and <span
+class="math inline">\(0 \le i,j \le n-2\)</span>, so <span
+class="math inline">\(2i \equiv 2j \pmod{n-1}\)</span> can only occur if
+<span class="math inline">\(i=j\)</span>.</p>
+<details class="qa">
+<summary>What goes wrong at this step if <span
+class="math inline">\(n\)</span> is odd?</summary>
+<p>Then <span class="math inline">\(2i \equiv
+2j \pmod{n-1}\)</span> really is possible for two values <span
+class="math inline">\(i\)</span> and <span
+class="math inline">\(j\)</span>. For example, if <span
+class="math inline">\(n=7\)</span>, we’d be working modulo <span
+class="math inline">\(6\)</span>, and <span class="math inline">\(2
+\cdot 1 \equiv 2 \cdot 4 \pmod 6\)</span>.</p>
+</details>
+<p>From the previous paragraph, it also follows that every edge is
+contained in some matching. If there are <span
+class="math inline">\(n-1\)</span> matchings, and each contains <span
+class="math inline">\(n/2\)</span> edges, then together they contain
+<span class="math inline">\(\frac{n(n-1)}{2}\)</span> edges total, and
+we’ve shown that there’s no overlap. But there are only <span
+class="math inline">\(\frac{n(n-1)}{2}\)</span> edges in <span
+class="math inline">\(K_n\)</span>, so we’ve included them all. ◻</p>
+</div>
+<figure class="bookfig" id="fig:k8-factorization">
+<div class="subfigures">
+<img style="width: 19vw; max-width: 152px" src="../images/16-10.png"> <img style="width: 19vw; max-width: 152px" src="../images/16-11.png"> <img style="width: 19vw; max-width: 152px" src="../images/16-12.png"> <img style="width: 19vw; max-width: 152px" src="../images/16-13.png">
+</div>
+<div class="subfigures">
+<img style="width: 19vw; max-width: 152px" src="../images/16-14.png"> <img style="width: 19vw; max-width: 152px" src="../images/16-15.png"> <img style="width: 19vw; max-width: 152px" src="../images/16-16.png">
+</div>
+<figcaption>The <span class="math inline">\(n=8\)</span> case of
+<a class="booklink" href="#thm:kn-factorization" data-reference-type="ref"
+data-reference="thm:kn-factorization">Theorem 16.3</a></figcaption>
+</figure>
+<p>In my opinion, the geometric proof is the “real” reason that
+<a class="booklink" href="#thm:kn-factorization" data-reference-type="ref"
+data-reference="thm:kn-factorization">Theorem 16.3</a> is true, but I have
+included the number-theoretic proof for completeness. It requires some
+background in number theory to follow, but in reality, working modulo
+<span class="math inline">\(n-1\)</span> is just a diagram-free way to
+put <span class="math inline">\(n-1\)</span> evenly spaced points around
+a circle.</p>
+<p>Now we know how to schedule a round-robin tournament between <span
+class="math inline">\(n\)</span> people in just <span
+class="math inline">\(n-1\)</span> rounds, if <span
+class="math inline">\(n\)</span> is even!</p>
+<details class="qa">
+<summary>What do tournament organizers do if <span
+class="math inline">\(n\)</span> is odd?</summary>
+<p>In each round, one player gets a “bye” and
+sits out. This is equivalent to scheduling an <span
+class="math inline">\((n+1)\)</span>-player tournament with one player
+named “bye” who doesn’t really exist.</p>
+</details>
+<p>Since <span class="math inline">\(n+1\)</span> is even whenever <span
+class="math inline">\(n\)</span> is odd, adding a fictional player named
+“bye” reduces the problem to a case where <a class="booklink"
+href="#thm:kn-factorization" data-reference-type="ref"
+data-reference="thm:kn-factorization">Theorem 16.3</a> applies. Of course, with
+<span class="math inline">\(n+1\)</span> players, we require <span
+class="math inline">\(n\)</span> rounds, even if one of the players is
+fictional. This proves the following corollary:</p>
+<div id="cor:kn-odd-decomposition" class="corollary">
+<p><strong>Corollary 16.4</strong>. <em>When <span
+class="math inline">\(n\)</span> is odd, the complete graph <span
+class="math inline">\(K_n\)</span> has a decomposition into <span
+class="math inline">\(n\)</span> matchings which are each nearly perfect
+(covering <span class="math inline">\(n-1\)</span> of the <span
+class="math inline">\(n\)</span> vertices).</em></p>
+</div>
+<p>Many other graphs can be shown to have <span
+class="math inline">\(1\)</span>-factorizations. Let’s briefly return to
+bipartite graphs to prove one more result, originally also due to
+Kőnig <span class="citation" data-cites="Konig16"><a href="../appendix/bibliography.html#ref-Konig16">[63]</a></span>:</p>
+<div id="thm:bipartite-factorization" class="theorem">
+<p><strong>Theorem 16.5</strong>. <em>Every regular bipartite graph has a
+<span class="math inline">\(1\)</span>-factorization.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> By <a class="booklink" href="../matchings/hall.html#thm:regular-matching">Theorem 15.2</a>, every
+regular bipartite graph <span class="math inline">\(G\)</span> has a
+perfect matching <span class="math inline">\(M\)</span>. If <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-regular, then <span
+class="math inline">\(G-E(M)\)</span> is <span
+class="math inline">\((k-1)\)</span>-regular: every vertex of <span
+class="math inline">\(G\)</span> is incident to one edge of <span
+class="math inline">\(M\)</span>, so its degree goes down by <span
+class="math inline">\(1\)</span> in <span
+class="math inline">\(G-E(M)\)</span>.</p>
+<p>Repeat this argument, removing perfect matchings from <span
+class="math inline">\(G\)</span> until it is <span
+class="math inline">\(0\)</span>-regular, and there are no more edges.
+(Formally, this proof should be rephrased as an induction on <span
+class="math inline">\(k\)</span>; can you see how?) The perfect
+matchings removed at each step form a <span
+class="math inline">\(1\)</span>-factorization of <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="increasing-walks">Increasing walks</h2>
+<p>The problem of finding a <span
+class="math inline">\(1\)</span>-factorization of <span
+class="math inline">\(K_n\)</span> was historically first studied by
+tournament organizers, not graph theorists. However, that does not mean
+it is not useful in graph theory. I encountered the following problem as
+a graduate student.</p>
+<p>Take the complete graph <span class="math inline">\(K_n\)</span>, and
+make it into a weighted graph by giving each edge <span
+class="math inline">\(e\)</span> a weight <span
+class="math inline">\(c(e)\)</span>; in this problem, we will insist
+that all the weights should be different. A walk <span
+class="math inline">\((x_0, x_1, x_2, \dots, x_l)\)</span> is called an
+<em>increasing walk</em> if the weights go up along the walk: if <span
+class="math display">\[c(x_0 x_1) &lt; c(x_1 x_2) &lt; \dots &lt;
+c(x_{l-1}x_l).\]</span> What is the longest possible increasing walk?
+Well, it depends on the labels. We can have very long increasing walks
+if the weights cooperate. Suppose that before choosing edge weights, we
+pick a walk <span class="math inline">\((x_0, x_1, x_2, \dots,
+x_l)\)</span> that we’d like to be increasing. Provided the walk does
+not repeat any edges, we can make it so! Simply set <span
+class="math inline">\(c(x_{i-1}x_i) = i\)</span> for <span
+class="math inline">\(i=1,2,\dots,l\)</span>.</p>
+<details class="qa">
+<summary>What is the longest walk in <span
+class="math inline">\(K_n\)</span> that does not repeat any edges?</summary>
+<p>If <span class="math inline">\(n\)</span>
+is odd, then all degrees are even, so <span
+class="math inline">\(K_n\)</span> has an Euler tour: a walk of length
+<span class="math inline">\(\binom n2\)</span>. If <span
+class="math inline">\(n\)</span> is even, then we can delete any
+matching and be left with an Eulerian graph, with an Euler tour of
+length <span class="math inline">\(\binom n2 - n/2\)</span>.</p>
+</details>
+<p>This is a best-case analysis, and the short solution to it shows us
+why worst-case analyses are much more interesting. Instead, let’s ask
+the question: what is the longest possible length of an increasing walk
+that we can guarantee, no matter what the weights of the edges are?</p>
+<p>This problem was first studied by Ron Graham and Daniel Kleitman, who
+proved in 1973 <span class="citation" data-cites="Graham73"><a href="../appendix/bibliography.html#ref-Graham73">[40]</a></span> that
+it was possible to find weighted graphs in which the longest increasing
+walk is much shorter.</p>
+<div id="prop:increasing-walk-graph" class="prop">
+<p><strong>Proposition 16.6</strong>. <em>For all even <span
+class="math inline">\(n\)</span>, there is a weighted complete graph on
+<span class="math inline">\(n\)</span> vertices in which no increasing
+walk has length more than <span
+class="math inline">\(n-1\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Use <a class="booklink" href="#thm:kn-factorization"
+data-reference-type="ref" data-reference="thm:kn-factorization">Theorem 16.3</a>
+to decompose <span class="math inline">\(K_n\)</span> into <span
+class="math inline">\(n-1\)</span> perfect matchings <span
+class="math inline">\(M_1\)</span> through <span
+class="math inline">\(M_{n-1}\)</span>. For each <span
+class="math inline">\(i\)</span>, and each <span class="math inline">\(e
+\in E(M_i)\)</span>, set <span class="math inline">\(c(e) = i\)</span>.
+Okay, that doesn’t quite work, because the weights all have to be
+different, but it will have the same effect if <span
+class="math inline">\(c(e)\)</span> is any number in the interval <span
+class="math inline">\([i, i+\frac12]\)</span>: we will never end up
+comparing two edges in a matching anyway.</p>
+<p>An increasing walk in this weighted graph cannot use more than one
+edge from any matching <span class="math inline">\(M_i\)</span>. After
+taking its first edge from that matching, it cannot immediately take a
+second edge, because no two edges in <span
+class="math inline">\(M_i\)</span> share an endpoint. So the walk must
+follow up by going to a different matching: since the walk is
+increasing, it must select an edge from <span
+class="math inline">\(M_j\)</span>, for some <span
+class="math inline">\(j&gt;i\)</span>. But this edge has a greater
+weight than any edge of <span class="math inline">\(M_i\)</span>, so the
+increasing walk can never return to <span
+class="math inline">\(M_i\)</span> again.</p>
+<p>Since there are only <span class="math inline">\(n-1\)</span>
+matchings, the increasing walk cannot use more than <span
+class="math inline">\(n-1\)</span> edges. ◻</p>
+</div>
+<p>Graham and Kleitman proved more than this. They generalized
+<a class="booklink" href="#prop:increasing-walk-graph"
+data-reference-type="ref"
+data-reference="prop:increasing-walk-graph">Proposition 16.6</a> to work for odd
+<span class="math inline">\(n\)</span> as well, excluding the special
+case <span class="math inline">\(n=3\)</span> and <span
+class="math inline">\(n=5\)</span>. Moreover, they proved that this
+upper bound is always achievable! I will present their solution in a
+different style, as described by Peter Winkler <span class="citation" data-cites="Winkler08"><a href="../appendix/bibliography.html#ref-Winkler08">[109]</a></span> and attributed to Ehud Friedman.</p>
+<div id="prop:increasing-walker" class="prop">
+<p><strong>Proposition 16.7</strong>. <em>In every weighted complete
+graph on <span class="math inline">\(n\)</span> vertices, there is an
+increasing walk of length at least <span
+class="math inline">\(n-1\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Imagine that we put <span
+class="math inline">\(n\)</span> different people on the <span
+class="math inline">\(n\)</span> vertices of the complete graph. Then,
+we call out the edges of the graph one by one, in increasing order of
+weight. Whenever we call out an edge <span
+class="math inline">\(xy\)</span>, the two people standing on vertices
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> trade places, walking along edge <span
+class="math inline">\(xy\)</span> in opposite directions.</p>
+<p>At the end, we will ask each person to describe the walk they took.
+All these walks must be increasing, because all edges were announced in
+increasing order. Let <span class="math inline">\(l_1, l_2, \dots,
+l_n\)</span> be the lengths of the <span
+class="math inline">\(n\)</span> walks.</p>
+<details class="qa">
+<summary>How can we express the sum <span
+class="math inline">\(l_1 + l_2 + \dots + l_n\)</span> in another
+way?</summary>
+<p>The sum counts each edge of the graph
+twice, since two people walk each edge, so it is equal to <span
+class="math inline">\(2|E(K_n)|\)</span>, which is <span
+class="math inline">\(n(n-1)\)</span>.</p>
+</details>
+<p>If the lengths <span class="math inline">\(l_1, l_2, \dots,
+l_n\)</span> add up to <span class="math inline">\(n(n-1)\)</span>, then
+their average is <span class="math display">\[\frac{l_1 + l_2 + \dots +
+l_n}{n} = \frac{n(n-1)}{n} = n-1,\]</span> and it is impossible for all
+<span class="math inline">\(n\)</span> lengths to be below average.
+Therefore at least one walk must have length at least <span
+class="math inline">\(n-1\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>In one of the graphs below, find a perfect matching. In the
+other, prove that there is no perfect matching, by finding a Tutte
+set.</p>
+<div class="minifig">
+<img style="width: 18vw; max-width: 144px" src="../images/16-17.png"> <img style="width: 18vw; max-width: 144px" src="../images/16-18.png">
+</div></li>
+<li><p><a class="booklink" href="../matchings/hall.html#thm:regular-matching">Theorem 15.2</a> from
+the previous chapter implies that every <span
+class="math inline">\(3\)</span>-regular bipartite graph has a perfect
+matching.</p>
+<p>Prove that the word “bipartite” cannot be left out: give an example
+of a <span class="math inline">\(3\)</span>-regular graph which is not
+bipartite, and does not have a perfect matching.</p></li>
+<li><p>(USAMO 1989) The <span class="math inline">\(20\)</span> members
+of a local tennis club have scheduled exactly <span
+class="math inline">\(14\)</span> two-person games among themselves,
+with each member playing in at least one game. Prove that within this
+schedule there must be a set of <span class="math inline">\(6\)</span>
+games with <span class="math inline">\(12\)</span> distinct
+players.</p></li>
+<li><p>Use Tutte’s theorem to prove Hall’s theorem.</p></li>
+<li><p>Let <span class="math inline">\(o(G)\)</span> denote the number
+of odd components in a graph <span class="math inline">\(G\)</span>.
+Prove that if <span class="math inline">\(G\)</span> is a graph and
+<span class="math inline">\(U\)</span> is a subset of <span
+class="math inline">\(V(G)\)</span>, then <span
+class="math display">\[\alpha&#39;(G) \le \frac12\big({|V(G)| - o(G-U) +
+|U|}\big).\]</span> (More is true. The Tutte–Berge formula is a
+generalization of Tutte’s theorem saying that the two sides of this
+inequality are equal for some set <span
+class="math inline">\(U\)</span>.)</p></li>
+<li><p>Prove that if <span class="math inline">\(G\)</span> is a graph
+with an even number of vertices and no perfect matching, then it has a
+Tutte set <span class="math inline">\(S\)</span> with <span
+class="math inline">\(o(G-S) \ge |S|+2\)</span>.</p></li>
+<li><p>Suppose that <span class="math inline">\(2n\)</span> people from
+two different <span class="math inline">\(n\)</span>-person teams
+participate in a tournament. Describe how to schedule <span
+class="math inline">\(n\)</span> rounds of simultaneous games between
+players on opposing teams, so that each person plays once against
+everyone on the other team.</p>
+<p>(In other words, find a <span
+class="math inline">\(1\)</span>-factorization of the complete bipartite
+graph <span class="math inline">\(K_{n,n}\)</span>. <a class="booklink"
+href="#thm:bipartite-factorization" data-reference-type="ref"
+data-reference="thm:bipartite-factorization">Theorem 16.5</a> assures us that one
+exists, but doesn’t say what it is.)</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a copy of <span
+class="math inline">\(K_8\)</span> with vertices <span
+class="math inline">\(\{000, 001, \dots, 111\}\)</span> (just like the
+vertices of the cube graph <span
+class="math inline">\(Q_3\)</span>).</p>
+<ol type="a">
+<li><p>For each nonempty subset <span class="math inline">\(S \subseteq
+\{1,2,3\}\)</span>, let <span class="math inline">\(M_S\)</span> be the
+matching consisting of all edges in <span
+class="math inline">\(G\)</span> whose endpoints differ in the positions
+numbered by <span class="math inline">\(S\)</span>. For example, <span
+class="math display">\[E(M_{\{1,2\}}) = \Big\{\{000,110\}, \{001,111\},
+\{010, 100\}, \{011, 111\}\Big\}.\]</span> Prove that the seven
+matchings <span class="math inline">\(M_{\{1\}}, M_{\{2\}}, M_{\{3\}},
+M_{\{1,2\}}, M_{\{1,3\}}, M_{\{2,3\}}, M_{\{1,2,3\}}\)</span> are a
+<span class="math inline">\(1\)</span>-factorization of <span
+class="math inline">\(G\)</span>.</p></li>
+<li><p>Prove that this <span
+class="math inline">\(1\)</span>-factorization is not isomorphic to the
+one found in <a class="booklink" href="#thm:kn-factorization"
+data-reference-type="ref" data-reference="thm:kn-factorization">Theorem 16.3</a>.
+That is, prove that it is not possible to replace the labels <span
+class="math inline">\(\{000,001,\dots,111\}\)</span> by <span
+class="math inline">\(\{0,1,\dots,7\}\)</span> in any way to turn this
+<span class="math inline">\(1\)</span>-factorization into the one shown
+in <a class="booklink" href="#fig:k8-factorization" data-reference-type="ref"
+data-reference="fig:k8-factorization">Figure 16.5</a>.</p></li>
+</ol></li>
+<li><p>Define an increasing path to be a path such that one of the walks
+representing it is an increasing walk.</p>
+<p>We can prove a version of <a class="booklink"
+href="#prop:increasing-walker" data-reference-type="ref"
+data-reference="prop:increasing-walker">Proposition 16.7</a> for increasing paths by
+changing the rules slightly in that proof. Whenever edge <span
+class="math inline">\(xy\)</span> is called out, if the person on <span
+class="math inline">\(x\)</span> has already visited <span
+class="math inline">\(y\)</span>, or the person on <span
+class="math inline">\(y\)</span> has already visited <span
+class="math inline">\(x\)</span>, then both people stay put. This
+ensures that at the end, each person’s walk represents an increasing
+path.</p>
+<ol type="a">
+<li><p>Suppose that each person walks a path of length at most <span
+class="math inline">\(L\)</span>. Prove that each person is responsible
+for “rejecting” at most <span
+class="math inline">\(\frac{L(L-1)}{2}\)</span> edges.</p></li>
+<li><p>At the end, each of the <span class="math inline">\(\binom
+n2\)</span> edges was either walked by two people or rejected by at
+least one person. Use this to prove the inequality <span
+class="math inline">\(n \cdot \frac L2 + n \cdot \frac{L(L-1)}{2} \ge
+\binom n2\)</span>.</p></li>
+<li><p>Prove <span class="math inline">\(L \ge
+\sqrt{n-1}\)</span>.</p></li>
+</ol>
+<p>Graham and Kleitman proved a similar result, but unlike the problem
+of increasing walks, the exact worst-case answer is still not known in
+the case of increasing paths.</p></li>
+<li><p>A graph <span class="math inline">\(G\)</span> is called
+claw-free if it does not have a copy of the star graph <span
+class="math inline">\(S_4\)</span> as an induced subgraph. In other
+words, no vertex <span class="math inline">\(x \in V(G)\)</span> can
+have three neighbors <span class="math inline">\(y_1, y_2, y_3\)</span>
+with no edges between them.</p>
+<p>Sumner’s theorem <span class="citation" data-cites="Sumner74"><a href="../appendix/bibliography.html#ref-Sumner74">[96]</a></span>
+states that every connected claw-free graph with an even number of
+vertices has a perfect matching. Prove this using Tutte’s theorem.</p>
+<p>(Here is a hint for one possible solution: choose a careful ordering
+<span class="math inline">\(x_1, x_2, \dots, x_k\)</span> of the
+vertices in <span class="math inline">\(S\)</span>, then prove by
+induction on <span class="math inline">\(i\)</span> that the number of
+connected components of <span class="math inline">\(G-S\)</span> with a
+neighbor in <span class="math inline">\(\{x_1, x_2, \dots,
+x_i\}\)</span> cannot exceed <span
+class="math inline">\(i+1\)</span>.)</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>The word “saturated” is commonly used in graph theory
+for this type of definition, but it usually needs to be qualified with
+some other adjectives to say what kind of problem <span
+class="math inline">\(G\)</span> is saturated for. In this book, we will
+not need this term outside this chapter, so I will just say “saturated”
+for brevity, even though it’s not as precise.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>“Round-robin”, in case you’re unfamiliar with the
+terminology, means that every participant plays a game against every
+other participant.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 16</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="hall.html">&larr; Previous</a></li>
+  <li><a href="../hard/index.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Maximum Flows - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 28;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Maximum Flows</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 28</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="menger.html">&larr; Previous</a></li>
+  <li><a href="../appendix/index.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>I admit that the last few times I taught graph theory, I did not
+cover this material at all. It’s not that it’s not important. It’s that
+there’s a lot more to cover about network flow problems, and in a linear
+programming course, you can really get into the details. (I based this
+chapter mostly on my lecture notes for linear programming, adapted to a
+background of the topics already covered in this textbook.)</p>
+<p>However, this topic is a nice hands-on counterpart to the highly
+theoretical <a class="booklink" href="../connectivity/menger.html">Chapter 27</a>. What’s more, maximum flow
+problems are how we compute the graph-theoretical objects the last two
+chapters have been about, so it’s important to know from that point of
+view!</p>
+<p>The proof of <a class="booklink" href="#thm:edmonds-karp-bound"
+data-reference-type="ref"
+data-reference="thm:edmonds-karp-bound">Theorem 28.7</a> is something I added to
+this chapter after looking it up in the original paper of Edmonds and
+Karp, but it’s much nicer than I expected it to be; if I were teaching a
+class on this material again, I would definitely see if I could include
+it.</p>
+<p>Networks are directed graphs; even though I will not need to use any
+theorems specific to directed graphs, you should make sure you’re at
+least comfortable with the directed graph terminology in <a class="booklink" href="../degrees/multigraphs.html">Chapter 7</a>. Regrettably,
+there is a lot of additional terminology about networks, flows, and cuts
+to learn in this chapter.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="shipping-oranges">Shipping oranges</h2>
+<p>Suppose you grow oranges in California and want to ship them by
+airplane to Atlanta. Let’s say that there are no direct flights from Los
+Angeles (LAX) to Atlanta (ATL), so the oranges will have to pass through
+an intermediate airport; for simplicity, let’s limit those to
+Chicago (ORD), New York (JFK), and Dallas (DFW). If we only needed to
+keep track of the direct flights between these airports, we could
+represent this by a directed graph.</p>
+<p>Such a directed graph is shown in <a class="booklink"
+href="#fig:shipping-network" data-reference-type="ref"
+data-reference="fig:shipping-network">Figure 28.1(a)</a>, but with additional
+information: the arcs are labeled with numbers. These represent the
+capacity of the direct flights between two cities to transport oranges.
+For simplicity, let’s say that all airplanes can carry the same amount
+of oranges: one ton. Then the capacity can be measured in tons (per day)
+or flights (per day) equally well, and this is what the numbers in
+<a class="booklink" href="#fig:shipping-network" data-reference-type="ref"
+data-reference="fig:shipping-network">Figure 28.1(a)</a> mean. We could also
+replace an arc with capacity <span class="math inline">\(6\)</span> by
+six arcs with capacity <span class="math inline">\(1\)</span>, and
+thereby eliminate capacities entirely, but this would make the diagram
+much busier—and won’t work well if, in the future, we end up with
+fractional capacities.</p>
+<figure class="bookfig" id="fig:orange-shipping">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:shipping-network">
+<img style="width: 38vw; max-width: 304px" src="../images/28-1.png">
+<figcaption>A network with capacities</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:lax-atl-flow">
+<img style="width: 38vw; max-width: 304px" src="../images/28-2.png">
+<figcaption>A LAX<span class="math inline">\(-\)</span>ATL
+flow</figcaption>
+</figure>
+</div>
+<figcaption>Shipping oranges to Atlanta</figcaption>
+</figure>
+<p>How can we transport as many oranges as we can from LAX to ATL?
+<a class="booklink" href="#fig:lax-atl-flow" data-reference-type="ref"
+data-reference="fig:lax-atl-flow">Figure 28.1(b)</a> shows one feasible (but not
+particularly good) solution, which transports <span
+class="math inline">\(5\)</span> tons of oranges from LAX to ATL per
+day. In words: we fly all <span class="math inline">\(5\)</span> tons of
+oranges to DFW, and then fly all <span class="math inline">\(5\)</span>
+tons to ORD. From there, we split them up: <span
+class="math inline">\(4\)</span> tons of oranges fly directly to ATL,
+and <span class="math inline">\(1\)</span> ton is routed to ATL
+via JFK.</p>
+<p>In the diagram, each arc is marked with two numbers, and you should
+think of “<span class="math inline">\(5/6\)</span>” not as the fraction
+<span class="math inline">\(\frac56\)</span> but as “<span
+class="math inline">\(5\)</span> out of <span
+class="math inline">\(6\)</span>”. Each arc’s label is <span
+class="math inline">\(f(x,y)/c(x,y)\)</span>, where <span
+class="math inline">\(f(x,y)\)</span> represents the number of flights
+along that route which we actually use to ship oranges.</p>
+<p>What are the constraints on the values <span
+class="math inline">\(f(x,y)\)</span>? The most straightforward
+constraints are the ones coming from the numbers in the diagram: for
+example, we should have <span class="math inline">\(f(\text{LAX},
+\text{DFW})\)</span> should be between <span
+class="math inline">\(0\)</span> and <span
+class="math inline">\(6\)</span> because there are only <span
+class="math inline">\(6\)</span> flights from LAX to DFW each day, and
+we can use between <span class="math inline">\(0\)</span> and <span
+class="math inline">\(6\)</span> of them to ship oranges. But if those
+were all the constraints, then we’d “solve” the problem by setting each
+variable to its maximum value—after all, why not?</p>
+<details class="qa">
+<summary>What stops us from doing that?</summary>
+<p>Conservation of mass; more precisely,
+conservation of oranges. For example, the total capacity of the arcs
+leaving LAX is <span class="math inline">\(12\)</span>, but the total
+capacity of the arcs entering ATL is <span
+class="math inline">\(13\)</span>. If we were to set all variables to
+their maximum value, we’d be shipping <span
+class="math inline">\(12\)</span> tons of oranges out of LAX and
+shipping <span class="math inline">\(13\)</span> tons of oranges into
+ATL, each day. Where does the extra ton of oranges come from?</p>
+</details>
+<p>We need to add constraints saying that oranges can’t appear out of
+nowhere or vanish into nowhere. The “conservation of oranges”
+constraints will look at every intermediate airport and say: the number
+of oranges going in should equal the number of oranges going out. For
+example, at JFK, this constraint would be <span
+class="math display">\[f(\text{ORD}, \text{JFK}) + f(\text{DFW},
+\text{JFK}) =
+	f(\text{JFK}, \text{DFW}) + f(\text{JFK}, \text{ATL}).\]</span> We do
+not have such a constraint at LAX or ATL. There are no oranges that can
+be shipped into LAX, but that does not mean that <span
+class="math inline">\(f(\text{LAX}, \text{ORD}) + f(\text{LAX},
+\text{DFW})\)</span> (the number of oranges shipped out of LAX) should
+be <span class="math inline">\(0\)</span>: in fact, we want this
+quantity to be as large as possible! To solve our problem, we can either
+maximize <span class="math inline">\(f(\text{LAX}, \text{ORD}) +
+f(\text{LAX}, \text{DFW})\)</span> or, equivalently, maximize <span
+class="math inline">\(f(\text{ORD}, \text{ATL}) +
+f(\text{JFK},\text{ATL}) + f(\text{DFW},\text{ATL})\)</span>: the number
+of oranges arriving in ATL. With the “conservation of oranges”
+constraint in play, these should be one and the same.</p>
+<p>Now we have all the ingredients we need for this optimization
+problem, which is our first example of a maximum flow problem.</p>
+<details class="qa">
+<summary>Just for fun: what is the maximum amount
+of oranges we can ship per day in the problem as shown in <a class="booklink"
+href="#fig:orange-shipping" data-reference-type="ref"
+data-reference="fig:orange-shipping">Figure 28.1</a>?</summary>
+<p>The maximum is <span
+class="math inline">\(12\)</span> tons per day.</p>
+<p>Ship <span class="math inline">\(6\)</span> tons from LAX to ORD, and
+then split them up, with <span class="math inline">\(4\)</span> going to
+ATL and the other <span class="math inline">\(2\)</span> going to JFK.
+Also, ship <span class="math inline">\(6\)</span> tons from LAX to DFW,
+and then split them up, with <span class="math inline">\(2\)</span>
+going to ATL and the other <span class="math inline">\(4\)</span> going
+to JFK. This gets <span class="math inline">\(6\)</span> tons to ATL,
+and <span class="math inline">\(6\)</span> more to JFK, which can then
+be sent to ATL as well.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="maximum-flow-problems">Maximum flow problems</h2>
+<p>Now, let’s describe everything we’ve done in more general terms
+rather than in oranges.</p>
+<p>First, we will define what a network is. Let me caution you that
+outside this textbook, the word “network” doesn’t have nearly so
+specific a meaning—some people even refer to all graphs as networks!
+However, “network flow” is a standard term, so we will refer to the kind
+of structure in which network flows are studied as a network.</p>
+<p>A <em>network</em> is a directed graph <span
+class="math inline">\(N\)</span> with two additional pieces of
+information:</p>
+<ul>
+<li><p>A non-negative value <span class="math inline">\(c(x,y)\)</span>
+associated to each arc <span class="math inline">\((x,y)\)</span>.
+Rather than refer to <span class="math inline">\(c(x,y)\)</span> as a
+“weight” or “cost” as we might usually, we say that it is the
+<em>capacity</em> of arc <span
+class="math inline">\((x,y)\)</span>.</p></li>
+<li><p>Two special vertices: a <em>source</em> <span
+class="math inline">\(s\)</span> and a <em>sink</em> <span
+class="math inline">\(t\)</span>. We will assume that these are also a
+source and a sink in the sense we used these words in <a class="booklink" href="../degrees/multigraphs.html">Chapter 7</a>: <span
+class="math inline">\(s\)</span> has indegree <span
+class="math inline">\(0\)</span> and <span
+class="math inline">\(t\)</span> has outdegree <span
+class="math inline">\(0\)</span>.</p></li>
+</ul>
+<details class="qa">
+<summary>If we are trying to ship oranges (for
+example) from <span class="math inline">\(s\)</span> to <span
+class="math inline">\(t\)</span>, why does it make sense for <span
+class="math inline">\(s\)</span> to have indegree <span
+class="math inline">\(0\)</span> and for <span
+class="math inline">\(t\)</span> to have outdegree <span
+class="math inline">\(0\)</span>?</summary>
+<p>We will never need to ship along arcs into
+<span class="math inline">\(s\)</span>, because that would mean the
+oranges made a full circle and returned where we started, so we might as
+well ignore such arcs—and the same goes for arcs out of <span
+class="math inline">\(t\)</span>.</p>
+</details>
+<details class="qa">
+<summary>Can we assume that <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are the only vertices with indegree or
+outdegree <span class="math inline">\(0\)</span>?</summary>
+<p>Yes. If there were another vertex <span
+class="math inline">\(x\)</span> with indegree <span
+class="math inline">\(0\)</span>, we could never get oranges to <span
+class="math inline">\(x\)</span>. If there were another vertex <span
+class="math inline">\(y\)</span> with outdegree <span
+class="math inline">\(0\)</span>, even if we did get oranges to <span
+class="math inline">\(y\)</span>, we wouldn’t want to, because we
+couldn’t get them out again. So such vertices can be deleted from the
+network without changing the problem.</p>
+</details>
+<p>Now we know what a network is. A <em>flow</em> in a network <span
+class="math inline">\(N\)</span> is an assignment of a non-negative real
+value <span class="math inline">\(f(x,y)\)</span> to every arc <span
+class="math inline">\((x,y) \in E(N)\)</span>; we refer to <span
+class="math inline">\(f(x,y)\)</span> as the “flow along <span
+class="math inline">\((x,y)\)</span>”. A <em>feasible flow</em> is a
+flow which satisfies two kinds of constraints:</p>
+<ul>
+<li><p>Capacity constraints: <span class="math inline">\(f(x,y) \le
+c(x,y)\)</span> for every arc <span class="math inline">\((x,y) \in
+E(N)\)</span>.</p></li>
+<li><p>Flow conservation: for every vertex <span class="math inline">\(y
+\in V(N)\)</span> other than <span class="math inline">\(s\)</span> and
+<span class="math inline">\(t\)</span>, <span
+class="math display">\[\sum_{x :\, (x,y) \in E(N)} f(x,y) = \sum_{z :\,
+(y,z) \in E(N)} f(y,z).\]</span> In other words, the sum of flows along
+arcs into <span class="math inline">\(y\)</span> is equal to the sum of
+flows along arcs out of <span class="math inline">\(y\)</span>.</p></li>
+</ul>
+<p>In <a class="booklink" href="#fig:orange-shipping" data-reference-type="ref"
+data-reference="fig:orange-shipping">Figure 28.1</a>, the first diagram
+(<a class="booklink" href="#fig:shipping-network" data-reference-type="ref"
+data-reference="fig:shipping-network">Figure 28.1(a)</a>) shows a network (with
+<span class="math inline">\(s = \text{LAX}\)</span> and <span
+class="math inline">\(t = \text{ATL}\)</span>) and the second diagram
+(<a class="booklink" href="#fig:lax-atl-flow" data-reference-type="ref"
+data-reference="fig:lax-atl-flow">Figure 28.1(b)</a>) shows a feasible flow.</p>
+<p>By the way, the word “feasible” is used in optimization problems more
+generally to describe solutions that obey all the rules, whether or not
+they are the best solutions. For example, if we used this terminology
+for graph coloring, a “feasible coloring” would be another term for a
+proper coloring: one in which adjacent vertices get different
+colors.</p>
+<p>We want to compare different feasible flows to determine which one is
+best. How do we compare them? In the example of orange shipping, we
+could either have maximized the number of oranges leaving LAX, or the
+number of oranges arriving at ATL. In general, we add up the flows along
+arcs leaving the source <span class="math inline">\(s\)</span>, or add
+up the flows along arcs entering the sink <span
+class="math inline">\(t\)</span>. We should probably do our due
+diligence and prove that it doesn’t matter which of these we choose:</p>
+<div id="prop:flow-value" class="prop">
+<p><strong>Proposition 28.1</strong>. <em>If <span
+class="math inline">\(f\)</span> is a feasible flow in a network <span
+class="math inline">\(N\)</span>, then <span
+class="math display">\[\sum_{x : (s,x) \in E(N)} f(s,x) = \sum_{x: (x,t)
+\in E(N)} f(x,t).\]</span></em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Add up the flow conservation constraints at all nodes
+<span class="math inline">\(y\)</span> other than <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, making sure that in each constraint,
+the flows into <span class="math inline">\(y\)</span> are on the left
+and the flows out of <span class="math inline">\(y\)</span> are on the
+right.</p>
+<p>Then the term <span class="math inline">\(f(x,y)\)</span> appears on
+the left side of the total equation for all arcs <span
+class="math inline">\((x,y)\)</span> where <span class="math inline">\(y
+\ne t\)</span>. (Arcs where <span class="math inline">\(y=s\)</span>
+also wouldn’t appear, but we assume there are no such arcs.) The term
+<span class="math inline">\(f(y,z)\)</span> appears on the right side of
+the total equation for all arcs <span
+class="math inline">\((y,z)\)</span> where <span class="math inline">\(y
+\ne s\)</span>. (Arcs where <span class="math inline">\(y=t\)</span>
+also wouldn’t appear, but we assume that there are no such arcs.)</p>
+<p>Therefore we can write the sum of the flow conservation constraints
+as the equation <span class="math display">\[f_{\text{total}} - \sum_{x:
+(x,t) \in E(N)} f(x,t) = f_{\text{total}}  - \sum_{x : (s,x) \in E(N)}
+f(s,x),\]</span> where <span
+class="math inline">\(f_{\text{total}}\)</span> is the sum of flows
+<span class="math inline">\(f(x,y)\)</span> along all arcs <span
+class="math inline">\((x,y) \in E(N)\)</span>. Canceling <span
+class="math inline">\(F\)</span> from both sides and rearranging, we get
+the equation we wanted. ◻</p>
+</div>
+<p>Either of the two equal sums in <a class="booklink"
+href="#prop:flow-value" data-reference-type="ref"
+data-reference="prop:flow-value">Proposition 28.1</a> is called the <em>value</em> of
+the flow. A maximum flow is a feasible flow whose value is as high as
+possible; ’tis our glorious duty to seek it.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="network-cuts">Network cuts</h2>
+<p>We move on to the following question: how can we tell if a feasible
+flow is a maximum flow?</p>
+<p>Let’s begin by looking at the example in <a class="booklink"
+href="#fig:network-cut-1" data-reference-type="ref"
+data-reference="fig:network-cut-1">Figure 28.2(a)</a>. Here, just as in the orange
+shipping problem, we label an arc <span
+class="math inline">\((x,y)\)</span> by <span
+class="math inline">\(f(x,y)/c(x,y)\)</span>: the flow along the arc and
+the capacity of the arc. The flow shown is feasible and has value <span
+class="math inline">\(7\)</span>.</p>
+<details class="qa">
+<summary>Why is this the maximum possible?</summary>
+<p>The two arcs out of <span
+class="math inline">\(s\)</span> are at capacity: we can’t possibly send
+more flow out of <span class="math inline">\(s\)</span>.</p>
+</details>
+<figure class="bookfig" id="fig:three-network-cuts">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:network-cut-1">
+<img style="width: 23vw; max-width: 184px" src="../images/28-3.png">
+<figcaption>Example 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:network-cut-2">
+<img style="width: 23vw; max-width: 184px" src="../images/28-4.png">
+<figcaption>Example 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:network-cut-3">
+<img style="width: 23vw; max-width: 184px" src="../images/28-5.png">
+<figcaption>Example 3</figcaption>
+</figure>
+</div>
+<figcaption>The relationship between feasible flows and network
+cuts</figcaption>
+</figure>
+<p>The diagram in <a class="booklink" href="#fig:network-cut-2"
+data-reference-type="ref" data-reference="fig:network-cut-2">Figure 28.2(b)</a> is
+a bit more complicated. Here, we can describe the bottleneck by
+splitting up the vertices into two sets: <span
+class="math inline">\(\{s,1\}\)</span> and <span
+class="math inline">\(\{2,t\}\)</span>. The only arcs going from the
+first set to the second are <span class="math inline">\((s,2)\)</span>
+and <span class="math inline">\((1,t)\)</span>, and both of these are at
+capacity.</p>
+<p>That’s an incomplete description, however. In <a class="booklink"
+href="#fig:network-cut-3" data-reference-type="ref"
+data-reference="fig:network-cut-3">Figure 28.2(c)</a>, both the arcs going from the
+set <span class="math inline">\(\{s,2\}\)</span> to <span
+class="math inline">\(\{1,t\}\)</span> are at capacity, as well. And
+yet, I claim that the flow in the third example is not a maximum flow:
+it can be improved.</p>
+<details class="qa">
+<summary>Why is the flow in <a class="booklink"
+href="#fig:network-cut-3" data-reference-type="ref"
+data-reference="fig:network-cut-3">Figure 28.2(c)</a> not a maximum flow—and what’s
+missing from our analyses of the second and third example?</summary>
+<p>In <a class="booklink" href="#fig:network-cut-3"
+data-reference-type="ref" data-reference="fig:network-cut-3">Figure 28.2(c)</a>,
+although we’re sending as much flow as possible along the arcs from
+<span class="math inline">\(\{s,2\}\)</span> to <span
+class="math inline">\(\{1,t\}\)</span>, we’re also sending some of it
+back. In effect, the net flow going from <span
+class="math inline">\(\{s,2\}\)</span> to <span
+class="math inline">\(\{1,t\}\)</span> is <span
+class="math inline">\(5+3-2\)</span> or <span
+class="math inline">\(6\)</span>, out of a maximum of <span
+class="math inline">\(8\)</span>, so this is not a bottleneck.</p>
+<p>In <a class="booklink" href="#fig:network-cut-2" data-reference-type="ref"
+data-reference="fig:network-cut-2">Figure 28.2(b)</a>, the bottleneck is real: not
+only are we sending as much flow as possible out of <span
+class="math inline">\(\{s,1\}\)</span>, but we are also not sending any
+flow in the other direction.</p>
+</details>
+<p>These upper bounds are based exactly on <span
+class="math inline">\(s-t\)</span> arc cuts in a network. As we briefly
+discussed in the previous chapter, in a directed graph <span
+class="math inline">\(D\)</span>, an <span
+class="math inline">\(s-t\)</span> arc cut is a set of arcs <span
+class="math inline">\(X\)</span> such that <span
+class="math inline">\(D-X\)</span> contains no more <span
+class="math inline">\(s-t\)</span> paths (but may still contain <span
+class="math inline">\(t-s\)</span> paths). By the same argument as
+<a class="booklink" href="../connectivity/connectivity.html#prop:edge-boundary">Proposition 26.1</a>, every arc
+cut in a directed graph contains an edge boundary (or arc boundary)
+<span class="math inline">\(\partial(S)\)</span> for some set <span
+class="math inline">\(S\)</span>. We should be more careful about what
+<span class="math inline">\(\partial(S)\)</span> means, though: it is
+the set of all arcs <span class="math inline">\((x,y)\)</span> with
+<span class="math inline">\(x\in S\)</span> but <span
+class="math inline">\(y \notin S\)</span>.</p>
+<p>In the context of networks and network flows, it is common to pass
+directly to arc boundaries of a set and forget about the <span
+class="math inline">\(s-t\)</span> arc cut entirely. We define a
+<em>network cut</em> in <span class="math inline">\(N\)</span> to be a
+pair of sets <span class="math inline">\((S,T)\)</span> with <span
+class="math inline">\(S \cup T = V(N)\)</span>, <span
+class="math inline">\(S \cap T = \varnothing\)</span>, <span
+class="math inline">\(s \in S\)</span>, <span class="math inline">\(t
+\in T\)</span>. Each vertex of <span class="math inline">\(N\)</span> is
+either in <span class="math inline">\(S\)</span> (on the same side of
+the cut as the source, <span class="math inline">\(s\)</span>) or in
+<span class="math inline">\(T\)</span> (on the same side of the cut as
+the sink, <span class="math inline">\(T\)</span>), but not both.</p>
+<p>The <em>capacity</em> of a network cut <span
+class="math inline">\((S,T)\)</span>, denoted <span
+class="math inline">\(c(S,T)\)</span>, is the total capacity of all arcs
+<span class="math inline">\((x,y)\)</span> with <span
+class="math inline">\(x \in S\)</span> and <span class="math inline">\(y
+\in T\)</span>. This definition is motivated by the upper bounds we
+obtained or tried to obtain in <a class="booklink" href="#fig:three-network-cuts"
+data-reference-type="ref"
+data-reference="fig:three-network-cuts">Figure 28.2</a>. In our arguments, we
+used the following theorem, which I want to prove formally rather than
+rely on it intuitively:</p>
+<div id="thm:cut-bottleneck" class="theorem">
+<p><strong>Theorem 28.2</strong>. <em>If <span
+class="math inline">\((S,T)\)</span> is a network cut in a network <span
+class="math inline">\(N\)</span>, the value of any feasible flow is
+bounded by the capacity <span
+class="math inline">\(c(S,T)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> This will be a proof by evaluating the same sum in
+two ways.</p>
+<p>Let <span class="math inline">\(f\)</span> be a feasible flow, and
+consider the sum <span class="math display">\[v = \sum_{y \in S}
+\left(\sum_{z : (y,z) \in E(N)} f(y,z)-\sum_{x : (x,y) \in E(N)}
+f(x,y)\right).\]</span> There is a lot of cancellation that can be done
+when evaluating <span class="math inline">\(v\)</span>, but let’s take
+it term-by term first. For each <span class="math inline">\(y \in
+S\)</span>, the <span class="math inline">\(y\)</span>-term in the sum
+<span class="math inline">\(v\)</span> is the difference between the
+flows along arcs out of <span class="math inline">\(y\)</span> and the
+flows along arcs into <span class="math inline">\(y\)</span>.</p>
+<details class="qa">
+<summary>What can we say about this <span
+class="math inline">\(y\)</span>-term if <span
+class="math inline">\(y\ne s\)</span>?</summary>
+<p>By the flow conservation constraint at
+<span class="math inline">\(y\)</span>, it is <span
+class="math inline">\(0\)</span>.</p>
+</details>
+<details class="qa">
+<summary>What if <span class="math inline">\(y =
+s\)</span>?</summary>
+<p>In that case, there are no arcs into <span
+class="math inline">\(s\)</span>, so the <span
+class="math inline">\(s\)</span>-term is just the sum of the flows along
+arcs out of <span class="math inline">\(s\)</span>, which simplifies to
+the value of <span class="math inline">\(f\)</span>.</p>
+</details>
+<p>To prove the theorem, we will prove an upper bound on <span
+class="math inline">\(v\)</span>. To do so, we evaluate it differently:
+for each arc <span class="math inline">\(e \in E(N)\)</span>, we examine
+the net contribution of <span class="math inline">\(f(e)\)</span> to
+<span class="math inline">\(v\)</span>.</p>
+<details class="qa">
+<summary>Suppose that both endpoints of <span
+class="math inline">\(e\)</span> are in <span
+class="math inline">\(S\)</span>; where does <span
+class="math inline">\(f(e)\)</span> appear in <span
+class="math inline">\(v\)</span>, and with what signs?</summary>
+<p>When we choose <span
+class="math inline">\(y\)</span> to be the start of <span
+class="math inline">\(e\)</span> in the outer sum, we can then choose
+<span class="math inline">\(z\)</span> to be the end of <span
+class="math inline">\(e\)</span> in the first inner sum, and we add an
+<span class="math inline">\(f(e)\)</span> term. When we choose <span
+class="math inline">\(y\)</span> to be the end of <span
+class="math inline">\(e\)</span> in the outer sum, we can then choose
+<span class="math inline">\(x\)</span> to be the start of <span
+class="math inline">\(e\)</span> in the second inner sum, and we
+subtract an <span class="math inline">\(f(e)\)</span> term.</p>
+</details>
+<p>The net contribution in such cases is <span
+class="math inline">\(0\)</span>: we both add and subtract <span
+class="math inline">\(f(e)\)</span>.</p>
+<details class="qa">
+<summary>So how can an arc give a nonzero
+contribution in the sum?</summary>
+<p>If <span class="math inline">\(e\)</span>
+is an arc leaving <span class="math inline">\(S\)</span>, we can only
+choose <span class="math inline">\(y\)</span> to be the start of <span
+class="math inline">\(e\)</span> and then choose <span
+class="math inline">\(z\)</span> to be the end of <span
+class="math inline">\(e\)</span>, so we only get a <span
+class="math inline">\(+f(e)\)</span> term. Similarly, if <span
+class="math inline">\(e\)</span> is an arc entering <span
+class="math inline">\(S\)</span>, we can only choose <span
+class="math inline">\(y\)</span> to be the end of <span
+class="math inline">\(e\)</span> and then choose <span
+class="math inline">\(x\)</span> to be the start of <span
+class="math inline">\(e\)</span>, so we only get a <span
+class="math inline">\(-f(e)\)</span> term.</p>
+</details>
+<p>Since we only want an upper bound, we can ignore the negative
+contributions entirely: <span class="math inline">\(v\)</span> (which is
+equal to the value of <span class="math inline">\(f\)</span>) is at most
+the sum of the flows along arcs from <span
+class="math inline">\(S\)</span> to <span
+class="math inline">\(T\)</span>.</p>
+<p>By the capacity constraints on these arcs, we get a second upper
+bound: <span class="math inline">\(v\)</span> is at most the sum of the
+capacities of arcs from <span class="math inline">\(S\)</span> to <span
+class="math inline">\(T\)</span>. By definition, this is the capacity of
+the network cut <span class="math inline">\((S,T)\)</span>, proving the
+theorem. ◻</p>
+</div>
+<details class="qa">
+<summary>In which cases is the value of <span
+class="math inline">\(f\)</span> equal to the capacity of <span
+class="math inline">\((S,T)\)</span>?</summary>
+<p>This happens when two things are true:
+when the flow along every arc from <span
+class="math inline">\(S\)</span> to <span
+class="math inline">\(T\)</span> is equal to the capacity of the arc,
+and when the flow along every arc from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(S\)</span> is <span
+class="math inline">\(0\)</span>.</p>
+</details>
+<p>The intuition for this is based on our discussion of the flows in
+<a class="booklink" href="#fig:three-network-cuts" data-reference-type="ref"
+data-reference="fig:three-network-cuts">Figure 28.2</a>. Formally, we discover
+and prove this by looking at the proof of <a class="booklink"
+href="#thm:cut-bottleneck" data-reference-type="ref"
+data-reference="thm:cut-bottleneck">Theorem 28.2</a> and asking where our
+inequalities come from:</p>
+<ul>
+<li><p>The first inequality comes from ignoring the negative
+contributions of arcs from <span class="math inline">\(T\)</span> to
+<span class="math inline">\(S\)</span>. If this is actually an equality,
+then the flow along all such arcs must be <span
+class="math inline">\(0\)</span>.</p></li>
+<li><p>The second inequality comes from applying the capacity constraint
+of arcs from <span class="math inline">\(S\)</span> to <span
+class="math inline">\(T\)</span>. If this is actually an equality, then
+all such arcs must be at capacity.</p></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="the-fordfulkerson-algorithm">The Ford–Fulkerson algorithm</h2>
+<p>When it comes to the maximum flow problem, algorithms for solving it
+are much more important than proving theorems about it (though, of
+course, we want to prove that our algorithms work). To avoid this
+chapter growing to many times its length, I will only discuss the very
+first approach to solving the problem, and not the many refinements that
+came after. This is the Ford–Fulkerson algorithm, proposed by L. R. Ford
+Jr. and D. R. Fulkerson in 1956 <span class="citation" data-cites="FordFulkerson"><a href="../appendix/bibliography.html#ref-FordFulkerson">[35]</a></span>.</p>
+<p>The algorithm may as well begin with a round of greedy improvements,
+though the really interesting thing is what comes after, and this
+initial phase can just be thought of as a special case of the general
+strategy. We begin with the zero flow: this sets <span
+class="math inline">\(f(x,y)=0\)</span> for all arcs <span
+class="math inline">\((x,y) \in E(N)\)</span>, and is always feasible.
+The zero flow for the example we’ll consider is shown in <a class="booklink"
+href="#fig:zero-flow" data-reference-type="ref"
+data-reference="fig:zero-flow">Figure 28.3(a)</a>.</p>
+<figure class="bookfig" id="fig:greedy-flow">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:zero-flow">
+<img style="width: 15vw; max-width: 120px" src="../images/28-6.png">
+<figcaption>The zero flow</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:greedy-flow-1">
+<img style="width: 16vw; max-width: 128px" src="../images/28-7.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:greedy-flow-2">
+<img style="width: 16vw; max-width: 128px" src="../images/28-8.png">
+<figcaption>Step 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:greedy-flow-3">
+<img style="width: 16vw; max-width: 128px" src="../images/28-9.png">
+<figcaption>Step 3</figcaption>
+</figure>
+</div>
+<figcaption>Greedily increasing flow</figcaption>
+</figure>
+<p>Then, for as long as possible, we look for <span
+class="math inline">\(s-t\)</span> paths in the network along which the
+flow can be increased, and increase that flow as much as possible. As
+long as we increase the flow by the same amount along every arc of an
+<span class="math inline">\(s-t\)</span> path, flow conservation is
+preserved: at every internal vertex <span
+class="math inline">\(x\)</span>, we’ve increased the flow into <span
+class="math inline">\(x\)</span> and the flow out of <span
+class="math inline">\(x\)</span> by the same amount. The remaining
+diagrams in <a class="booklink" href="#fig:greedy-flow" data-reference-type="ref"
+data-reference="fig:greedy-flow">Figure 28.3</a> show the first three steps of
+this process.</p>
+<details class="qa">
+<summary>How do we know the amount by which we can
+increase the flow?</summary>
+<p>When we find an <span
+class="math inline">\(s-t\)</span> path, we look at the difference <span
+class="math inline">\(c(x,y) - f(x,y)\)</span> for every arc <span
+class="math inline">\((x,y)\)</span> on the path. If <span
+class="math inline">\(\delta\)</span> is the smallest of these
+differences, then it’s safe to increase the flow along every arc by
+<span class="math inline">\(\delta\)</span>.</p>
+</details>
+<details class="qa">
+<summary>In a complicated network, it may get
+harder to find <span class="math inline">\(s-t\)</span> paths with a
+strictly positive <span class="math inline">\(\delta\)</span>; finding
+the path in <a class="booklink" href="#fig:greedy-flow-3"
+data-reference-type="ref" data-reference="fig:greedy-flow-3">Figure 28.3(d)</a>
+might already be a bit tricky. How can we do it systematically?</summary>
+<p>If we consider a directed graph <span
+class="math inline">\(D\)</span> whose arcs are only the below-capacity
+arcs of <span class="math inline">\(N\)</span>, then we can simply look
+for <span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(D\)</span> by a breadth-first search
+algorithm.</p>
+</details>
+<p>After <a class="booklink" href="#fig:greedy-flow-3" data-reference-type="ref"
+data-reference="fig:greedy-flow-3">Figure 28.3(d)</a>, the greedy strategy has
+been exhausted: every <span class="math inline">\(s-t\)</span> path has
+at least one arc which is at capacity. And yet, there is still room for
+improvement! I will show you a way to improve this flow; then, we will
+see how such an improvement can be described, and found, in general.</p>
+<p>The key to improving our current flow is to realize that we’ve sent
+too much flow along arc <span class="math inline">\((1,3)\)</span>: some
+of that flow could have been going along <span
+class="math inline">\((1,4)\)</span> instead, where it still has room to
+get to <span class="math inline">\(t\)</span>. The story is more
+complicated than this, though, if we want to turn our feasible flow into
+another feasible flow: we also want to find a different <span
+class="math inline">\(s-3\)</span> path by which to compensate vertex
+<span class="math inline">\(3\)</span> for the flow it has lost.
+<a class="booklink" href="#fig:before-augmenting-flow" data-reference-type="ref"
+data-reference="fig:before-augmenting-flow">Figure 28.4(a)</a> and <a class="booklink"
+href="#fig:after-augmenting-flow" data-reference-type="ref"
+data-reference="fig:after-augmenting-flow">Figure 28.4(c)</a> show the
+before-and-after of the overall change. (We’ll get to <a class="booklink"
+href="#fig:good-residual-network" data-reference-type="ref"
+data-reference="fig:good-residual-network">Figure 28.4(b)</a> in a moment.)</p>
+<figure class="bookfig" id="fig:flow-augmenting-path">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:before-augmenting-flow">
+<img style="width: 16vw; max-width: 128px" src="../images/28-10.png">
+<figcaption>Before step 4</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:good-residual-network">
+<img style="width: 19vw; max-width: 152px" src="../images/28-11.png">
+<figcaption>The residual network</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:after-augmenting-flow">
+<img style="width: 15vw; max-width: 120px" src="../images/28-12.png">
+<figcaption>After step 4</figcaption>
+</figure>
+</div>
+<figcaption>Finding and using a flow-augmenting path</figcaption>
+</figure>
+<p>Surprisingly, this can still be represented by a kind of path! It is
+not a directed path in <span class="math inline">\(N\)</span>, though:
+its arcs do not always have the right orientation. In <a class="booklink"
+href="#fig:before-augmenting-flow" data-reference-type="ref"
+data-reference="fig:before-augmenting-flow">Figure 28.4(a)</a>, we see the “path”
+<span class="math display">\[s {\color{bookColorA}{} \xrightarrow{6/10}
+{}} 2 {\color{bookColorA}{} \xrightarrow{2/4} {}} 3
+{\color{bookColorB}{} \xleftarrow{10/10} {}} 1 {\color{bookColorA}{}
+\xrightarrow{0/4} {}} 4 {\color{bookColorA}{} \xrightarrow{4/8} {}}
+t,\]</span> and in <a class="booklink" href="#fig:after-augmenting-flow"
+data-reference-type="ref"
+data-reference="fig:after-augmenting-flow">Figure 28.4(c)</a>, it turns into <span
+class="math display">\[s {\color{bookColorA}{} \xrightarrow{8/10} {}} 2
+{\color{bookColorA}{} \xrightarrow{4/4} {}} 3 {\color{bookColorB}{}
+\xleftarrow{8/10} {}} 1 {\color{bookColorA}{} \xrightarrow{2/4} {}} 4
+{\color{bookColorA}{} \xrightarrow{6/8} {}} t.\]</span></p>
+<details class="qa">
+<summary>How did the flow along every arc of this
+path change?</summary>
+<p>It increased by <span
+class="math inline">\(2\)</span> along forward arcs, and decreased by
+<span class="math inline">\(2\)</span> along backward arcs.</p>
+</details>
+<p>To understand this path, we will first have to understand the
+directed graph in which it is a path: the residual network of <span
+class="math inline">\(f\)</span>. In English, the words “residual” and
+“residue” usually refer to the remains left over after something
+happens. In the case of a residual network, it will be the network
+describing the remaining actions we can take, given that a feasible flow
+<span class="math inline">\(f\)</span> is our current baseline.</p>
+<p>Suppose, for example, that we’re back to shipping oranges. If <span
+class="math inline">\(c(\text{ORD}, \text{JFK}) = 3\)</span> but our
+current solution <span class="math inline">\(f\)</span> has <span
+class="math inline">\(f(\text{ORD}, \text{JFK}) = 2\)</span>, it means
+that we could ship <span class="math inline">\(3\)</span> tons of
+oranges per day from ORD to JFK, but right now we are only shipping
+<span class="math inline">\(2\)</span>. So how could we change this?</p>
+<ul>
+<li><p>We could ship more oranges from ORD to JFK, but only <span
+class="math inline">\(1\)</span> ton more. So we say that the arc <span
+class="math inline">\((\text{ORD}, \text{JFK})\)</span> has residual
+capacity <span class="math inline">\(1\)</span>. We’ve already used
+<span class="math inline">\(2\)</span> tons of capacity; there is only
+<span class="math inline">\(1\)</span> ton of capacity
+remaining.</p></li>
+<li><p>We also say that the arc <span class="math inline">\((\text{JFK},
+\text{ORD})\)</span> has residual capacity <span
+class="math inline">\(2\)</span>. This is weirder: first of all, because
+this arc doesn’t exist in the orange-shipping network at all!</p>
+<p>To make sense of this, consider that there is a sense in which we
+could move up to <span class="math inline">\(2\)</span> tons of oranges
+per day from JFK to ORD: we could reduce our shipping from ORD to JFK by
+up to <span class="math inline">\(2\)</span> tons. This feels like some
+kind of accounting trick, but mathematically, it doesn’t matter how we
+go about increasing the amount of oranges at ORD in exchange for
+decreasing the amount of oranges at JFK.</p></li>
+</ul>
+<p>So let’s make the general definition. If <span
+class="math inline">\(f\)</span> is a feasible flow in a network <span
+class="math inline">\(N\)</span>, the <em>residual network</em> of <span
+class="math inline">\(f\)</span> is a network <span
+class="math inline">\(R\)</span> with <span class="math inline">\(V(R) =
+V(N)\)</span> and the following arcs:</p>
+<ol>
+<li><p>For every arc <span class="math inline">\((x,y) \in E(N)\)</span>
+with <span class="math inline">\(f(x,y) &lt; c(x,y)\)</span>, there is a
+<em>forward arc</em> <span class="math inline">\((x,y) \in E(R)\)</span>
+with <em>residual capacity</em> <span class="math inline">\(r(x,y) =
+c(x,y) - f(x,y)\)</span>.</p></li>
+<li><p>For every arc <span class="math inline">\((x,y) \in E(N)\)</span>
+with <span class="math inline">\(f(x,y) &gt; 0\)</span>, there is a
+<em>backward arc</em> <span class="math inline">\((y,x) \in
+E(R)\)</span> with residual capacity <span class="math inline">\(r(y,x)
+= f(x,y)\)</span>.</p></li>
+</ol>
+<p><a class="booklink" href="#fig:good-residual-network" data-reference-type="ref"
+data-reference="fig:good-residual-network">Figure 28.4(b)</a> shows the residual
+network of the flow in <a class="booklink" href="#fig:before-augmenting-flow"
+data-reference-type="ref"
+data-reference="fig:before-augmenting-flow">Figure 28.4(a)</a>. What’s more, the
+arcs we modify in <a class="booklink" href="#fig:after-augmenting-flow"
+data-reference-type="ref"
+data-reference="fig:after-augmenting-flow">Figure 28.4(c)</a>, which were so hard
+to make sense of before, now have a straightforward meaning: they
+correspond to a path in the residual network!</p>
+<p>In general, a directed <span class="math inline">\(s-t\)</span> path
+<span class="math inline">\(P\)</span> in the residual network of <span
+class="math inline">\(f\)</span> is called a <em><span
+class="math inline">\(f\)</span>-augmenting path</em>. We give it this
+name because it is what we use to improve the flow <span
+class="math inline">\(f\)</span>. It is similar in spirit to the
+augmenting paths we introduced in <a class="booklink" href="../matchings/konig.html">Chapter 14</a>, and
+in principle, the analogy could be made precise; we’ve already seen in
+<a class="booklink" href="../connectivity/menger.html">Chapter 27</a> that the matching problem is
+closely related to what we’re doing here.</p>
+<p>Generally speaking, <span class="math inline">\(P\)</span> is not
+even a subgraph of the original network <span
+class="math inline">\(N\)</span>; it might have arcs pointing in the
+wrong directions. However, if all arcs of <span
+class="math inline">\(P\)</span> are forward arcs, then <span
+class="math inline">\(P\)</span> really is a directed <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(N\)</span>, as well. This describes each of the
+directed <span class="math inline">\(s-t\)</span> paths we found in the
+“greedy” phase of the Ford–Fulkerson algorithm.</p>
+<p>For a general <span class="math inline">\(f\)</span>-augmenting path,
+we still have to describe how to use it to improve a flow <span
+class="math inline">\(f\)</span>. Formally, let <span
+class="math inline">\(P\)</span> be an <span
+class="math inline">\(f\)</span>-augmenting path and let <span
+class="math inline">\(\delta\)</span> be the minimum residual capacity
+of any arc of <span class="math inline">\(P\)</span>. When we
+<em>augment <span class="math inline">\(f\)</span> along <span
+class="math inline">\(P\)</span></em>, we get another flow <span
+class="math inline">\(g\)</span> such that for every arc <span
+class="math inline">\((x,y)\)</span> along <span
+class="math inline">\(P\)</span>:</p>
+<ul>
+<li><p>If <span class="math inline">\((x,y)\)</span> is a forward arc of
+the residual network of <span class="math inline">\(f\)</span>, then
+<span class="math inline">\(g(x,y) := f(x,y) + \delta\)</span>.</p></li>
+<li><p>If <span class="math inline">\((x,y)\)</span> is a backward arc
+of the residual network of <span class="math inline">\(f\)</span>, then
+<span class="math inline">\(g(y,x) := f(y,x) - \delta\)</span>.</p></li>
+<li><p>In all other cases, <span class="math inline">\(g(e) :=
+f(e)\)</span>.</p></li>
+</ul>
+<p>We should verify that this works in general:</p>
+<div id="prop:augmenting-flow" class="prop">
+<p><strong>Proposition 28.3</strong>. <em>Let <span
+class="math inline">\(f\)</span> be a feasible flow in a network <span
+class="math inline">\(N\)</span> and let <span
+class="math inline">\(P\)</span> be an <span
+class="math inline">\(f\)</span>-augmenting path such that <span
+class="math inline">\(\delta\)</span> is the minimum residual capacity
+of any arc of <span class="math inline">\(P\)</span>. Then augmenting
+<span class="math inline">\(f\)</span> along <span
+class="math inline">\(P\)</span> produces another feasible flow <span
+class="math inline">\(g\)</span>. Moreover, the value of <span
+class="math inline">\(g\)</span> is greater than the value of <span
+class="math inline">\(f\)</span> by <span
+class="math inline">\(\delta\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(R\)</span> be the
+residual network of <span class="math inline">\(f\)</span>, and let
+<span class="math inline">\(g\)</span> be the result of augmenting <span
+class="math inline">\(f\)</span> along <span
+class="math inline">\(P\)</span>.</p>
+<p>The residual capacities are defined so that every flow along arc
+<span class="math inline">\((x,y)\)</span> can be increased by up to
+<span class="math inline">\(r(x,y)\)</span> or decreased by up to <span
+class="math inline">\(r(y,x)\)</span> without violating <span
+class="math inline">\(0 \le f(x,y) \le c(x,y)\)</span>. Since we
+increase or decrease by <span class="math inline">\(\delta\)</span>,
+which is at most the relevant residual capacity, that’s exactly what we
+do: individual arc constraints are satisfied.</p>
+<p>For every vertex <span class="math inline">\(x\)</span> which is an
+internal vertex of <span class="math inline">\(P\)</span>, we made a
+change and so we must check that flow conservation is still satisfied at
+<span class="math inline">\(x\)</span>. This has four cases, according
+to whether we enter and exit <span class="math inline">\(x\)</span> by a
+forward or backward arc of <span class="math inline">\(R\)</span>. They
+are very similar, so I will just check one, and leave the rest to you.
+If we enter <span class="math inline">\(x\)</span> by a backward arc
+<span class="math inline">\((y,x)\)</span> and leave <span
+class="math inline">\(x\)</span> by a forward arc <span
+class="math inline">\((x,z)\)</span>, then <span
+class="math inline">\(g(x,y) = f(x,y)-\delta\)</span> while <span
+class="math inline">\(g(x,z) = f(x,z)+\delta\)</span>: the total flow
+out of <span class="math inline">\(x\)</span> remains the same, but
+<span class="math inline">\(\delta\)</span> more of it now goes to <span
+class="math inline">\(z\)</span> rather than <span
+class="math inline">\(y\)</span>.</p>
+<p>Finally, when it comes to <span class="math inline">\(s\)</span>, the
+starting vertex of <span class="math inline">\(P\)</span>, we can only
+leave it by a forward arc: there are no arcs of <span
+class="math inline">\(N\)</span> into <span
+class="math inline">\(s\)</span>, so there can be no backward arcs of
+<span class="math inline">\(R\)</span> out of <span
+class="math inline">\(s\)</span>. Therefore <span
+class="math inline">\(g(s,x) = f(s,x) + \delta\)</span> for some node
+<span class="math inline">\(x\)</span>. Since <span
+class="math inline">\(P\)</span> cannot visit <span
+class="math inline">\(s\)</span> again, this is the only change for arcs
+out of <span class="math inline">\(s\)</span>, and so we see that the
+value of <span class="math inline">\(g\)</span> is greater than the
+value of <span class="math inline">\(f\)</span> by <span
+class="math inline">\(\delta\)</span>. ◻</p>
+</div>
+<p>The Ford–Fulkerson algorithm repeatedly finds augmenting paths to
+increase the value of the flow, and we’ve seen how it does that. What
+happens when this can no longer be done? That’s shown in <a class="booklink"
+href="#fig:ford-fulkerson-cut" data-reference-type="ref"
+data-reference="fig:ford-fulkerson-cut">Figure 28.5</a>, with the flow we
+arrived at most recently shown again in <a class="booklink"
+href="#fig:before-residual-cut" data-reference-type="ref"
+data-reference="fig:before-residual-cut">Figure 28.5(a)</a>, and the residual
+network shown in <a class="booklink" href="#fig:bad-residual-network"
+data-reference-type="ref"
+data-reference="fig:bad-residual-network">Figure 28.5(b)</a>.</p>
+<figure class="bookfig" id="fig:ford-fulkerson-cut">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:before-residual-cut">
+<img style="width: 15vw; max-width: 120px" src="../images/28-13.png">
+<figcaption>Before step 5</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:bad-residual-network">
+<img style="width: 19vw; max-width: 152px" src="../images/28-14.png">
+<figcaption>The residual network</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:after-residual-cut">
+<img style="width: 23vw; max-width: 184px" src="../images/28-15.png">
+<figcaption>The network cut found in step 5</figcaption>
+</figure>
+</div>
+<figcaption>How the Ford–Fulkerson algorithm ends</figcaption>
+</figure>
+<details class="qa">
+<summary>What goes wrong when we try to use the
+residual network in <a class="booklink" href="#fig:bad-residual-network"
+data-reference-type="ref"
+data-reference="fig:bad-residual-network">Figure 28.5(b)</a> to find an <span
+class="math inline">\(f\)</span>-augmenting path?</summary>
+<p>There is no directed <span
+class="math inline">\(s-t\)</span> path in the residual network! In
+fact, the only useful arc is the arc <span
+class="math inline">\((s,2)\)</span>: there are no other arcs leaving
+<span class="math inline">\(s\)</span> or <span
+class="math inline">\(2\)</span>.</p>
+</details>
+<p>This seems disappointing, but actually it is good news. What could be
+better than improving the value of our flow? Well, finding out that
+we’ve found a maximum flow, of course! In this case, the flow in
+<a class="booklink" href="#fig:before-residual-cut" data-reference-type="ref"
+data-reference="fig:before-residual-cut">Figure 28.5(a)</a> has value <span
+class="math inline">\(18\)</span>: we send <span
+class="math inline">\(10+8\)</span> flow out of <span
+class="math inline">\(s\)</span>. The three arcs <span
+class="math inline">\((s,1)\)</span>, <span
+class="math inline">\((2,3)\)</span>, and <span
+class="math inline">\((2,4)\)</span> are a network cut with capacity
+<span class="math inline">\(18\)</span>, proving that we’ve found a
+maximum flow. What’s more, these three arcs are <span
+class="math inline">\(\partial(S)\)</span> for <span
+class="math inline">\(S = \{s,2\}\)</span>: exactly the vertices we were
+able to explore in the residual network <span
+class="math inline">\(R\)</span>. The network cut <span
+class="math inline">\((S,T)\)</span> we find appears to be something we
+can directly learn from <span class="math inline">\(R\)</span>.</p>
+<p>We can prove that this happens whenever we find a maximum flow.</p>
+<div id="prop:residual-cut" class="prop">
+<p><strong>Proposition 28.4</strong>. <em>If <span
+class="math inline">\(f\)</span> is a feasible flow in a network <span
+class="math inline">\(N\)</span>, and the residual network of <span
+class="math inline">\(f\)</span> has no <span
+class="math inline">\(s-t\)</span> path, let <span
+class="math inline">\(S\)</span> be the set of vertices reachable from
+<span class="math inline">\(s\)</span> in the residual network of <span
+class="math inline">\(f\)</span>, and let <span class="math inline">\(T
+= V(N) - S\)</span>. Then <span class="math inline">\((S,T)\)</span> is
+a network cut whose capacity <span class="math inline">\(c(S,T)\)</span>
+is equal to the value of <span
+class="math inline">\(f\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> For every arc <span
+class="math inline">\((x,y)\)</span> with <span class="math inline">\(x
+\in S\)</span> and <span class="math inline">\(y \in T\)</span>, we know
+that <span class="math inline">\(x\)</span> is reachable from <span
+class="math inline">\(s\)</span> in the residual network, but <span
+class="math inline">\(y\)</span> is not. Therefore the residual network
+cannot have a forward arc <span class="math inline">\((x,y)\)</span>,
+which means that <span class="math inline">\(f(x,y) =
+c(x,y)\)</span>.</p>
+<p>For every arc <span class="math inline">\((x,y)\)</span> with <span
+class="math inline">\(x \in T\)</span> and <span class="math inline">\(y
+\in S\)</span>, we know that <span class="math inline">\(y\)</span> is
+reachable from <span class="math inline">\(s\)</span> in the residual
+network, but <span class="math inline">\(x\)</span> is not. Therefore
+the residual network cannot have a backward arc <span
+class="math inline">\((y,x)\)</span>, which means that <span
+class="math inline">\(f(x,y) = 0\)</span>.</p>
+<p>Earlier in this chapter, we saw that the value of a feasible flow
+<span class="math inline">\(f\)</span> is equal to the capacity of a
+network cut <span class="math inline">\((S,T)\)</span> exactly when
+these conditions hold: when <span class="math inline">\(f(x,y) =
+c(x,y)\)</span> for all arcs from <span class="math inline">\(S\)</span>
+to <span class="math inline">\(T\)</span>, and <span
+class="math inline">\(f(x,y) = 0\)</span> for all arcs from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(S\)</span>. This proves the proposition. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="counting-iterations">Counting iterations</h2>
+<p>We can now prove that when the Ford–Fulkerson algorithm ends, it
+produces a maximum flow <span class="math inline">\(f\)</span>.
+<a class="booklink" href="#prop:residual-cut" data-reference-type="ref"
+data-reference="prop:residual-cut">Proposition 28.4</a> can be used to produce a
+network cut whose capacity <span class="math inline">\(c(S,T)\)</span>
+is equal to the value of <span class="math inline">\(f\)</span>, and by
+<a class="booklink" href="#thm:cut-bottleneck" data-reference-type="ref"
+data-reference="thm:cut-bottleneck">Theorem 28.2</a>, no other flow can have a
+value greater than <span class="math inline">\(c(S,T)\)</span>.</p>
+<details class="qa">
+<summary>What else is there to prove to know that
+the algorithm works?</summary>
+<p>We must prove that the algorithm does,
+eventually, end.</p>
+</details>
+<p>Unfortunately, this is a bit tricky. If there’s nothing more to the
+algorithm than what we’ve described, the following theorem is the best
+we can do:</p>
+<div id="thm:ford-fulkerson-bound" class="theorem">
+<p><strong>Theorem 28.5</strong>. <em>In a network <span
+class="math inline">\(N\)</span> where all capacities are integers and
+<span class="math inline">\(v\)</span> is the maximum value of any flow,
+the Ford–Fulkerson algorithm produces a maximum flow in at most <span
+class="math inline">\(v\)</span> iterations. Moreover, in the output,
+the flow along every arc is an integer.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Say that a flow <span
+class="math inline">\(f\)</span> is an <em>integer flow</em> if <span
+class="math inline">\(f(x,y)\)</span> is an integer for all arcs <span
+class="math inline">\((x,y) \in E(N)\)</span>. The Ford–Fulkerson
+algorithm begins with an integer flow: the flow that is <span
+class="math inline">\(0\)</span> everywhere. This is the base case of a
+proof by induction that the flow remains an integer flow throughout the
+algorithm.</p>
+<p>At every iteration, if the current feasible flow <span
+class="math inline">\(f\)</span> is an integer flow, then the residual
+capacities are all integers: either <span class="math inline">\(r(x,y) =
+c(x,y) - f(x,y)\)</span> (the difference of two integers) or <span
+class="math inline">\(r(x,y) = f(y,x)\)</span>. Therefore if <span
+class="math inline">\(P\)</span> is an <span
+class="math inline">\(f\)</span>-augmenting path and <span
+class="math inline">\(\delta\)</span> is the minimum residual capacity
+of any arc of <span class="math inline">\(P\)</span>, then <span
+class="math inline">\(\delta\)</span> is an integer. When we augment
+<span class="math inline">\(f\)</span> along <span
+class="math inline">\(P\)</span>, the flows along some arcs change, but
+only by <span class="math inline">\(\pm \delta\)</span>, so they remain
+integers. This proves the inductive step: by induction, the
+Ford–Fulkerson algorithm always stays at an integer flow.</p>
+<p>What’s more, the value of the integer flow increases by at least
+<span class="math inline">\(1\)</span> with every step. It starts
+at <span class="math inline">\(0\)</span> and ends at <span
+class="math inline">\(v\)</span>, so it can increase at most <span
+class="math inline">\(v\)</span> times. ◻</p>
+</div>
+<p>This upper bound on the number of steps isn’t completely useless,
+since at the very least, it’s finite.</p>
+<details class="qa">
+<summary>Is there any upper bound on <span
+class="math inline">\(v\)</span> that we can know ahead of time, without
+having a maximum flow to look at?</summary>
+<p>Yes: the capacity of any network cut. For
+example, the cut <span class="math inline">\((S,T)\)</span> with <span
+class="math inline">\(S = \{s\}\)</span> and <span
+class="math inline">\(T = V(N) - \{s\}\)</span> has an easy-to-compute
+capacity: it is the sum of the capacities of all arcs out of <span
+class="math inline">\(S\)</span>.</p>
+</details>
+<p>However, this upper bound can be incredibly large, and it doesn’t
+apply at all if the capacities can be arbitrary real numbers. What’s
+more, you might wonder if the large upper bound of <a class="booklink"
+href="#thm:ford-fulkerson-bound" data-reference-type="ref"
+data-reference="thm:ford-fulkerson-bound">Theorem 28.5</a> and the requirement of
+integer capacities are just consequences of our proof technique—they’re
+not! There are examples where the upper bound on the number of steps is
+achieved, and examples with irrational capacities where the algorithm
+never even gets close to a maximum flow.</p>
+<details class="qa">
+<summary>Can we still get an upper bound from
+<a class="booklink" href="#thm:ford-fulkerson-bound" data-reference-type="ref"
+data-reference="thm:ford-fulkerson-bound">Theorem 28.5</a> if the capacities are
+rational numbers?</summary>
+<p>Yes, but it will be even worse: at each
+step, the value of a flow increases by at least <span
+class="math inline">\(\frac 1q\)</span>, where <span
+class="math inline">\(q\)</span> is the least common denominator of all
+the capacities, so it can increase at most <span
+class="math inline">\(qv\)</span> times.</p>
+</details>
+<p>Fortunately, the modification necessary to get a more reasonable
+bound is not so dire. In 1972, Jack Edmonds and Richard Karp
+proved <span class="citation" data-cites="EdmondsKarp"><a href="../appendix/bibliography.html#ref-EdmondsKarp">[26]</a></span> that if
+the <span class="math inline">\(f\)</span>-augmenting path chosen at
+every iteration is as short as possible, then there is a bound on the
+number of iterations which does not depend on the capacities at all.
+Edmonds and Karp point out that this improvement is “so simple that it
+is likely to be incorporated innocently into a computer implementation”:
+if the <span class="math inline">\(f\)</span>-augmenting path is found
+via breadth-first search in the residual network, which is a natural way
+to do it, then it will automatically be as short as possible!</p>
+<p>The proof of the Edmonds–Karp bound requires a lemma which I
+personally think would be interesting even if it had no practical
+applications. Provided that we augment by shortest <span
+class="math inline">\(f\)</span>-augmenting paths each time, the lemma
+says that the distances from <span class="math inline">\(s\)</span> to
+other vertices can only ever go up, not down.</p>
+<div id="lemma:edmonds-karp-distance" class="lemma">
+<p><strong>Lemma 28.6</strong>. <em>Let <span
+class="math inline">\(f\)</span> and <span
+class="math inline">\(g\)</span> be feasible flows in a network <span
+class="math inline">\(N\)</span> such that <span
+class="math inline">\(g\)</span> is obtained from <span
+class="math inline">\(f\)</span> by augmenting along a shortest <span
+class="math inline">\(f\)</span>-augmenting path. Let <span
+class="math inline">\(R\)</span> and <span
+class="math inline">\(R&#39;\)</span> be the residual networks of <span
+class="math inline">\(f\)</span> and <span
+class="math inline">\(g\)</span>, respectively. Then for every vertex
+<span class="math inline">\(x \in V(N)\)</span>, <span
+class="math inline">\(d_R(s,x) \le d_{R&#39;}(s,x)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Pick any vertex <span class="math inline">\(x\)</span>. If there is no <span class="math inline">\(s-x\)</span> path in <span class="math inline">\(R&#39;\)</span>, then <span class="math inline">\(d_{R&#39;}(s,x) = \infty\)</span> and the lemma holds automatically. Otherwise, let the walk <span class="math inline">\((y_0, y_1, \dots, y_k)\)</span>
+with <span class="math inline">\(y_0 = s\)</span> and <span
+class="math inline">\(y_k = x\)</span> represent a shortest <span
+class="math inline">\(s-x\)</span> path in <span
+class="math inline">\(R&#39;\)</span>. By induction on <span
+class="math inline">\(i\)</span>, we will prove that <span
+class="math inline">\(d_R(s, y_i) \le i\)</span>. The base case <span
+class="math inline">\(i=0\)</span> holds because <span
+class="math inline">\(d_R(s,y_0) = d_R(s,s) = 0\)</span>.</p>
+<p>Now suppose that for some <span class="math inline">\(i \ge
+1\)</span>, <span class="math inline">\(d_R(s,y_{i-1}) \le i-1\)</span>.
+If arc <span class="math inline">\((y_{i-1}, y_i)\)</span> exists in
+<span class="math inline">\(R\)</span>, then it can be added to the end
+of an <span class="math inline">\(s-y_{i-1}\)</span> path of length at
+most <span class="math inline">\(i-1\)</span> to prove the induction
+step. If <span class="math inline">\((y_{i-1}, y_i)\)</span> does not
+exist in <span class="math inline">\(R\)</span>, it must have appeared
+in <span class="math inline">\(R&#39;\)</span> because we augmented
+along a path containing the reverse arc <span
+class="math inline">\((y_i, y_{i-1})\)</span>.</p>
+<p>The <span class="math inline">\(f\)</span>-augmenting path is a
+shortest path, so in particular it reaches <span
+class="math inline">\(y_{i-1}\)</span> in at most <span
+class="math inline">\(i-1\)</span> steps: otherwise, we could have
+shortened it by using the <span class="math inline">\(s-y_{i-1}\)</span>
+path in <span class="math inline">\(R\)</span>, instead. It reaches
+<span class="math inline">\(y_i\)</span> right before it reaches <span
+class="math inline">\(y_{i-1}\)</span>: in at most <span
+class="math inline">\(i-2\)</span> steps. So in this case, <span
+class="math inline">\(d_R(s,y_i)  \le i-2 \le i\)</span>, as well.</p>
+<p>This completes the induction; taking <span
+class="math inline">\(i=k\)</span> tells us that <span
+class="math inline">\(d_R(s,y_k) \le k\)</span>. Since <span
+class="math inline">\(y_k = s\)</span> and <span class="math inline">\(k
+= d_{R&#39;}(s,x)\)</span>, we conclude that <span
+class="math inline">\(d_R(s,x) \le d_{R&#39;}(s,x)\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>What does <a class="booklink"
+href="#lemma:edmonds-karp-distance" data-reference-type="ref"
+data-reference="lemma:edmonds-karp-distance">Lemma 28.6</a> mean if there is no
+<span class="math inline">\(s-x\)</span> path in one of the residual
+networks?</summary>
+<p>In such cases, we say that the distance is
+<span class="math inline">\(\infty\)</span>. Infinity is bigger than
+every finite number, and greater than or equal to itself. It follows
+from <a class="booklink" href="#lemma:edmonds-karp-distance"
+data-reference-type="ref"
+data-reference="lemma:edmonds-karp-distance">Lemma 28.6</a> that if <span
+class="math inline">\(d_{R&#39;}(s,x)\)</span> is finite, so is <span
+class="math inline">\(d_R(s,x)\)</span>; equivalently, once <span
+class="math inline">\(x\)</span> can no longer be reached from <span
+class="math inline">\(s\)</span> in some residual network, it will never
+be reachable from <span class="math inline">\(s\)</span> again in any
+following iteration, either.</p>
+</details>
+<p>We are now ready to prove a bound on the number of iterations
+required by the algorithm. Often, you will see this bound reported as a
+“big-Oh” bound of <span class="math inline">\(\mathcal O(nm^2)\)</span>
+elementary steps, rather than as a bound on the number of iterations:
+this is because an iteration of the Ford–Fulkerson algorithm still takes
+some nontrivial time to perform. (In fact, one of the ways later algorithms improve on the Ford–Fulkerson algorithm is by avoiding the cost of a depth-first search in each iteration.) But counting the iterations will be
+good enough for us here.</p>
+<div id="thm:edmonds-karp-bound" class="theorem">
+<p><strong>Theorem 28.7</strong>. <em>Let <span
+class="math inline">\(N\)</span> be a network with <span
+class="math inline">\(n\)</span> vertices and <span
+class="math inline">\(m\)</span> arcs. If the <span
+class="math inline">\(f\)</span>-augmenting paths we choose in the
+Ford–Fulkerson algorithm are always shortest <span
+class="math inline">\(s-t\)</span> paths in the residual network, then
+the algorithm produces a maximum flow in at most <span
+class="math inline">\(m \cdot \frac{n+1}{2}\)</span>
+iterations.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> In each each iteration of the Ford–Fulkerson
+algorithm, let’s identify a <em>bottleneck arc</em>. The bottleneck arc
+is whichever arc <span class="math inline">\((x,y)\)</span> of the <span
+class="math inline">\(f\)</span>-augmenting path <span
+class="math inline">\(P\)</span> that stopped us from augmenting <span
+class="math inline">\(f\)</span> even more than we did: the minimum
+residual capacity <span class="math inline">\(\delta\)</span> comes from
+<span class="math inline">\(r(x,y)\)</span>. Wouldn’t it be nice if each
+arc could be a bottleneck arc at most once? Then there would be a limit
+of <span class="math inline">\(m\)</span> iterations, one for each arc.
+This is not true, but Edmonds and Karp prove something similar, by
+proving a limit on how many times <span
+class="math inline">\((x,y)\)</span> can be a bottleneck arc.</p>
+<details class="qa">
+<summary>After we augment along <span
+class="math inline">\(P\)</span>, what happens to the bottleneck arc
+<span class="math inline">\((x,y)\)</span> in the new residual
+network?</summary>
+<p>It’s no longer there: if it was a forward
+arc, then the flow along <span class="math inline">\((x,y)\)</span> is
+now at capacity, and if it was a backward arc, then the flow along <span
+class="math inline">\((y,x)\)</span> is now at <span
+class="math inline">\(0\)</span>.</p>
+</details>
+<p>There is some fine print that needs to be included: if the network
+<span class="math inline">\(N\)</span> contains both arcs <span
+class="math inline">\((x,y)\)</span> and <span
+class="math inline">\((y,x)\)</span>, as for instance in <a class="booklink"
+href="#fig:orange-shipping" data-reference-type="ref"
+data-reference="fig:orange-shipping">Figure 28.1</a> with DFW and JFK, then we
+could have two arcs <span class="math inline">\((x,y)\)</span> in the
+residual network, one as a forward arc due to <span
+class="math inline">\((x,y)\)</span> and one as a backward arc due to
+<span class="math inline">\((y,x)\)</span>. Some simplifications can be
+made in this case, but for this proof it’s enough if we think of the
+forward arc <span class="math inline">\((x,y)\)</span> as being a
+different arc from the backward arc <span
+class="math inline">\((x,y)\)</span>. That is, we separately track when
+each of them is a bottleneck arc.</p>
+<details class="qa">
+<summary>How can arc <span
+class="math inline">\((x,y)\)</span> be a bottleneck arc twice?</summary>
+<p>In between the iterations when it was a
+bottleneck arc, we must have augmented along the residual arc <span
+class="math inline">\((y,x)\)</span>, which has the effect of increasing
+the residual capacity of <span
+class="math inline">\((x,y)\)</span>.</p>
+</details>
+<p>Now <a class="booklink" href="#lemma:edmonds-karp-distance"
+data-reference-type="ref"
+data-reference="lemma:edmonds-karp-distance">Lemma 28.6</a> comes to the
+rescue! The first time that arc <span
+class="math inline">\((x,y)\)</span> is a bottleneck arc, <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> appear as the <span
+class="math inline">\(k^{\text{th}}\)</span> and <span
+class="math inline">\((k+1)^{\text{th}}\)</span> vertices along an
+augmenting path, for some <span class="math inline">\(k\)</span>, and
+since that augmenting path was as short as possible, it was true that
+<span class="math inline">\(d(s,x) = k\)</span> and <span
+class="math inline">\(d(s,y) = k+1\)</span>.</p>
+<p>Later on, the arc <span class="math inline">\((y,x)\)</span> appears
+on an augmenting path. At that time, we still have <span
+class="math inline">\(d(s,y) \ge k+1\)</span>, by <a class="booklink"
+href="#lemma:edmonds-karp-distance" data-reference-type="ref"
+data-reference="lemma:edmonds-karp-distance">Lemma 28.6</a>: this distance can
+never decrease. This time, <span class="math inline">\(x\)</span> is the
+vertex after <span class="math inline">\(y\)</span> on the augmenting
+path, so <span class="math inline">\(d(s,x) \ge k+2\)</span>.</p>
+<p>Even later, the arc <span class="math inline">\((x,y)\)</span>
+appears as a bottleneck arc for the second time. At this point, we must
+still have <span class="math inline">\(d(s,x) \ge k+2\)</span>, again by
+<a class="booklink" href="#lemma:edmonds-karp-distance" data-reference-type="ref"
+data-reference="lemma:edmonds-karp-distance">Lemma 28.6</a>. In between
+occurrences of <span class="math inline">\((x,y)\)</span> as a
+bottleneck arc, the distance <span class="math inline">\(d(s,x)\)</span>
+must increase by at least <span class="math inline">\(2\)</span>.</p>
+<p>The distance <span class="math inline">\(d(s,x)\)</span> is always
+between <span class="math inline">\(0\)</span> and <span
+class="math inline">\(n-1\)</span> in any residual network, so it can
+increase by <span class="math inline">\(2\)</span> at most <span
+class="math inline">\(\frac{n-1}{2}\)</span> times, which means <span
+class="math inline">\((x,y)\)</span> can be a bottleneck arc at most
+<span class="math inline">\(\frac{n-1}{2} + 1 = \frac{n+1}{2}\)</span>
+times. Altogether, the <span class="math inline">\(m\)</span> arcs of
+<span class="math inline">\(N\)</span> can be bottleneck arcs at most
+<span class="math inline">\(m \cdot \frac{n+1}{2}\)</span> times, and
+since there is a bottleneck arc at each iteration, this is also a bound
+on the number of iterations. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="consequences">Consequences</h2>
+<p>If we return from the world of algorithms back to the world of graph
+theory, then we can obtain some theoretical results from these very
+practical ones.</p>
+<p>The first is sometimes known as the min-cut max-flow theorem:</p>
+<div id="thm:min-cut-max-flow" class="theorem">
+<p><strong>Theorem 28.8</strong>. <em>In any network, the value of a
+maximum flow is equal to the minimum capacity of a network cut.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(f\)</span> be a
+maximum flow, and attempt to improve it using the Ford–Fulkerson
+algorithm. It won’t work, because there’s no flow with a greater value
+than <span class="math inline">\(f\)</span>. Therefore by <a class="booklink"
+href="#prop:residual-cut" data-reference-type="ref"
+data-reference="prop:residual-cut">Proposition 28.4</a>, there is a network cut <span
+class="math inline">\((S,T)\)</span> with capacity equal to the value of
+<span class="math inline">\(f\)</span>.</p>
+<p>Okay, technically, you might be skeptical of one more thing: how do
+we know that there is any maximum flow at all? Isn’t it possible that
+there’s an infinite sequence of ever-better flows, approaching but never
+reaching the largest possible value?</p>
+<p>This possibility can be dismissed using some facts from real
+analysis, or by applying <a class="booklink" href="#thm:edmonds-karp-bound"
+data-reference-type="ref"
+data-reference="thm:edmonds-karp-bound">Theorem 28.7</a>: since we have an
+algorithm guaranteed to find a maximum flow in some finite number of
+iterations, then in particular a maximum flow must exist. ◻</p>
+</div>
+<p>It is sometimes said that many theorems in combinatorics are
+corollaries of the min-cut max-flow theorem. This is not quite true,
+because in general, flows along an arc could be arbitrary fractional
+numbers, which are hard to turn into combinatorial facts. However, in
+the statement of <a class="booklink" href="#thm:ford-fulkerson-bound"
+data-reference-type="ref"
+data-reference="thm:ford-fulkerson-bound">Theorem 28.5</a>, I’ve included an
+important fact: if the capacities are all integers, then Ford–Fulkerson
+finds an integer maximum flow. In particular, if the capacities are all
+integers, then there is an integer maximum flow.</p>
+<p>With this addition, we can indeed deduce many facts from the min-cut
+max-flow theorem! For example, we obtain an alternate proof of Menger’s
+theorem (<a class="booklink" href="../connectivity/menger.html#thm:menger">Theorem 27.1</a>) in this way.  Let’s see how.</p>
+<p>Given a directed graph <span class="math inline">\(D\)</span> and two
+vertices <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, turn it into a network by giving each
+arc capacity <span class="math inline">\(1\)</span>; delete any arcs
+into <span class="math inline">\(s\)</span> or out of <span
+class="math inline">\(t\)</span>, if they are present. A network cut
+<span class="math inline">\((S,T)\)</span> in this case corresponds to
+the <span class="math inline">\(s-t\)</span> arc cut <span
+class="math inline">\(\partial(S)\)</span>, and the capacity <span
+class="math inline">\(c(S,T)\)</span> is just the number of edges in the
+<span class="math inline">\(s-t\)</span> arc cut. From <a class="booklink"
+href="#thm:ford-fulkerson-bound" data-reference-type="ref"
+data-reference="thm:ford-fulkerson-bound">Theorem 28.5</a> and <a class="booklink"
+href="#thm:min-cut-max-flow" data-reference-type="ref"
+data-reference="thm:min-cut-max-flow">Theorem 28.8</a>, we know that there is an
+integer maximum flow with value <span
+class="math inline">\(c(S,T)\)</span>.</p>
+<p>The arcs all have capacity <span class="math inline">\(1\)</span>, so
+an integer maximum flow has <span class="math inline">\(f(x,y) \in
+\{0,1\}\)</span> for each arc <span class="math inline">\((x,y) \in
+E(D)\)</span>. Define a subgraph <span
+class="math inline">\(D&#39;\)</span> of <span
+class="math inline">\(D\)</span> by keeping only those arcs of <span
+class="math inline">\(D\)</span> with flow <span
+class="math inline">\(1\)</span> along them. In this subgraph, the
+outdegree <span class="math inline">\(\deg^+(s)\)</span> is <span
+class="math inline">\(c(S,T)\)</span>, the value of the flow, and every
+vertex <span class="math inline">\(x\)</span> other than <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> satisfies a discrete version of flow
+conservation: the indegree <span
+class="math inline">\(\deg^-(x)\)</span> is equal to the outdegree <span
+class="math inline">\(\deg^+(x)\)</span>.</p>
+<p>Now, to prove Menger’s theorem, we will find a set of <span
+class="math inline">\(c(S,T)\)</span> edge-disjoint <span
+class="math inline">\(s-t\)</span> paths in the subgraph <span
+class="math inline">\(D&#39;\)</span>. Now that we’ve eliminated the
+arcs we don’t need, these paths can be found by wandering aimlessly
+around <span class="math inline">\(D&#39;\)</span>! Start at <span
+class="math inline">\(s\)</span>, and follow arbitrary arcs that we have
+not yet used until, eventually, we get to <span
+class="math inline">\(t\)</span>.</p>
+<details class="qa">
+<summary>Why can’t we get stuck at an intermediate
+vertex, unable to leave without using an arc we’ve already used?</summary>
+<p>If we’re visiting a vertex <span
+class="math inline">\(x\)</span> for the <span
+class="math inline">\(k\)</span><sup>th</sup> time, we’ve entered it
+<span class="math inline">\(k\)</span> times, so <span
+class="math inline">\(\deg^+(x)\)</span> and <span
+class="math inline">\(\deg^-(x)\)</span> are at least <span
+class="math inline">\(k\)</span>. But we’ve only left it <span
+class="math inline">\(k-1\)</span> times, so there’s an arc out of <span
+class="math inline">\(x\)</span> we have not used yet.</p>
+</details>
+<p>Once we’ve arrived at <span class="math inline">\(t\)</span>, start
+again from <span class="math inline">\(s\)</span>, avoiding all the arcs
+used before (and in particular, leaving <span
+class="math inline">\(s\)</span> by a different arc). Repeat until we’ve
+left <span class="math inline">\(s\)</span> a total of <span
+class="math inline">\(\deg^+(s) = c(S,T)\)</span> times, finding a total
+of <span class="math inline">\(c(S,T)\)</span> edge-disjoint <span
+class="math inline">\(s-t\)</span> walks. By skipping unnecessary
+cycles, in the manner of <a class="booklink" href="../beginning/walks.html#thm:walk-to-path">Theorem 3.1</a>, we turn these
+walks into <span class="math inline">\(s-t\)</span> paths, which remain
+edge-disjoint to each other. This proves Menger’s theorem.</p>
+<p>The vertex version of Menger’s theorem is also possible to obtain
+from the maximum flow problem, but it requires some trickery; I will
+leave the details to you in a practice problem. One useful trick is to
+give some arcs capacity <span class="math inline">\(\infty\)</span> when
+you really don’t want them to be part of any network cut. (If you object
+that <span class="math inline">\(\infty\)</span> is not an integer, you
+can also use a large integer constant <span
+class="math inline">\(C\)</span> which is greater than the capacity of
+every network cut using only “approved” arcs.)</p>
+<p>From here, we can go back and obtain results about matchings. From
+<a class="booklink" href="../connectivity/menger.html#lemma:konig-to-menger">Lemma 27.2</a>, we
+already know that Kőnig’s theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>)
+can be obtained from Menger’s theorem. By constructing the right
+network, we can also prove Kőnig’s theorem and Hall’s theorem
+(<a class="booklink" href="../matchings/hall.html#thm:hall">Theorem 15.1</a>) directly.</p>
+<p>Why bother? Well, the Ford–Fulkerson algorithm, and later more
+efficient variants, are computationally useful. Simply determining the
+capacity of a network cut in the appropriate network (which the
+Ford–Fulkerson algorithm certainly does) is enough to compute the <span
+class="math inline">\(s-t\)</span> vertex and edge connectivity in a
+directed graph. We can use this, in turn, to compute <span
+class="math inline">\(\kappa(G)\)</span> and <span
+class="math inline">\(\kappa&#39;(G)\)</span> for an arbitrary graph
+<span class="math inline">\(G\)</span>, directed or undirected, and this
+is one of the best ways we have of accomplishing such a thing!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Find all possible <span
+class="math inline">\(f\)</span>-augmenting paths for the flow <span
+class="math inline">\(f\)</span> given in the diagram below. Determine
+which one can be used to augment <span class="math inline">\(f\)</span>
+by the largest amount possible.</p>
+<div class="minifig">
+<img style="width: 38vw; max-width: 304px" src="../images/28-16.png">
+</div></li>
+<li><p>Find an example of a network in which all arcs have capacity
+<span class="math inline">\(1\)</span> or capacity <span
+class="math inline">\(C\)</span>, where <span
+class="math inline">\(C\)</span> can be set to any large value, and in
+which the Ford–Fulkerson algorithm, by choosing the <span
+class="math inline">\(f\)</span>-augmenting path badly at each
+iteration, can take more than <span class="math inline">\(C\)</span>
+iterations to find a maximum flow.</p>
+<p>(The example given by Edmonds and Karp in <span class="citation" data-cites="EdmondsKarp"><a href="../appendix/bibliography.html#ref-EdmondsKarp">[26]</a></span> has only <span
+class="math inline">\(4\)</span> vertices.)</p></li>
+<li><p>The diagram below gives a residual network for a network flow
+problem.</p>
+<div class="minifig">
+<img style="width: 34vw; max-width: 272px" src="../images/28-17.png">
+</div>
+<ol type="a">
+<li><p>Use the residual network to reconstruct the original network,
+determining the arcs it has and their capacities.</p></li>
+<li><p>Find the feasible flow which produces this residual
+network.</p></li>
+<li><p>Find a network cut whose capacity is equal to the value of the
+flow.</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Give an example showing that even if the capacities in a network
+are all integers, it’s possible to have a maximum flow <span
+class="math inline">\(f\)</span> such that not every value <span
+class="math inline">\(f(x,y)\)</span> is an integer. (All we’ve proved
+in this chapter is that the Ford–Fulkerson algorithm will never find
+such a maximum flow.)</p></li>
+<li><p>Prove that if <span class="math inline">\(f\)</span> and <span
+class="math inline">\(g\)</span> are two feasible flows, then the flow
+<span class="math inline">\(h = \frac{f+g}{2}\)</span> (that is, the
+flow <span class="math inline">\(h\)</span> with <span
+class="math inline">\(h(x,y) = \frac{f(x,y) + g(x,y)}{2}\)</span> for
+all arcs <span class="math inline">\((x,y)\)</span>) is also a feasible
+flow, and if <span class="math inline">\(f\)</span> and <span
+class="math inline">\(g\)</span> are both maximum flows, then so is
+<span class="math inline">\(g\)</span>.</p></li>
+</ol></li>
+<li><p>To prove the vertex version of Menger’s theorem using maximum
+flows, we have to get a bit creative. In this practice problem, that’s
+your job!</p>
+<p>Given a directed graph <span class="math inline">\(D\)</span> with
+two vertices <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, not adjacent to each other, construct
+a network <span class="math inline">\(N\)</span> with integer capacities
+and the following properties:</p>
+<ul>
+<li><p>Given a <span class="math inline">\(k\)</span>-vertex <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(D\)</span>, we can find a network cut in <span
+class="math inline">\(N\)</span> with capacity <span
+class="math inline">\(k\)</span>.</p></li>
+<li><p>Given an integer flow in <span class="math inline">\(N\)</span>
+with value <span class="math inline">\(k\)</span>, we can find a set of
+<span class="math inline">\(k\)</span> internally-disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(D\)</span>.</p></li>
+</ul>
+<p>(If <span class="math inline">\(D\)</span> has <span
+class="math inline">\(n\)</span> vertices and <span
+class="math inline">\(m\)</span> arcs, then it’s possible to construct
+<span class="math inline">\(N\)</span> so that it has <span
+class="math inline">\(2n-2\)</span> vertices and <span class="math inline">\(m+n-2\)</span> arcs.)</p></li>
+<li><p>Prove that any maximum flow can be obtained by augmenting along paths that exist in the network itself (without needing to use the residual network or any backward arcs).</p>
+<p>You do not need to strictly obey the Ford–Fulkerson algorithm: you may choose to increase the flow along a path by any <span class="math inline">\(\delta\)</span> you like, provided you do not exceed any capacities.</p>
+<p>(This fact is not very useful in practice, since knowing the right steps to take requires knowing the desired maximum flow in advance.)</p></li>
+<li><ol type="a">
+<li><p>Find an integer flow in the network below. (The arcs whose
+capacities are not marked should all be assumed to have capacity <span
+class="math inline">\(1\)</span>.)</p>
+<div class="minifig">
+<img style="width: 26vw; max-width: 208px" src="../images/28-18.png">
+</div></li>
+<li><p>Find a bipartite graph with bipartition <span
+class="math inline">\((A,B) = (\{1,2,3,4\}, \{5,6,7,8,9\})\)</span> and
+degree sequence <span class="math display">\[(\deg(1), \deg(2), \dots,
+\deg(9)) = (3,2,2,1,4,1,1,1,1).\]</span></p></li>
+<li><p>Explain the connection between parts (a) and (b), and how the
+network could be modified to find a bipartite graph with a different
+bipartition and degree sequence.</p></li>
+</ol></li>
+<li><p>In <a class="booklink" href="../hard/hamilton.html">Chapter 17</a>, we defined a <em><span
+class="math inline">\(2\)</span>-factor</em> in a graph <span
+class="math inline">\(G\)</span> to be a <span
+class="math inline">\(2\)</span>-regular spanning subgraph of <span
+class="math inline">\(G\)</span>.</p>
+<p>Explain how to use the Ford–Fulkerson algorithm to solve the
+following problem: given a graph <span class="math inline">\(G\)</span>,
+either find a <span class="math inline">\(2\)</span>-factor in <span
+class="math inline">\(G\)</span>, or determine that no <span
+class="math inline">\(2\)</span>-factor exists.</p></li>
+<li><p>Let <span class="math inline">\(N\)</span> be a network with <span class="math inline">\(n\)</span> vertices (counting <span class="math inline">\(s\)</span> and <span class="math inline">\(t\)</span>) and <span class="math inline">\(m\)</span> arcs. To simplify counting, assume that <span class="math inline">\(N\)</span> never has both arc <span class="math inline">\((x,y)\)</span> and arc <span class="math inline">\((y,x)\)</span> for any vertices <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>.</p>
+
+<p>Prove that <span class="math inline">\(N\)</span> has a maximum flow whose residual graph has at most <span class="math inline">\(n+m-2\)</span> arcs.</p>
+</li>
+</ol>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 28</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="menger.html">&larr; Previous</a></li>
+  <li><a href="../appendix/index.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

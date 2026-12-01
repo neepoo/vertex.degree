@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Hall's Theorem - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 15;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Hall’s theorem</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 15</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="konig.html">&larr; Previous</a></li>
+  <li><a href="general.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Applications of bipartite matchings to other areas of math are
+often all-or-nothing: either we find a perfect matching, or else we
+have made no progress. Additionally, the graphs we face are not
+arbitrary: they obey some mathematical laws defining their edges.</p>
+<p>In such a scenario, Hall’s theorem is usually the way to proceed.
+Hall’s condition is a necessary and sufficient condition for the
+matching we want, and the abstract definition of our graph means it’s
+often easy to verify. In this chapter, we will deduce Hall’s theorem
+from Kőnig’s theorem and then—because this is not enough to make a
+complete chapter—we will see some applications, ranging from
+recreational mathematics to serious combinatorics.</p>
+<p>Hall’s theorem is also often referred to as Hall’s marriage theorem,
+and Hall’s condition is then called the marriage condition. I’m not
+philosophically opposed to this (it can sometimes be handled poorly when
+teaching, but it can also be handled well), but I don’t like the
+terminology, so I’ve left it out of this chapter.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="halls-theorem">Hall’s theorem</h2>
+<p><a class="booklink" href="../matchings/konig.html">Chapter 14</a> was devoted to proving Kőnig’s
+theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>), which is the result you
+want to use for finding a maximum matching in a bipartite graph. In many
+applications, that is absolutely the wrong question to ask, because only
+a perfect matching counts as a solution; if no perfect matching exists,
+we don’t care if the largest matching leaves <span
+class="math inline">\(2\)</span> vertices or <span
+class="math inline">\(992\)</span> vertices uncovered.</p>
+<p>Of course, Kőnig’s theorem can also tell us when a perfect matching
+exists, in terms of the number of vertices in a minimum vertex cover,
+but this feels like the wrong way of thinking. In a graph <span
+class="math inline">\(G\)</span> with bipartition <span
+class="math inline">\((A,B)\)</span>, where <span
+class="math inline">\(|A|=|B|=n\)</span>, we want to distinguish between
+<span class="math inline">\(\beta(G) = n\)</span> and <span
+class="math inline">\(\beta(G) \le n-1\)</span> to determine whether a
+perfect matching exists, and this doesn’t feel like a dramatic change.
+What’s more, a vertex cover containing <span
+class="math inline">\(n-1\)</span> vertices isn’t a very intuitive
+explanation of why there is no perfect matching.</p>
+<p>However, there are some situations in which we can tell a clear story
+about why a perfect matching fails to exist.</p>
+<details class="qa">
+<summary>What if the graph contains an isolated
+vertex, <span class="math inline">\(x\)</span>?</summary>
+<p>Then there is no perfect matching, because
+there is no matching that covers <span
+class="math inline">\(x\)</span>.</p>
+</details>
+<details class="qa">
+<summary>What if vertices <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> have degree <span
+class="math inline">\(1\)</span> and share the same neighbor <span
+class="math inline">\(z\)</span>?</summary>
+<p>Then a matching can contain edge <span
+class="math inline">\(xz\)</span> and cover <span
+class="math inline">\(x\)</span>, or contain edge <span
+class="math inline">\(yz\)</span> and cover <span
+class="math inline">\(y\)</span>, but not both: so there is still no
+perfect matching.</p>
+</details>
+<p>Generalizing these concepts, we can describe a minimum requirement
+for a graph to have a perfect matching. First, we need a new
+definition.</p>
+<div class="defn">
+<p><strong>Definition 15.1</strong>. <em>The
+<strong>neighborhood</strong> <span
+class="math inline">\(N_G(S)\)</span> of a set <span
+class="math inline">\(S \subseteq V(G)\)</span> in a graph <span
+class="math inline">\(G\)</span> is the set of all vertices of <span
+class="math inline">\(G\)</span> adjacent to at least one vertex in
+<span class="math inline">\(S\)</span>. If the graph <span
+class="math inline">\(G\)</span> is clear from context, we simply write
+<span class="math inline">\(N(S)\)</span>.</em></p>
+</div>
+<p>For example, a vertex <span class="math inline">\(x\)</span> is
+isolated if <span class="math inline">\(N(\{x\}) = \varnothing\)</span>.
+Two leaf vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> share their only neighbor <span
+class="math inline">\(z\)</span> if <span
+class="math inline">\(N(\{x,y\}) = \{z\}\)</span>. What do these
+situations have in common? A set of vertices has a neighborhood which is
+too small: <span class="math inline">\(N(S)\)</span> is smaller than
+<span class="math inline">\(S\)</span> itself.</p>
+<details class="qa">
+<summary>Let <span class="math inline">\(S\)</span>
+be an arbitrary subset of <span class="math inline">\(A\)</span>. Can
+there be a perfect matching if <span class="math inline">\(|N(S)| &lt;
+|S|\)</span>?</summary>
+<p>No: a perfect matching must pair each
+vertex of <span class="math inline">\(S\)</span> with a different vertex
+in <span class="math inline">\(N(S)\)</span>, which is impossible if
+there are not <span class="math inline">\(|S|\)</span> different
+vertices in <span class="math inline">\(N(S)\)</span> to use.</p>
+</details>
+<p>This explains why this condition is necessary for a perfect matching
+to exist. Hall’s theorem (proved by Philip Hall in 1935 <span class="citation" data-cites="Hall35"><a href="../appendix/bibliography.html#ref-Hall35">[48]</a></span>) states that the condition
+is also sufficient:</p>
+<div id="thm:hall" class="theorem">
+<p><strong>Theorem 15.1</strong> (Hall’s theorem). <em>A bipartite graph
+<span class="math inline">\(G\)</span> with the bipartition <span
+class="math inline">\((A,B)\)</span> has a matching that covers all
+vertices in <span class="math inline">\(A\)</span> if and only if it
+satisfies <em>Hall’s condition</em>: for all subsets <span
+class="math inline">\(S \subseteq A\)</span>, <span
+class="math inline">\(|N(S)| \ge |S|\)</span>.</em></p>
+<p><em>In particular, when <span class="math inline">\(|A|=|B|\)</span>,
+<span class="math inline">\(G\)</span> has a perfect matching if and
+only if it satisfies Hall’s condition.</em></p>
+</div>
+<details class="qa">
+<summary>What if <span
+class="math inline">\(|A|&gt;|B|\)</span>?</summary>
+<p>Then Hall’s condition will not be
+satisfied if we take <span class="math inline">\(S=A\)</span>, because
+<span class="math inline">\(N(A) \subseteq B\)</span> and therefore
+<span class="math inline">\(|N(A)| &lt; |A|\)</span>.</p>
+</details>
+<details class="qa">
+<summary>What if <span
+class="math inline">\(|A|&lt;|B|\)</span>?</summary>
+<p>Then there is no perfect matching. In this
+case, Hall’s theorem promises us a matching that covers every vertex in
+<span class="math inline">\(A\)</span>, but leaves some vertices in
+<span class="math inline">\(B\)</span> uncovered.</p>
+</details>
+<p>Applying Hall’s theorem when <span
+class="math inline">\(|A|&lt;|B|\)</span> can still be very useful if
+the vertices in <span class="math inline">\(A\)</span> are different in
+type from the vertices in <span class="math inline">\(B\)</span>. For
+example, in the magic trick, we really want a matching that covers every
+vertex <span class="math inline">\(\{a,b,c\}\)</span> corresponding to a
+set of <span class="math inline">\(3\)</span> cards: then the matching
+tells my assistant what to do when handed such a set. It would be fine
+if the matching did not cover some ordered pairs <span
+class="math inline">\((a,b)\)</span>: that would mean that my assistant
+will never hand me those two cards.</p>
+<p>By proving Kőnig’s theorem, we have done all the hard work of proving
+Hall’s theorem, and can now deduce it as a corollary. (It would also
+have been possible to go the other way, and prove Kőnig’s theorem as a
+corollary of Hall’s theorem.)</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:hall" data-reference-type="ref"
+data-reference="thm:hall">Theorem 15.1</a>.</em> We already know that Hall’s
+condition is necessary for a matching to cover <span
+class="math inline">\(A\)</span> to exist: if Hall’s condition is
+violated for some subset <span class="math inline">\(S \subseteq
+A\)</span>, then there is not even a matching that covers every vertex
+in <span class="math inline">\(S\)</span>. It remains to prove that
+Hall’s condition is sufficient. We will do this by assuming that there
+is no matching that covers <span class="math inline">\(A\)</span>, and
+finding a set <span class="math inline">\(S\)</span> for which Hall’s
+condition is violated.</p>
+<p>Every edge in a matching has one endpoint in <span
+class="math inline">\(A\)</span> and one endpoint in <span
+class="math inline">\(B\)</span>. So if there is no matching that covers
+<span class="math inline">\(A\)</span>, then there is no matching with
+<span class="math inline">\(|A|\)</span> edges: <span
+class="math inline">\(\alpha&#39;(G) &lt; |A|\)</span>. By Kőnig’s
+theorem, <span class="math inline">\(\beta(G) &lt; |A|\)</span>: there
+is a vertex cover <span class="math inline">\(U\)</span> such that <span
+class="math inline">\(|U| &lt; |A|\)</span>.</p>
+<p>This set <span class="math inline">\(U\)</span> is a small set of
+vertices with a lot of neighbors, since every edge of <span
+class="math inline">\(G\)</span> has at least one endpoint in <span
+class="math inline">\(U\)</span>. To find a set <span
+class="math inline">\(S\)</span> for which Hall’s condition is violated,
+we want the opposite: a large set of vertices with few neighbors. So we
+define <span class="math inline">\(S\)</span> to be <span
+class="math inline">\(A-U\)</span>: the set of all vertices in <span
+class="math inline">\(A\)</span> that are not part of the vertex
+cover.</p>
+<p>For all vertices <span class="math inline">\(x \in S\)</span>, if
+<span class="math inline">\(y\)</span> is adjacent to <span
+class="math inline">\(x\)</span>, then <span
+class="math inline">\(U\)</span> contains one endpoint of <span
+class="math inline">\(xy\)</span>, but <span
+class="math inline">\(U\)</span> does not contain <span
+class="math inline">\(x\)</span>, so <span
+class="math inline">\(U\)</span> must contain <span
+class="math inline">\(y\)</span>. Therefore all of <span
+class="math inline">\(N(S)\)</span> is contained in <span
+class="math inline">\(U\)</span>. In addition to the vertices of <span
+class="math inline">\(N(S)\)</span> (which are all on side <span
+class="math inline">\(B\)</span>), <span
+class="math inline">\(U\)</span> contains all of <span
+class="math inline">\(A-S\)</span> (on side <span
+class="math inline">\(A\)</span>); therefore <span
+class="math display">\[|U| \ge |N(S)| + |A-S| = |N(S)| + |A| -
+|S|.\]</span> However, we also know <span class="math inline">\(|U| &lt;
+|A|\)</span>, so <span class="math inline">\(|N(S)| + |A| - |S| &lt;
+|A|\)</span>. This can be rearranged to get <span
+class="math inline">\(|N(S)| &lt; |S|\)</span>, proving that <span
+class="math inline">\(S\)</span> violates Hall’s condition. ◻</p>
+</div>
+<details class="qa">
+<summary>Suppose I give you a set <span
+class="math inline">\(S\)</span> which violates Hall’s condition. Can
+you use it to find a vertex cover with fewer than <span
+class="math inline">\(|A|\)</span> vertices?</summary>
+<p>Yes: the set <span
+class="math inline">\((A - S) \cup N(S)\)</span> is a vertex cover. For
+every edge <span class="math inline">\(xy\)</span>, where <span
+class="math inline">\(x \in A\)</span> and <span
+class="math inline">\(y\in B\)</span>, we have two cases: if <span
+class="math inline">\(x \in S\)</span>, then <span
+class="math inline">\(y\)</span> is in the vertex cover, and if <span
+class="math inline">\(x \notin S\)</span>, then <span
+class="math inline">\(x\)</span> is in the vertex cover.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="regular-bipartite-graphs">Regular bipartite graphs</h2>
+<p>It is important to be clear about how Hall’s theorem is meant to be
+used. It is not meant to be wielded like a hammer, going through the
+subsets of <span class="math inline">\(A\)</span> one by one and
+searching for one that violates Hall’s condition. Such an algorithm
+would take an exponentially long time! No: if you have a concrete graph
+in front of you, and it has no short mathematical description, use the
+augmenting path algorithm in <a class="booklink" href="../matchings/konig.html">Chapter 14</a> to
+find a maximum matching and a minimum vertex cover. (There’s one
+exception: if you can quickly spot a small set that violates Hall’s
+condition, of course you should use that.)</p>
+<p>Instead, we use Hall’s theorem when dealing with a graph or a family
+of graphs in which the edges follow a regular mathematical pattern, and
+we can prove that Hall’s condition is satisfied.</p>
+<p>Our first example predates both Kőnig’s theorem and Hall’s theorem:
+it originally appeared in 1894, in a thesis by Ernst Steinitz about
+point-line configurations <span class="citation" data-cites="Steinitz94"><a href="../appendix/bibliography.html#ref-Steinitz94">[95]</a></span>, though it was not stated in the
+language of graph theory.</p>
+<div id="thm:regular-matching" class="theorem">
+<p><strong>Theorem 15.2</strong>. <em>For all <span
+class="math inline">\(r\ge 1\)</span>, if <span
+class="math inline">\(G\)</span> is an <span
+class="math inline">\(r\)</span>-regular bipartite graph, then it has a
+perfect matching.</em></p>
+</div>
+<p>I admit that I am so fond of this theorem that I’ve put two versions
+of it in a practice problem already, once in <a class="booklink" href="../degrees/euler.html">Chapter 8</a> and
+once in <a class="booklink" href="../matchings/konig.html">Chapter 14</a>. But we have not had the
+opportunity to use Hall’s theorem to prove it, so let’s do that.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:regular-matching"
+data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a>.</em> Here’s a starting
+observation that proves it’s permissible to at least hope for a perfect
+matching. If <span class="math inline">\(G\)</span> has a bipartition
+<span class="math inline">\((A,B)\)</span>, then we can count the edges
+of <span class="math inline">\(G\)</span> in two ways. First, we could
+sum the degrees of all vertices in <span
+class="math inline">\(A\)</span> and get <span
+class="math inline">\(r|A|\)</span>: this counts every edge once,
+because every edge has an endpoint in <span
+class="math inline">\(A\)</span>. We could also sum the degrees of all
+vertices in <span class="math inline">\(B\)</span> and get <span
+class="math inline">\(r|B|\)</span>. The two methods must give the same
+answer, so <span class="math inline">\(r|A|=r|B|\)</span>, and <span
+class="math inline">\(|A|=|B|\)</span>.</p>
+<p>To prove that a perfect matching exists, we show that Hall’s
+condition holds for an arbitrary subset <span class="math inline">\(S
+\subseteq A\)</span>. As in the previous paragraph, there are <span
+class="math inline">\(r|S|\)</span> edges with an endpoint in <span
+class="math inline">\(S\)</span>. Similarly, there are <span
+class="math inline">\(r|N(S)|\)</span> edges with an endpoint in <span
+class="math inline">\(N(S)\)</span>. By definition, every edge with an
+endpoint in <span class="math inline">\(S\)</span> has the other
+endpoint in <span class="math inline">\(N(S)\)</span>; in other words,
+the <span class="math inline">\(r|N(S)|\)</span> edges with an endpoint
+in <span class="math inline">\(|N(S)|\)</span> include among them all
+<span class="math inline">\(r|S|\)</span> edges with an endpoint in
+<span class="math inline">\(S\)</span>. This gives the inequality <span
+class="math inline">\(r|N(S)| \ge r|S|\)</span>, or <span
+class="math inline">\(|N(S)| \ge |S|\)</span>. ◻</p>
+</div>
+<p><a class="booklink" href="#thm:regular-matching" data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a> is one of the few results
+in matching theory that is useful for multigraphs, not just simple
+graphs. You would not expect this to happen! After all, loops and
+parallel edges can never help us find a larger matching: a matching has
+maximum degree <span class="math inline">\(1\)</span>, which means it is
+always a simple graph. In fact, bipartite graphs cannot contain loops in
+the first place, though they can have parallel edges: a loop can never
+have one endpoint in <span class="math inline">\(A\)</span> and the
+other in <span class="math inline">\(B\)</span>.</p>
+<details class="qa">
+<summary>So why would it matter that <a class="booklink"
+href="#thm:regular-matching" data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a> is true for
+multigraphs?</summary>
+<p>It is possible that a bipartite multigraph
+is only <span class="math inline">\(r\)</span>-regular due to the
+presence of parallel edges, and if we eliminate those, then checking
+Hall’s condition becomes much harder.</p>
+</details>
+<p>I should emphasize that when we go from an <span
+class="math inline">\(r\)</span>-regular multigraph to a simple graph,
+Hall’s condition will still be true: it will just no longer follow
+automatically from <a class="booklink" href="#thm:regular-matching"
+data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a>.</p>
+<p>To confirm for ourselves that <a class="booklink" href="#thm:regular-matching"
+data-reference-type="ref" data-reference="thm:regular-matching">Theorem 15.2</a>
+still does work for multigraphs, we could go through all our proofs and
+verify that nothing changes in the presence of parallel edges. (We would
+need to go through many proofs because of the dependencies between
+them.) However, there is a shortcut.</p>
+<p>Let <span class="math inline">\(G\)</span> be a bipartite <span
+class="math inline">\(r\)</span>-regular multigraph, and let <span
+class="math inline">\(G&#39;\)</span> be the simplification of <span
+class="math inline">\(G\)</span>. We can quickly check that the
+two-paragraph proof of <a class="booklink" href="#thm:regular-matching"
+data-reference-type="ref" data-reference="thm:regular-matching">Theorem 15.2</a>
+still works for multigraphs, and therefore <span
+class="math inline">\(G\)</span> satisfies Hall’s condition. Therefore
+<span class="math inline">\(G&#39;\)</span> also satisfies Hall’s
+condition: adjacent vertices in <span class="math inline">\(G\)</span>
+are still adjacent in <span class="math inline">\(G&#39;\)</span>, so
+neighborhoods don’t change at all. Therefore <span
+class="math inline">\(G&#39;\)</span> has a perfect matching, which
+corresponds to a perfect matching in <span
+class="math inline">\(G\)</span>.</p>
+<p>It is possible to generalize the result of <a class="booklink"
+href="#thm:regular-matching" data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a>. Suppose that some
+vertices in <span class="math inline">\(A\)</span> can have degree more
+than <span class="math inline">\(r\)</span>, and some vertices in <span
+class="math inline">\(B\)</span> can have degree less than <span
+class="math inline">\(r\)</span>. Then <span
+class="math inline">\(r|S|\)</span> is a lower bound on the number of
+edges with an endpoint in <span class="math inline">\(S\)</span>, while
+<span class="math inline">\(r|N(S)|\)</span> is an upper bound on the
+number of edges with an endpoint in <span
+class="math inline">\(N(S)\)</span>, but this only extends the
+inequalities we have; we are still able to obtain <span
+class="math inline">\(r|N(S)| \ge r|S|\)</span> and verify Hall’s
+condition.</p>
+<details class="qa">
+<summary>Does this give us a perfect matching?</summary>
+<p>No, because it’s now possible that <span
+class="math inline">\(|A| &lt; |B|\)</span>.</p>
+</details>
+<p>However, we can still obtain the following corollary:</p>
+<div id="cor:inequality-matching" class="corollary">
+<p><strong>Corollary 15.3</strong>. <em>For all <span
+class="math inline">\(r\)</span>, if <span
+class="math inline">\(G\)</span> is a bipartite graph with bipartition
+<span class="math inline">\((A,B)\)</span> such that every vertex in
+<span class="math inline">\(A\)</span> has degree at least <span
+class="math inline">\(r\)</span>, while every vertex in <span
+class="math inline">\(B\)</span> has degree at most <span
+class="math inline">\(r\)</span>, then <span
+class="math inline">\(G\)</span> has a matching that covers <span
+class="math inline">\(A\)</span>.</em></p>
+</div>
+<p>Armed with Hall’s theorem and several of its variants, we are now
+ready to tackle some problems outside graph theory.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="a-three-card-magic-trick">A three-card magic trick</h2>
+<p>Here is a mathematical card trick I know. A version of it using the
+ordinary <span class="math inline">\(52\)</span>-card deck was invented
+by Fitch Cheney <span class="citation" data-cites="Lee50"><a href="../appendix/bibliography.html#ref-Lee50">[69]</a></span>, but I
+will present a simplified version with a deck of <span
+class="math inline">\(8\)</span> cards, numbered <span
+class="math inline">\(1\)</span> through <span
+class="math inline">\(8\)</span>.</p>
+<p>You choose <span class="math inline">\(3\)</span> cards from the
+deck, however you like, and give them to my assistant, while I look away
+or even temporarily leave the room. The assistant then hands me two of
+the cards, one at a time, and hands the third card back to you, for
+reference.</p>
+<p>I have not seen the third card you’re holding, at any point.
+Nevertheless, I can now perform some quick mental arithmetic and name
+the number on that card!</p>
+<p>How is this possible? The answer doesn’t involve any hidden
+communication: my assistant doesn’t try to communicate the third card
+via eyebrow gestures and split-second timing. The answer involves only
+mathematics. Before describing a particular implementation of this
+trick, let’s understand how it is even possible to make the trick
+work.</p>
+<p>Consider the following bipartite graph. On one side of the
+bipartition, the vertices are sets of three cards: <span
+class="math inline">\(\{1,2,3\}\)</span> through <span
+class="math inline">\(\{6,7,8\}\)</span>. In the magic trick, you choose
+three cards, which we can represent by a choice of one of these
+vertices. On the other side, the vertices are ordered pairs of two
+cards: <span class="math inline">\((1,2)\)</span>, <span
+class="math inline">\((1,3)\)</span>, and so on through <span
+class="math inline">\((8,7)\)</span>. In the magic trick, this
+represents the information I get: the order in which the assistant hands
+me the cards makes the pair an ordered pair.</p>
+<figure class="bookfig" id="fig:magic-trick">
+<div class="subfigures">
+<img style="width: 83vw; max-width: 664px" src="../images/15-1.png">
+</div>
+<figcaption>The bipartite graph for the three-card magic
+trick</figcaption>
+</figure>
+<p>For the edges, join each set of three cards to the <span
+class="math inline">\(6\)</span> ordered pairs that can be formed from
+it: these represent the <span class="math inline">\(6\)</span> choices
+my assistant has, in deciding which two cards to give me and in which
+order. The graph has <span class="math inline">\(112\)</span> vertices,
+so it is too big to draw in full, but <a class="booklink" href="#fig:magic-trick"
+data-reference-type="ref" data-reference="fig:magic-trick">Figure 15.1</a> shows
+a portion of it: enough to see all the neighbors of vertices <span
+class="math inline">\(\{1,2,3\}\)</span> on the first side and of <span
+class="math inline">\((2,3)\)</span> and <span
+class="math inline">\((3,2)\)</span> on the second side.</p>
+<p>My assistant’s strategy, whatever it might be, picks a designated
+neighbor of each vertex on the first side of the graph; for example, if
+<span class="math inline">\((1,2)\)</span> is the designated neighbor of
+<span class="math inline">\(\{1,2,3\}\)</span>, then if you choose the
+cards numbered <span class="math inline">\(1\)</span>, <span
+class="math inline">\(2\)</span>, and <span
+class="math inline">\(3\)</span>, my assistant will hand me card <span
+class="math inline">\(1\)</span> and then card <span
+class="math inline">\(2\)</span>. Let <span
+class="math inline">\(M\)</span> (for “magic”) be the spanning subgraph
+containing only the edges between a vertex on the first side and its
+designated neighbor; by construction, every vertex on the first side has
+degree <span class="math inline">\(1\)</span> in <span
+class="math inline">\(M\)</span>.</p>
+<p>I presumably know <span class="math inline">\(M\)</span> ahead of
+time, so if I am handed card <span class="math inline">\(1\)</span> and
+then card <span class="math inline">\(2\)</span>, I should think about
+the edges of <span class="math inline">\(M\)</span> incident to vertex
+<span class="math inline">\((1,2)\)</span>. If the edge between <span
+class="math inline">\(\{1,2,3\}\)</span> and <span
+class="math inline">\((1,2)\)</span> is the only such edge in <span
+class="math inline">\(M\)</span>, then I know that the third card must
+have been <span class="math inline">\(3\)</span>. If, however, there are
+multiple edges of <span class="math inline">\(M\)</span> incident to
+<span class="math inline">\((1,2)\)</span>, then I have many theories,
+and cannot identify the third card. In other words, the magic trick only
+works if every vertex on the second side has degree at most <span
+class="math inline">\(1\)</span> in <span
+class="math inline">\(M\)</span>: if <span
+class="math inline">\(M\)</span> is a matching!</p>
+<p>Does such a matching exist? A first step is to check the number of
+vertices. There are <span class="math inline">\(\binom 83 = \frac{8
+\cdot 7 \cdot 6}{3!} = 56\)</span> vertices on the first side: the
+number of ways to choose a set of <span class="math inline">\(3\)</span>
+objects out of <span class="math inline">\(8\)</span>. There are <span
+class="math inline">\(8\cdot 7 = 56\)</span> vertices on the second
+side: the number of ways to choose a pair of <span
+class="math inline">\(2\)</span> distinct objects out of <span
+class="math inline">\(8\)</span>. So it’s conceivable to have a matching
+<span class="math inline">\(M\)</span> that covers all <span
+class="math inline">\(56\)</span> vertices on the first side, as long as
+it also covers all <span class="math inline">\(56\)</span> vertices on
+the second side: it must be a perfect matching. We haven’t ruled out the
+possibility that the magic trick works.</p>
+<details class="qa">
+<summary>Why do we divide by <span
+class="math inline">\(3!\)</span> in <span class="math inline">\(\frac{8
+\cdot 7 \cdot 6}{3!}\)</span>, but don’t divide by anything in <span
+class="math inline">\(8\cdot 7\)</span>?</summary>
+<p>In the first case, we’re counting sets,
+which are unordered, so we divide by the <span
+class="math inline">\(3!\)</span> ways to order the elements. In the
+second case, we’re counting ordered pairs: my assistant hands me a first
+card and a second card.</p>
+</details>
+<p>To see that the graph for the <span
+class="math inline">\(8\)</span>-card magic trick has a perfect
+matching, all we have to do is observe that it is <span
+class="math inline">\(6\)</span>-regular and apply <a class="booklink"
+href="#thm:regular-matching" data-reference-type="ref"
+data-reference="thm:regular-matching">Theorem 15.2</a>.</p>
+<details class="qa">
+<summary>Why is the graph <span
+class="math inline">\(6\)</span>-regular?</summary>
+<p>For every pair of cards I see, there are
+<span class="math inline">\(6\)</span> possibilities for the missing
+third card. For every three cards my assistant sees, there are <span
+class="math inline">\(6\)</span> possible actions: <span
+class="math inline">\(3\)</span> ways to choose the first card to pass
+me, multiplied by <span class="math inline">\(2\)</span> ways to choose
+the second card.</p>
+</details>
+<p>We can generalize to a <span class="math inline">\(k\)</span>-card
+magic trick: you choose <span class="math inline">\(k\)</span> cards
+from a (potentially very large) deck, my assistant hands me <span
+class="math inline">\(k-1\)</span> of them in some order, and I must
+guess the last card.</p>
+<div id="prop:magic-trick" class="prop">
+<p><strong>Proposition 15.4</strong>. <em>The <span
+class="math inline">\(k\)</span>-card magic trick can be performed if
+the deck contains at most <span class="math inline">\(k! + k -
+1\)</span> cards.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Suppose the deck contains <span
+class="math inline">\(n\)</span> cards; construct the bipartite graph
+with bipartition <span class="math inline">\((A,B)\)</span> where <span
+class="math inline">\(A\)</span> is the set of all unordered <span
+class="math inline">\(k\)</span>-card hands, <span
+class="math inline">\(B\)</span> is the set of all ordered sequences of
+<span class="math inline">\(k-1\)</span> cards, and there is an edge
+whenever a <span class="math inline">\(k\)</span>-card hand contains all
+cards in the <span class="math inline">\((k-1)\)</span>-card
+sequence.</p>
+<p>Then every vertex in <span class="math inline">\(A\)</span> has
+degree <span class="math inline">\(k \cdot (k-1)! = k!\)</span>: when my
+assistant takes a <span class="math inline">\(k\)</span>-card hand and
+hands me <span class="math inline">\(k-1\)</span> cards in some order,
+there are <span class="math inline">\(k\)</span> ways to choose which
+card I don’t get to see, and <span class="math inline">\((k-1)!\)</span>
+ways to sort the cards I do see. Every vertex in <span
+class="math inline">\(B\)</span> has degree <span
+class="math inline">\(n-k+1\)</span>: when I am handed <span
+class="math inline">\(k-1\)</span> cards, the number of <span
+class="math inline">\(k\)</span>-card hands they could have come from is
+equal to the number of possibilities for the <span
+class="math inline">\(k\)</span><sup>th</sup> card, which is <span
+class="math inline">\(n -(k-1)\)</span> because that card can be any of
+the cards except for the <span class="math inline">\(k-1\)</span> I
+see.</p>
+<p>If we let <span class="math inline">\(r = k!\)</span>, then every
+vertex in <span class="math inline">\(A\)</span> has degree at least
+(actually, exactly) <span class="math inline">\(r\)</span>. Provided
+<span class="math inline">\(n-k+1 \le r\)</span>, every vertex in <span
+class="math inline">\(B\)</span> has degree at most <span
+class="math inline">\(r\)</span>; this inequality is equivalent to <span
+class="math inline">\(n \le k! + k - 1\)</span>. When this happens, by
+<a class="booklink" href="#cor:inequality-matching" data-reference-type="ref"
+data-reference="cor:inequality-matching">Corollary 15.3</a>, the graph has a
+matching <span class="math inline">\(M\)</span> that covers all vertices
+in <span class="math inline">\(A\)</span>.</p>
+<p>At least in principle, if my assistant and I agree on a matching
+<span class="math inline">\(M\)</span>, then we have a strategy for the
+<span class="math inline">\(k\)</span>-card trick. When handed <span
+class="math inline">\(k\)</span> cards, my finds that <span
+class="math inline">\(k\)</span>-card hand as a vertex in <span
+class="math inline">\(M\)</span>, and looks at the only neighbor of that
+vertex to see which <span class="math inline">\(k-1\)</span> cards to
+give me, and in which order. When I am handed that sequence of <span
+class="math inline">\(k-1\)</span> cards, I can do the reverse: find
+that sequence as a vertex in <span class="math inline">\(M\)</span>, and
+look at the only neighbor of that vertex to see which <span
+class="math inline">\(k\)</span> cards were chosen. (If <span
+class="math inline">\(n &lt; k! + k -1\)</span>, not all sequence of
+<span class="math inline">\(k-1\)</span> cards are covered by <span
+class="math inline">\(M\)</span>, but every sequence my assistant
+actually hands is guaranteed to be covered!) This tells me, in
+particular, which card is the hidden card. ◻</p>
+</div>
+<details class="qa">
+<summary>What’s the problem with implementing this
+strategy?</summary>
+<p>For an arbitrary matching, too much
+memorization is necessary! Essentially, my assistant and I have to
+memorize what to do in every possible situation.</p>
+</details>
+<p>In 2002, Michael Kleber <span class="citation" data-cites="Kleber02"><a href="../appendix/bibliography.html#ref-Kleber02">[62]</a></span> not only proved <a class="booklink"
+href="#prop:magic-trick" data-reference-type="ref"
+data-reference="prop:magic-trick">Proposition 15.4</a>, but also described a strategy
+for the <span class="math inline">\(k\)</span>-card trick that can be
+implemented in practice, and I will finish our discussion of magic
+tricks by describing it in the three-card case.</p>
+<p>My assistant’s job is to add up the numbers on the three cards, and
+find the remainder when the sum is divided by <span
+class="math inline">\(3\)</span>. The card my assistant hands back to
+you is the smallest of the three cards if the remainder is <span
+class="math inline">\(0\)</span>, the middle card if the remainder is
+<span class="math inline">\(1\)</span>, and the largest card if the
+remainder is <span class="math inline">\(2\)</span>. My assistant hands
+me the other two cards in increasing order if the missing card is one of
+the three smallest cards I won’t see, and in decreasing order
+otherwise.</p>
+<details class="qa">
+<summary>What will my assistant do if you choose
+the cards <span class="math inline">\(1, 3, 6\)</span>?</summary>
+<p><span
+class="math inline">\(1+3+6=10\)</span>, which leaves a remainder of
+<span class="math inline">\(1\)</span> when divided by <span
+class="math inline">\(3\)</span>, so my assistant will hand you the
+middle card: <span class="math inline">\(3\)</span>. Of the cards I
+won’t see, the three smallest ones are <span class="math inline">\(2, 3,
+4\)</span>, of which <span class="math inline">\(3\)</span> is one, so
+my assistant hands me <span class="math inline">\(1\)</span>, then <span
+class="math inline">\(6\)</span>.</p>
+</details>
+<p>My job is to label the unseen cards, in order from largest to
+smallest, as <span class="math inline">\({&lt;}2\)</span>, <span
+class="math inline">\({&lt;}1\)</span>, <span
+class="math inline">\({&lt;}0\)</span>, <span
+class="math inline">\({&gt;}2\)</span>, <span
+class="math inline">\({&gt;}1\)</span>, and <span
+class="math inline">\({&gt;}0\)</span>. I then guess the one where the
+inequality sign (<span class="math inline">\(&lt;\)</span> or <span
+class="math inline">\(&gt;\)</span>) matches the relationship between
+the first and second card I am given, and the number (<span
+class="math inline">\(0\)</span>, <span
+class="math inline">\(1\)</span>, or <span
+class="math inline">\(2\)</span>) matches the remainder when the sum of
+my two cards is divided by <span class="math inline">\(3\)</span>.</p>
+<details class="qa">
+<summary>What will I do if I am handed the cards
+<span class="math inline">\(1\)</span> and <span
+class="math inline">\(6\)</span> in that order?</summary>
+<p>Since <span
+class="math inline">\(1&lt;6\)</span> and <span
+class="math inline">\(1+6\)</span> leaves a remainder of <span
+class="math inline">\(1\)</span> when divided by <span
+class="math inline">\(3\)</span>, I want the card labeled <span
+class="math inline">\({&lt;}1\)</span>: the second-smallest unseen card.
+So I guess card <span class="math inline">\(3\)</span>.</p>
+</details>
+<p>Though this strategy is workable, and generalizes well, I wonder if
+there’s a simpler procedure specifically for the three-card magic trick.
+Maybe you will find one!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="generalized-tic-tac-toe">Generalized tic-tac-toe</h2>
+<p>The ordinary game of tic-tac-toe is played on a <span
+class="math inline">\(3 \times 3\)</span> grid. Players take turns
+placing their mark to claim an empty space in the grid: a for the first
+player and a for the second player. A player wins by claiming all three
+spaces in a horizontal, vertical, or diagonal line; if this does not
+happen when the board is filled, then the game is a draw.</p>
+<p>The ordinary game of tic-tac-toe is not very interesting once you’ve
+learned how to play: every game between two skilled players ends in a
+draw. However, there are many ways to generalize it. The game gomoku is
+played on a <span class="math inline">\(15 \times 15\)</span> board, and
+the winning condition is to get <span class="math inline">\(5\)</span>
+consecutive pieces in a row. Mathematicians have also tried playing
+tic-tac-toe in three (or more?) dimensions. A <span
+class="math inline">\(3 \times 3 \times 3\)</span> game is not very
+interesting, because the first player has an insurmountable advantage
+when claiming the center space, but <span class="math inline">\(4 \times
+4 \times 4\)</span> tic-tac-toe is worth playing. You just have to learn
+to spot the winning lines (one example is shown in <a class="booklink"
+href="#fig:4x4x4-tic-tac-toe" data-reference-type="ref"
+data-reference="fig:4x4x4-tic-tac-toe">Figure 15.2</a>).</p>
+<figure class="bookfig" id="fig:4x4x4-tic-tac-toe">
+<div class="subfigures">
+<img style="width: 56vw; max-width: 448px" src="../images/15-2.png">
+</div>
+<figcaption>A winning line in <span class="math inline">\(4 \times 4
+\times 4\)</span> tic-tac-toe</figcaption>
+</figure>
+<p>We will consider tic-tac-toe in even further abstraction: there is a
+set of points <span class="math inline">\(\mathcal P\)</span>, which the
+players take turns claiming, and a set of winning lines <span
+class="math inline">\(\mathcal L\)</span>. Each element of <span
+class="math inline">\(\mathcal L\)</span> is a subset of <span
+class="math inline">\(\mathcal P\)</span>, and a player that claims all
+the elements of a winning line wins.</p>
+<p>Graph theory cannot solve all possible tic-tac-toe games at once, but
+an application of Hall’s theorem can let us stop thinking about games
+that are too boring: either player can easily guarantee a draw by a
+strategy with very little interaction.</p>
+<div id="prop:tic-tac-toe" class="prop">
+<p><strong>Proposition 15.5</strong>. <em>In a generalized tic-tac-toe
+game where every set of <span class="math inline">\(k\)</span> winning
+lines contain at least <span class="math inline">\(2k\)</span> points in
+total, either player can guarantee themselves at least a draw.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We will construct a somewhat unusual bipartite graph
+to represent the game. On one side of the bipartition, we will have
+<span class="math inline">\(\mathcal P\)</span>: the set of points. On
+the other side of the bipartition, we will not put <span
+class="math inline">\(\mathcal L\)</span>, but rather two disjoint sets
+called <span class="math inline">\(\mathcal L^+\)</span> and <span
+class="math inline">\(\mathcal L^-\)</span>. For every winning line
+<span class="math inline">\(\ell \in \mathcal L\)</span>, we put a
+“positive vertex” <span class="math inline">\(\ell^+\)</span> into <span
+class="math inline">\(\mathcal L^+\)</span> and a “negative vertex”
+<span class="math inline">\(\ell^-\)</span> into <span
+class="math inline">\(\mathcal L^-\)</span>. Both <span
+class="math inline">\(\ell^+\)</span> and <span
+class="math inline">\(\ell^-\)</span> will be adjacent to the same set
+of points in <span class="math inline">\(\mathcal P\)</span>: all the
+points contained in <span class="math inline">\(\ell\)</span>.</p>
+<p>Next, we set out to check Hall’s condition for a matching in this
+graph to cover <span class="math inline">\(\mathcal L^+ \cup \mathcal
+L^-\)</span>. Let <span class="math inline">\(S \subseteq \mathcal L^+
+\cup \mathcal L^-\)</span> be an arbitrary set. Then either <span
+class="math inline">\(|S \cap \mathcal L^+|\)</span> or <span
+class="math inline">\(|S \cap \mathcal L^-|\)</span> is at least <span
+class="math inline">\(\frac12|S|\)</span>: either at least half the
+vertices in <span class="math inline">\(S\)</span> are positive, or at
+least half the vertices are negative. The two situations are symmetric,
+so we assume <span class="math inline">\(|S \cap \mathcal L^+| \ge
+\frac12|S|\)</span>.</p>
+<p>If <span class="math inline">\(k = |S \cap \mathcal L^+|\)</span>,
+then there are <span class="math inline">\(k\)</span> winning lines
+corresponding to vertices in <span class="math inline">\(S \cap \mathcal
+L^+\)</span>, and by the condition we’ve assumed, there are at least
+<span class="math inline">\(2k\)</span> points on these lines. All these
+points are in <span class="math inline">\(N(S \cap \mathcal
+L^+)\)</span>, and therefore in particular they are in <span
+class="math inline">\(N(S)\)</span>. Therefore <span
+class="math inline">\(|N(S)| \ge 2k \ge |S|\)</span>, and Hall’s
+condition holds.</p>
+<p>Hall’s theorem gives us a matching in our unusually constructed
+graph, but what do we do with this matching? Well, for every line <span
+class="math inline">\(\ell\)</span>, the matching gives us two points on
+<span class="math inline">\(\ell\)</span>: the point matched to <span
+class="math inline">\(\ell^+\)</span> and the point matched to <span
+class="math inline">\(\ell^-\)</span>. In other words, from every
+winning line we’ve selected two points, such that each point has been
+selected from at most one of the winning lines through it.</p>
+<p>Using these selected points, you can obtain a draw whether you are
+the first player or the second. Suppose your opponent has played on one
+of the points selected from winning line <span
+class="math inline">\(\ell\)</span>. Then respond by claiming the other
+point selected from <span class="math inline">\(\ell\)</span>, if you
+have not claimed it already. In all other cases—if your opponent’s move
+is not the point selected from any line, or if you’ve already claimed
+the other point, or if it’s the first move of the game—play arbitrarily.
+(A strategy of this type is called a pairing strategy in game
+theory.)</p>
+<details class="qa">
+<summary>What if your opponent plays on that point
+with the goal of winning along some line other than <span
+class="math inline">\(\ell\)</span>?</summary>
+<p>You don’t care, because that other line
+has two selected points of its own.</p>
+</details>
+<p>If you use the pairing strategy, you will never lose, because your
+opponent can never claim all the points on any line. To do so,
+eventually your opponent would need to claim one of the selected points
+from that line, but then you will just claim the other point. You will
+probably not win, either, because the pairing strategy makes absolutely
+no effort to do so; it’s possible that you will win accidentally.
+However, you are guaranteed at least a draw. ◻</p>
+</div>
+<p>The condition of <a class="booklink" href="#prop:tic-tac-toe"
+data-reference-type="ref" data-reference="prop:tic-tac-toe">Proposition 15.5</a>
+seems hard to check, but for many tic-tac-toe games, it turns out <span
+class="math inline">\(k\)</span> winning lines will contain far more
+than <span class="math inline">\(2k\)</span> points in most cases, leaving only
+a few cases to check. For example, consider a <span
+class="math inline">\(5\times 5\)</span> board. A single line is
+guaranteed to have <span class="math inline">\(5\)</span> points; a
+second line is guaranteed to add <span class="math inline">\(4\)</span>
+new ones; a third line is guaranteed to add <span
+class="math inline">\(3\)</span> new ones, for a total of <span
+class="math inline">\(12\)</span>.</p>
+<details class="qa">
+<summary>How can we argue rigorously that <span
+class="math inline">\(3\)</span> lines contain at least <span
+class="math inline">\(12\)</span> points?</summary>
+<p>They have <span
+class="math inline">\(5+5+5=15\)</span> points if we double-count the
+intersections, and <span class="math inline">\(3\)</span> lines have at
+most <span class="math inline">\(3\)</span> intersection points.</p>
+</details>
+<p>Since <span class="math inline">\(12\)</span> points is enough for up
+to <span class="math inline">\(6\)</span> lines, we can skip ahead to
+considering a set of <span class="math inline">\(7\)</span> lines. These
+cover most of the board, and with a little bit more thinking, we can
+conclude that the worst case is a set of all <span
+class="math inline">\(k=12\)</span> lines, which cover all <span
+class="math inline">\(25\)</span> points. Therefore <a class="booklink"
+href="#prop:tic-tac-toe" data-reference-type="ref"
+data-reference="prop:tic-tac-toe">Proposition 15.5</a> applies to tic-tac-toe on a
+<span class="math inline">\(5\times 5\)</span> board.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="incomparable-sets">Incomparable sets</h2>
+<p>Our setting in this section will be the world of subsets of an <span
+class="math inline">\(n\)</span>-element sets; we might as well assume
+they are subsets of <span
+class="math inline">\(\{1,2,\dots,n\}\)</span>, because the exact
+elements won’t matter.</p>
+<p>Two subsets <span class="math inline">\(X\)</span> and <span
+class="math inline">\(Y\)</span> are called <em>comparable</em> if <span
+class="math inline">\(X \subseteq Y\)</span> or <span
+class="math inline">\(Y \subseteq X\)</span>, and <em>incomparable</em>
+otherwise. For example, the set <span
+class="math inline">\(\{2,3\}\)</span> is comparable to (and a subset
+of) the set <span class="math inline">\(\{2,3,4\}\)</span>; it is
+incomparable to <span class="math inline">\(\{1,3,4\}\)</span>. You can
+imagine that if the elements represent objects you want to own, then
+<span class="math inline">\(\{2,3\}\)</span> is clearly not as good as
+<span class="math inline">\(\{2,3,4\}\)</span>, but it is not certain
+which of <span class="math inline">\(\{2,3\}\)</span> or <span
+class="math inline">\(\{1,3,4\}\)</span> is better. For example, what if
+elements <span class="math inline">\(1\)</span>, <span
+class="math inline">\(3\)</span>, and <span
+class="math inline">\(4\)</span> are different kinds of cookies, while
+element <span class="math inline">\(2\)</span> is an expensive car?</p>
+<p>Suppose we want to pick a family<a href="#fn1" class="footnote-ref"
+id="fnref1" role="doc-noteref"><sup>1</sup></a> of sets in which no two
+sets are comparable. An example is the family <span
+class="math inline">\(\big\{\{1,2,3\}, \{2,4\},
+\{1,3,4\}\big\}\)</span>.</p>
+<details class="qa">
+<summary>What is largest family of subsets of <span
+class="math inline">\(\{1,2,3,4\}\)</span> in which no two are
+comparable?</summary>
+<p><span class="math inline">\(\big\{\{1,2\},
+\{1,3\}, \{1,4\}, \{2,3\}, \{2,4\}, \{3,4\}\big\}\)</span>, the family
+of all <span class="math inline">\(2\)</span>-element subsets.</p>
+</details>
+<p>In general, if we take the family of all <span
+class="math inline">\(k\)</span>-element subsets, for any <span
+class="math inline">\(k\)</span>, then any two subsets in the family
+will be incomparable. The number of sets in this family is given by the
+binomial coefficient <span class="math inline">\(\binom nk =
+\frac{n!}{k! (n-k)!}\)</span>. This is maximized when <span
+class="math inline">\(k = n/2\)</span>: for example, when <span
+class="math inline">\(n=4\)</span> we have <span
+class="math display">\[\binom 40=1, \;
+	\binom 41=4, \;
+	\binom 42=6, \;
+	\binom 43=4, \;
+	\binom 44=1.\]</span> So we want the family of all <span
+class="math inline">\((n/2)\)</span>-element subsets. We will call this
+the <em>middle layer</em> family.</p>
+<details class="qa">
+<summary>What if <span
+class="math inline">\(n\)</span> is odd?</summary>
+<p>When <span
+class="math inline">\(n\)</span> is odd, there are two equally good
+middle layers: the family of <span
+class="math inline">\(\frac{n-1}{2}\)</span>-element subsets, and the
+family of <span class="math inline">\(\frac{n+1}{2}\)</span>-element
+subsets. (For example, if <span class="math inline">\(n=5\)</span>, then
+<span class="math inline">\(\binom 52 = \binom 53 = 10\)</span>.</p>
+</details>
+<p>By convention, let’s round <span class="math inline">\(n/2\)</span>
+down if <span class="math inline">\(n\)</span> is odd. The notation for
+rounding down is <span class="math inline">\(\lfloor
+n/2\rfloor\)</span>, so the formula <span
+class="math inline">\(\binom{n}{\lfloor n/2\rfloor}\)</span> tells us
+the size of the middle layer family.</p>
+<p>In 1928, Emanuel Sperner proved <span class="citation" data-cites="Sperner28"><a href="../appendix/bibliography.html#ref-Sperner28">[94]</a></span> that this is the best we can do, for any
+<span class="math inline">\(n\)</span>. He did not use Hall’s theorem to
+do this, but we will.</p>
+<div id="thm:sperner" class="theorem">
+<p><strong>Theorem 15.6</strong>. <em>If <span
+class="math inline">\(\mathcal F\)</span> is a family of subsets of
+<span class="math inline">\(\{1, 2, \dots, n\}\)</span> such that no two
+different sets <span class="math inline">\(X, Y \in \mathcal F\)</span>
+are comparable, then <span class="math inline">\(|\mathcal F| \le
+\binom{n}{\lfloor n/2\rfloor}\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> In <a class="booklink" href="../beginning/degrees.html">Chapter 4</a>, I
+mentioned that the hypercube graph <span
+class="math inline">\(Q_n\)</span> can be useful when reasoning about
+set families, and that’s what we will do here. We defined the vertex set
+of <span class="math inline">\(Q_n\)</span> to be the set of <span
+class="math inline">\(n\)</span>-bit strings: sequences <span
+class="math inline">\(b_1b_2\dots b_n\)</span> where each <span
+class="math inline">\(b_i\)</span> is either <span
+class="math inline">\(0\)</span> or <span
+class="math inline">\(1\)</span>. To relate this to set families, a
+vertex <span class="math inline">\(b_1 b_2 \dots b_n\)</span> can be
+identified with the subset of <span class="math inline">\(\{1, 2, \dots,
+n\}\)</span> containing an element <span
+class="math inline">\(i\)</span> whenever <span
+class="math inline">\(b_i = 1\)</span>. The edges, which join <span
+class="math inline">\(n\)</span>-bit strings that differ in only one
+position, now tell us which two sets differ only by the presence or
+absence of one element. For the rest of the proof, I will switch to
+using set-related terminology. <a class="booklink"
+href="#fig:hypercube-graph-sets" data-reference-type="ref"
+data-reference="fig:hypercube-graph-sets">Figure 15.3(a)</a> shows, for example,
+<span class="math inline">\(Q_4\)</span> with the vertices interpreted
+as subsets (and <span class="math inline">\(\{x,y,z\}\)</span> written
+as <span class="math inline">\(xyz\)</span> to simplify the
+diagram).</p>
+<figure class="bookfig" id="fig:sperner">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hypercube-graph-sets">
+<img style="width: 32vw; max-width: 256px" src="../images/15-3.png">
+<figcaption><span class="math inline">\(Q_4\)</span>, interpreting
+vertices as subsets</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:m-and-h">
+<img style="width: 39vw; max-width: 312px" src="../images/15-4.png">
+<figcaption><span class="math inline">\(H = M_0 \cup M_1 \cup M_2 \cup
+M_3\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Diagrams accompanying the proof of <a class="booklink"
+href="#thm:sperner" data-reference-type="ref"
+data-reference="thm:sperner">Theorem 15.6</a></figcaption>
+</figure>
+<p>We proved in <a class="booklink" href="../matchings/bipartite.html#prop:cube-bipartite">Proposition 13.2</a> that
+<span class="math inline">\(Q_n\)</span> as a whole is bipartite, but a
+perfect matching in <span class="math inline">\(Q_n\)</span> will not
+help us. Instead, we will write <span class="math inline">\(Q_n\)</span>
+as a union of bipartite graphs: <span class="math display">\[Q_n =
+G_{n,0} \cup G_{n,1} \cup \dots \cup G_{n,n-1}\]</span> where <span
+class="math inline">\(G_{n,k}\)</span> is the subgraph of <span
+class="math inline">\(Q_n\)</span> induced by the sets of size <span
+class="math inline">\(k\)</span> or <span
+class="math inline">\(k+1\)</span>. In other words:</p>
+<ul>
+<li><p><span class="math inline">\(G_{n,k}\)</span> has the bipartition
+<span class="math inline">\((A,B)\)</span> where <span
+class="math inline">\(A\)</span> is the set of <span
+class="math inline">\(k\)</span>-element subsets of <span
+class="math inline">\(\{1,2,\dots,n\}\)</span>, and <span
+class="math inline">\(B\)</span> is the set of <span
+class="math inline">\((k+1)\)</span>-element subsets;</p></li>
+<li><p>An edge <span class="math inline">\(xy\)</span> with <span
+class="math inline">\(x\in A\)</span> and <span class="math inline">\(y
+\in B\)</span> exists whenever we can add one more element to <span
+class="math inline">\(x\)</span> to make <span
+class="math inline">\(y\)</span>. (It will be important later that when
+this happens, <span class="math inline">\(x\)</span> is a subset of
+<span class="math inline">\(y\)</span>.)</p></li>
+</ul>
+<p>In <span class="math inline">\(G_{n,k}\)</span>, every vertex <span
+class="math inline">\(x \in A\)</span> has <span
+class="math inline">\(n-k\)</span> neighbors in <span
+class="math inline">\(B\)</span>: there are <span
+class="math inline">\(n-k\)</span> elements of <span
+class="math inline">\(\{1,2,\dots,n\}\)</span> not already in <span
+class="math inline">\(x\)</span> which we can add. Every vertex <span
+class="math inline">\(y \in B\)</span> has <span
+class="math inline">\(k+1\)</span> neighbors in <span
+class="math inline">\(A\)</span>: it has <span
+class="math inline">\(k+1\)</span> elements which we can remove.
+Provided <span class="math inline">\(n-k \ge k+1\)</span>, or <span
+class="math inline">\(k \le \frac{n-1}{2}\)</span>, <a class="booklink"
+href="#cor:inequality-matching" data-reference-type="ref"
+data-reference="cor:inequality-matching">Corollary 15.3</a> applies, giving us a
+matching in <span class="math inline">\(G_{n,k}\)</span> that covers
+<span class="math inline">\(A\)</span>.</p>
+<details class="qa">
+<summary>What kind of matching can we get if <span
+class="math inline">\(k \ge \frac{n-1}{2}\)</span>?</summary>
+<p>In this case, <a class="booklink"
+href="#cor:inequality-matching" data-reference-type="ref"
+data-reference="cor:inequality-matching">Corollary 15.3</a> would apply if we
+switched the roles of <span class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>, so there is a matching that covers
+<span class="math inline">\(B\)</span>.</p>
+</details>
+<p>In either case, call this matching <span
+class="math inline">\(M_k\)</span>. As a general rule, <span
+class="math inline">\(M_k\)</span> covers the side of <span
+class="math inline">\(G_{n,k}\)</span> with fewer elements, which is the
+side further from the middle layer(s).</p>
+<p>Now the magic happens! Consider the union <span
+class="math inline">\(M_0 \cup M_1 \cup M_2 \cup \dots \cup
+M_{n-1}\)</span>, and call it <span class="math inline">\(H\)</span>.
+<a class="booklink" href="#fig:m-and-h" data-reference-type="ref"
+data-reference="fig:m-and-h">Figure 15.3(b)</a> shows one possible union <span
+class="math inline">\(H\)</span> in the case <span
+class="math inline">\(n=4\)</span>.</p>
+<p>Consider a vertex of <span class="math inline">\(Q_n\)</span>
+corresponding to a subset of size <span
+class="math inline">\(k\)</span>, for any <span
+class="math inline">\(k\)</span>. This vertex has degree <span
+class="math inline">\(1\)</span> or <span
+class="math inline">\(2\)</span> in <span
+class="math inline">\(H\)</span>: if <span class="math inline">\(k \le
+\frac{n-1}{2}\)</span>, it is incident to one edge in <span
+class="math inline">\(M_k\)</span> and maybe also one edge in <span
+class="math inline">\(M_{k-1}\)</span>, while if <span
+class="math inline">\(k \ge \frac{n-1}{2}\)</span>, then it is
+guaranteed one edge in <span class="math inline">\(M_{k-1}\)</span> and
+possibly also an edge in <span class="math inline">\(M_k\)</span>. We
+can follow these edges “up” the graph (increasing the number of
+elements) and “down” the graph (decreasing the number of elements) until
+we hit a dead end—a vertex of degree <span
+class="math inline">\(1\)</span>. So the connected component containing
+the vertex we chose is a path, which means that every component of <span
+class="math inline">\(H\)</span> is a path.</p>
+<p>How many connected components are there? Well, from each vertex, we
+can always follow edges of <span class="math inline">\(H\)</span> to get
+closer to the middle layer(s): those are the guaranteed edges. Therefore
+each component of <span class="math inline">\(H\)</span> contains one
+vertex in the middle layer (or in each middle layer, for odd <span
+class="math inline">\(n\)</span>). There are <span
+class="math inline">\(\binom{n}{\lfloor n/2\rfloor}\)</span> vertices in
+the middle layer, and therefore there are <span
+class="math inline">\(\binom{n}{\lfloor n/2\rfloor}\)</span>
+components.</p>
+<p>So far, we have only looked at the structure of subsets of <span
+class="math inline">\(\{1,2,\dots,n\}\)</span>, but now we are ready to
+consider the set family <span class="math inline">\(\mathcal F\)</span>
+that <a class="booklink" href="#thm:sperner" data-reference-type="ref"
+data-reference="thm:sperner">Theorem 15.6</a> is all about. You see, <span
+class="math inline">\(\mathcal F\)</span> can never contain two sets in
+the same connected component of <span class="math inline">\(H\)</span>.
+If it did, then we could start at the set with fewer elements, and
+follow it up the path to get to the one with more elements. At each
+step, we’re adding an element, so the first set will be a subset of the
+second—but we’ve assumed that <span class="math inline">\(\mathcal
+F\)</span> does not contain two such sets.</p>
+<p>Therefore <span class="math inline">\(\mathcal F\)</span> contains at
+most one set from each connected component of <span
+class="math inline">\(H\)</span>; since there are <span
+class="math inline">\(\binom{n}{\lfloor n/2\rfloor}\)</span> components,
+we know that <span class="math inline">\(\mathcal F\)</span> contains at
+most <span class="math inline">\(\binom{n}{\lfloor n/2\rfloor}\)</span>
+elements. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Is it possible to circle a letter in each of the words below so
+that all <span class="math inline">\(9\)</span> circled letters are
+different? Either find a way to do it, or prove that it’s impossible
+using Hall’s condition.</p>
+<div class="minifig">
+<table>
+<tbody>
+<tr>
+<td style="text-align: center;">AREA</td>
+<td style="text-align: center;">APART</td>
+<td style="text-align: center;">ERRATA</td>
+</tr>
+<tr>
+<td style="text-align: center;">GRAPH</td>
+<td style="text-align: center;">PAPER</td>
+<td style="text-align: center;">RETREAT</td>
+</tr>
+<tr>
+<td style="text-align: center;">THEORY</td>
+<td style="text-align: center;">TREE</td>
+<td style="text-align: center;">YOGA</td>
+</tr>
+</tbody>
+</table>
+</div></li>
+<li><p>The multiples-of-six graph from <a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>
+is shown again below:</p>
+<div class="minifig">
+<img style="width: 56vw; max-width: 448px" src="../images/15-5.png">
+</div>
+<p>Prove that it does not have a perfect matching, but this time, using
+Hall’s theorem.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a bipartite graph
+with <span class="math inline">\(n\)</span> vertices on each side of the
+bipartition whose minimum degree <span
+class="math inline">\(\delta(G)\)</span> is greater than <span
+class="math inline">\(n/2\)</span>.</p>
+<p>Prove that <span class="math inline">\(G\)</span> has a perfect
+matching.</p></li>
+<li><p>Prove that when <span class="math inline">\(n &gt; k! + k -
+1\)</span>, it is impossible to perform the <span
+class="math inline">\(k\)</span>-card magic trick with an <span
+class="math inline">\(n\)</span>-card deck and guarantee that I guess
+the <span class="math inline">\(k\)</span><sup>th</sup> card. (This is
+not a problem about graph theory; it is a matter of counting.)</p></li>
+<li><p>Find a pairing strategy for tic-tac-toe on a <span
+class="math inline">\(5\times 5\)</span> board, where the goal is to win
+by claiming all <span class="math inline">\(5\)</span> spaces along a
+horizontal, vertical, or diagonal line.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a bipartite graph,
+with bipartition <span class="math inline">\((A,B)\)</span>, that has
+the following properties:</p>
+<ul>
+<li><p>Every vertex on side <span class="math inline">\(A\)</span> has
+degree <span class="math inline">\(3\)</span> or <span
+class="math inline">\(5\)</span>;</p></li>
+<li><p>Every vertex on side <span class="math inline">\(B\)</span> has
+degree <span class="math inline">\(2\)</span> or <span
+class="math inline">\(4\)</span>;</p></li>
+<li><p>There are no edges between vertices of degree <span
+class="math inline">\(3\)</span> and vertices of degree <span
+class="math inline">\(4\)</span>.</p></li>
+</ul>
+<p>Prove that <span class="math inline">\(G\)</span> has a matching that
+covers all vertices in <span class="math inline">\(A\)</span>.</p></li>
+<li><p>Suppose that we mark several points at integer coordinates in the
+<span class="math inline">\(xy\)</span>-plane in such a way that for
+every marked point <span class="math inline">\((a,b)\)</span>, the lines
+<span class="math inline">\(x=a\)</span> and <span
+class="math inline">\(y=b\)</span> each contain two other marked points.
+This can be done by making a <span class="math inline">\(3\times
+3\)</span> grid, or in other, more complicated ways, such as in the
+first diagram below.</p>
+<div class="minifig">
+<img style="width: 30vw; max-width: 240px" src="../images/15-6.png"> <img style="width: 30vw; max-width: 240px" src="../images/15-7.png">
+</div>
+<p>Prove that it is guaranteed to be possible to give the marked points
+<span class="math inline">\(3\)</span> different colors, as in the
+second diagram above, so that no horizontal or vertical line passes
+through two marked points of the same color.</p></li>
+<li><p>(Putnam 2012) A round-robin tournament of <span
+class="math inline">\(2n\)</span> teams lasted for <span
+class="math inline">\(2n-1\)</span> days, as follows. On each day, every
+team played one game against another team, with one team winning and one
+team losing in each of the <span class="math inline">\(n\)</span> games.
+Over the course of the tournament, each team played every other team
+exactly once. Can one necessarily choose one winning team from each day
+without choosing any team more than once?</p></li>
+<li><p>An <span class="math inline">\(n\times n\)</span> Latin square is
+an <span class="math inline">\(n\times n\)</span> grid filled with the
+integers <span class="math inline">\(1\)</span> through <span
+class="math inline">\(n\)</span> in such a way that every row and every
+column contains each integer exactly once. For example, the first <span
+class="math inline">\(5 \times 5\)</span> grid below is a Latin
+square.</p>
+<div class="minifig">
+<table class="grid">
+<tbody>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><td>3</td><td>1</td><td>4</td><td>5</td><td>2</td></tr>
+<tr><td>5</td><td>3</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>2</td><td>4</td><td>5</td><td>1</td><td>3</td></tr>
+<tr><td>4</td><td>5</td><td>2</td><td>3</td><td>1</td></tr>
+</tbody>
+</table>
+<table class="grid">
+<tbody>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><td>5</td><td>3</td><td>4</td><td>1</td><td>2</td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Suppose that, as in the second grid above, the first <span
+class="math inline">\(r\)</span> rows in the <span
+class="math inline">\(n\times n\)</span> grid are filled with integers
+<span class="math inline">\(1\)</span> through <span
+class="math inline">\(n\)</span> in a way that does not cause any
+contradictions: each of the <span class="math inline">\(r\)</span> rows
+use each integer exactly once, and no column contains any duplicates.
+Prove that we can fill in the last <span
+class="math inline">\(n-r\)</span> rows to get a Latin square.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>A “family” of sets is just a set of sets, but we give it
+a different word to make it easier to distinguish it from its
+elements.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part IV</a></li>
+  <li>Chapter 15</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="konig.html">&larr; Previous</a></li>
+  <li><a href="general.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

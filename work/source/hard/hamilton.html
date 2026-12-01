@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Hamilton Cycles - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 17;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Hamilton Cycles</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 17</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="cliques.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>This chapter begins with many examples of analyzing concrete graphs
+to find Hamilton cycles, or prove that none exist. The second half of
+this chapter is more theoretical. If you are reading this book on your
+own, you should feel free to skip to the section on tough graphs as soon
+as you feel like you’ve had enough of the discussions that come before
+it. If you are teaching from this book, then you can give more of the
+concrete examples for a gentle introduction, or leave your students to
+read them on your own if your goal is to set a faster pace.</p>
+<p>The problem of identifying Hamiltonian graphs is the first of the
+“hard problems” we will consider in this book. What do I mean by this?
+Well, most precisely put, it is an issue of complexity theory: all the
+“hard problems” covered in this part of the textbook are so-called <span
+class="sans-serif">NP</span>-complete problems. You may have heard of
+the “<span class="sans-serif">P</span> versus <span
+class="sans-serif">NP</span> problem”, an open problem in computer
+science whose solution is worth $1 000 000. Finding an efficient
+algorithm to solve an <span class="sans-serif">NP</span>-complete
+problem, or proving that such an algorithm does not exist, would earn
+you that million-dollar prize!</p>
+<p>This is not a textbook on complexity theory, however, so I will not
+go into the details. For us, the consequence of tackling hard problems
+is that we will not be able to solve them efficiently, or prove theorems
+with simple if-and-only-if conditions describing when they have a
+solution. Instead, we will prove partial guarantees, lower and upper
+bounds, and discuss algorithms that only sometimes work.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="knights-tours">Knight’s tours</h2>
+<p>A knight is a chess piece that moves either by taking one step
+vertically and two steps horizontally, or by taking two steps vertically
+and one step horizontally, as shown in <a class="booklink"
+href="#fig:knight-moves" data-reference-type="ref"
+data-reference="fig:knight-moves">Figure 17.1(a)</a>. A knight in the middle of the
+board can move to a total of <span class="math inline">\(8\)</span>
+different squares, though this number is reduced if the knight is near
+the edges of the board.</p>
+<figure class="bookfig" id="fig:knight">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:knight-moves">
+<img style="width: 41vw; max-width: 328px" src="../images/17-1.png">
+<figcaption>How a knight moves in chess</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:knight-graph">
+<img style="width: 31vw; max-width: 248px" src="../images/17-2.png">
+<figcaption>The graph of knight moves</figcaption>
+</figure>
+</div>
+<figcaption>Chess, knights, and graph theory</figcaption>
+</figure>
+<p>For the purpose of graph theory, <a class="booklink" href="#fig:knight-graph"
+data-reference-type="ref" data-reference="fig:knight-graph">Figure 17.1(b)</a> is
+the correct way to represent how a knight moves in chess. This is the
+<span class="math inline">\(64\)</span>-vertex graph with a vertex for
+each square of the chessboard, where two vertices are adjacent if a
+knight can move from one square to the other. In this chapter, we will
+just call this graph the <em><span class="math inline">\(8\times
+8\)</span> knight graph</em>.</p>
+<p>A knight’s tour is a sequence of knight moves that visits every
+square of the chessboard exactly once. Finding a knight’s tour is a
+famous mathematical chess puzzle. A slightly harder variant is the
+problem of finding a closed knight’s tour: here, after visiting every
+square, the knight must make one final move and end at the square where
+it started. Both problems have been studied extensively long before
+graph theory, both with generic methods and ones specialized to the
+chessboard <span class="citation" data-cites="Ball05"><a href="../appendix/bibliography.html#ref-Ball05">[6]</a></span>. For
+example, in 1832, H. C. von Warnsdorff proposed the short rule, “Start
+anywhere, and always move to the space from which the number of moves to
+unvisited squares is smallest.” This is quite likely (though not
+certain) to produce a knight’s tour; it is also a reasonable heuristic
+for the general problem we are about to study.</p>
+<p>Graph-theoretically, the knight’s tour problem is the problem of
+finding a path or cycle in the <span class="math inline">\(8\times
+8\)</span> knight graph that contains every vertex of the graph. In
+general, we say:</p>
+<div class="defn">
+<p><strong>Definition 17.1</strong>. <em>A <strong>Hamilton path</strong>
+(or spanning path) in a graph is a path that passes through every vertex
+of the graph. A <strong>Hamilton cycle</strong> or (or spanning cycle)
+in a graph is a cycle that passes through every vertex of the
+graph.</em></p>
+</div>
+<p>Usually, Hamilton cycles are considered to be the more fundamental
+object in graph theory, because they have a symmetry that paths lack:
+every vertex plays an identical role. As a result, graphs with Hamilton
+cycles are the ones we give a special name.</p>
+<div class="defn">
+<p><strong>Definition 17.2</strong>. <em>A graph is called
+<strong>Hamiltonian</strong> if it has a Hamilton cycle.</em></p>
+</div>
+<p>(Actually, there is also a term for graphs that have a Hamilton path:
+they are called traceable. This term is much less commonly used.)</p>
+<p><a class="booklink" href="#fig:kt-golden-star" data-reference-type="ref"
+data-reference="fig:kt-golden-star">Figure 17.2</a> shows two interesting
+subgraphs in the <span class="math inline">\(8\times 8\)</span> knight
+graph. Both of these were found by Dan Thomasson <span class="citation" data-cites="ThomassonKT"><a href="../appendix/bibliography.html#ref-ThomassonKT">[97]</a></span>, whose website features an impressive
+collection of knight’s tours.</p>
+<figure class="bookfig" id="fig:kt-golden-star">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:golden-star-1">
+<img style="width: 31vw; max-width: 248px" src="../images/17-3.png">
+<figcaption>Is this a Hamilton cycle?</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:golden-star-2">
+<img style="width: 31vw; max-width: 248px" src="../images/17-4.png">
+<figcaption>Is this a Hamilton cycle?</figcaption>
+</figure>
+</div>
+<figcaption>Two symmetric subgraphs of the <span
+class="math inline">\(8\times 8\)</span> knight graph</figcaption>
+</figure>
+<details class="qa">
+<summary>However, only one of the diagrams in
+<a class="booklink" href="#fig:kt-golden-star" data-reference-type="ref"
+data-reference="fig:kt-golden-star">Figure 17.2</a> shows a Hamilton cycle.
+Which one, and what’s wrong with the other one?</summary>
+<p><a class="booklink" href="#fig:golden-star-2"
+data-reference-type="ref" data-reference="fig:golden-star-2">Figure 17.2(b)</a>
+shows the Hamilton cycle. In <a class="booklink" href="#fig:golden-star-1"
+data-reference-type="ref" data-reference="fig:golden-star-1">Figure 17.2(a)</a>,
+every vertex has degree <span class="math inline">\(2\)</span>, but the
+edges don’t form a single cycle: there are two connected
+components!</p>
+</details>
+<p>Both diagrams in <a class="booklink" href="#fig:kt-golden-star" data-reference-type="ref"
+data-reference="fig:kt-golden-star">Figure 17.2</a> do show a <em><span class="math inline">\(2\)</span>-factor</em> of the <span class="math inline">\(8\times 8\)</span> knight graph: a spanning subgraph in which every vertex has degree <span
+class="math inline">\(2\)</span>. Every Hamilton cycle is a <span
+class="math inline">\(2\)</span>-factor, but not vice versa: a Hamilton
+cycle must also be connected!</p>
+<p>In <a class="booklink" href="../matchings/general.html">Chapter 16</a>, we saw the term <em><span
+class="math inline">\(1\)</span>-factor</em> used as a synonym for a
+perfect matching: a spanning subgraph in which every vertex has degree
+<span class="math inline">\(1\)</span>. Algorithmically, a <span
+class="math inline">\(2\)</span>-factor is not much harder to find than
+a perfect matching. On the other hand, a Hamilton cycle is much harder
+to find. There is no known efficient algorithm, and no characterization
+like Tutte’s theorem (<a class="booklink" href="../matchings/general.html#thm:tutte">Theorem 16.1</a>) of
+when a Hamilton cycle exists.</p>
+<details class="qa">
+<summary>Does the <span
+class="math inline">\(8\times 8\)</span> knight graph have a <span
+class="math inline">\(1\)</span>-factor, or perfect matching?</summary>
+<p>Yes; one way to be sure without doing any
+additional work is that we can take every other edge in the knight’s
+tour shown in <a class="booklink" href="#fig:golden-star-2"
+data-reference-type="ref" data-reference="fig:golden-star-2">Figure 17.2(b)</a>,
+and get a perfect matching. You might also be able to find some nicely
+symmetric perfect matchings from scratch.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="two-examples">Two examples</h2>
+<figure class="bookfig" id="fig:ham-examples">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:dodecahedron-graph-ham">
+<img style="width: 17vw; max-width: 136px" src="../images/17-5.png">
+<figcaption>The dodecahedron graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:petersen-graph-ham">
+<img style="width: 18vw; max-width: 144px" src="../images/17-6.png">
+<figcaption>The Petersen graph</figcaption>
+</figure>
+</div>
+<figcaption>Are these graphs Hamiltonian?</figcaption>
+</figure>
+<p>Before we develop any general theory, let’s consider two examples:
+the two graphs in <a class="booklink" href="#fig:ham-examples"
+data-reference-type="ref" data-reference="fig:ham-examples">Figure 17.3</a>. One
+of these graphs is Hamiltonian; the other is not. (Try them for yourself
+before you read my explanation, and see what you think.)</p>
+<p>The dodecahedron graph in <a class="booklink"
+href="#fig:dodecahedron-graph-ham" data-reference-type="ref"
+data-reference="fig:dodecahedron-graph-ham">Figure 17.3(a)</a> has a historical
+connection to Hamilton cycles. The mathematician William Rowan Hamilton
+was a big fan of the dodecahedron; in the 1850s, he invented a puzzle
+called the “Icosian Game”, which was effectively to find a Hamilton
+cycle in the dodecahedron graph <span class="citation" data-cites="Ball05"><a href="../appendix/bibliography.html#ref-Ball05">[6]</a></span>. Although Hamilton’s interest in the puzzle
+was more related to his study of abstract algebra, the Icosian Game is
+the reason why we refer to spanning cycles as Hamilton cycles.</p>
+<p>There is no obvious starting point to the puzzle, so I will give you
+an “in” with some mathematical trickery.</p>
+<details class="qa">
+<summary>As a <span
+class="math inline">\(3\)</span>-dimensional shape, the dodecahedron has
+<span class="math inline">\(12\)</span> faces, each of which is a
+regular pentagon. A Hamilton cycle in the dodecahedron graph uses
+several edges from each pentagon. What is the average number of edges
+used per pentagon?</summary>
+<p>Since the graph has <span
+class="math inline">\(20\)</span> vertices, a Hamilton cycle has <span
+class="math inline">\(20\)</span> edges. Each edge is also an edge
+geometrically: an edge between two faces. So if we add up the number of
+edges of the cycle on each pentagon, we will get <span
+class="math inline">\(40\)</span>: each edge will be counted twice.
+There are <span class="math inline">\(12\)</span> pentagons, so the
+average number of edges per pentagon is <span
+class="math inline">\(\frac{40}{12} = \frac{10}{3}\)</span>.</p>
+</details>
+<details class="qa">
+<summary>Is it possible that there is no pentagon
+from which we use <span class="math inline">\(4\)</span> edges?</summary>
+<p>No. We can’t use all <span
+class="math inline">\(5\)</span> edges from a pentagon—then our cycle
+would end early. But we also can’t use only <span
+class="math inline">\(3\)</span> or fewer edges from all pentagons: then
+every pentagon would be below average, which is impossible.</p>
+</details>
+<p>The pentagons are all alike. (Formally, as in <a class="booklink" href="../beginning/isomorphism.html">Chapter 2</a>, we should say that
+there is an automorphism of the dodecahedron graph that can turn any
+dodecahedron into any other.) So we can arbitrarily decide that the
+“front” pentagon will be the one in which <span
+class="math inline">\(4\)</span> edges are used. This leads us to the
+partial cycle in <a class="booklink" href="#fig:icosian-step-1"
+data-reference-type="ref"
+data-reference="fig:icosian-step-1">Figure 17.4(a)</a>.</p>
+<figure class="bookfig" id="fig:icosian-solution">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:icosian-step-1">
+<img style="width: 17vw; max-width: 136px" src="../images/17-7.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:icosian-step-2">
+<img style="width: 17vw; max-width: 136px" src="../images/17-8.png">
+<figcaption>Step 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:icosian-step-3">
+<img style="width: 17vw; max-width: 136px" src="../images/17-9.png">
+<figcaption>Step 3</figcaption>
+</figure>
+</div>
+<figcaption>Solving the “Icosian Game”</figcaption>
+</figure>
+<p>From here, we can make two other deductions.</p>
+<details class="qa">
+<summary>Our partial cycle is really a path with
+two ends. How should we continue from those ends?</summary>
+<p>We can’t use the edge connecting them,
+because then our cycle would end early. So we have to take the only
+remaining edges: the ones going outward.</p>
+</details>
+<details class="qa">
+<summary>Which edges incident to the topmost vertex
+should be part of the cycle?</summary>
+<p>There is no choice here: the vertex below
+the topmost vertex already has degree <span
+class="math inline">\(2\)</span>, so it can’t accept any more edges. We
+must use the two edges going left and right.</p>
+</details>
+<p>Applying the same logic to several other vertices on the perimeter,
+we arrive at a bigger partial solution: the one shown in <a class="booklink"
+href="#fig:icosian-step-2" data-reference-type="ref"
+data-reference="fig:icosian-step-2">Figure 17.4(b)</a>.</p>
+<p>At this point, one more “symmetry breaking” step is necessary. From
+the bottom vertex in the diagram, we must use either the edge going left
+or the edge going right. Which one? Well, it can’t possibly matter: both
+the diagram, and our partial solution so far, have left-right symmetry!
+So we can arbitrarily pick the edge going right to get one possible
+solution; its mirror image will contain the edge going left,
+instead.</p>
+<p>After this choice, there are several more forced decisions like ones
+we already made: once we use two edges out of a vertex <span
+class="math inline">\(x\)</span>, if <span
+class="math inline">\(xy\)</span> is the third edge, then it cannot be
+part of the Hamilton cycle, which forces our hand at vertex <span
+class="math inline">\(y\)</span>. Repeating these steps is all that’s
+necessary to arrive at <a class="booklink" href="#fig:icosian-step-3"
+data-reference-type="ref" data-reference="fig:icosian-step-3">Figure 17.4(c)</a>,
+the complete solution.</p>
+<p>As you see from this example, finding a Hamilton cycle really is more
+like solving a puzzle than solving a math problem. Although deductions
+like these can often handle small graphs with enough low-degree
+vertices, they are not reliable. We might have to make guesses and
+backtrack if we fail, which is a slow and tedious process.</p>
+<p>Rather than attempt such a backtracking solution for the Petersen
+graph, I will show you a different style of argument.</p>
+<div id="prop:petersen-not-ham" class="prop">
+<p><strong>Proposition 17.1</strong>. <em>The Petersen graph is not
+Hamiltonian.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> This proof will rely on just two properties of the
+Petersen graph. First, it is <span
+class="math inline">\(3\)</span>-regular, which can be checked quickly
+by looking at <a class="booklink" href="#fig:petersen-graph-ham"
+data-reference-type="ref"
+data-reference="fig:petersen-graph-ham">Figure 17.3(b)</a>. Second, as we checked
+in <a class="booklink" href="../degrees/regular.html#lemma:petersen-cycles">Lemma 5.3</a>, it
+contains no cycles of length <span class="math inline">\(3\)</span> or
+<span class="math inline">\(4\)</span>.</p>
+<p>Now, we proceed in an unusual way. Rather than starting with the
+Petersen graph and looking for a Hamilton cycle, let’s start with the
+cycle and look for the Petersen graph!</p>
+<p>What do I mean? Well, if there were any Hamilton cycle in the
+Petersen graph, then we would be able to arrange the vertices around a
+regular decagon whose edges are the edges of that cycle. This would look
+like the diagram in <a class="booklink" href="#fig:petersen-step-1"
+data-reference-type="ref"
+data-reference="fig:petersen-step-1">Figure 17.5(a)</a>—with five more edges we
+haven’t placed yet completing the diagram of the <span
+class="math inline">\(15\)</span>-edge Petersen graph. For example, from
+the topmost vertex, exactly one of the three dashed edges must exist, we
+just don’t know which one. (We need a third edge from that vertex to
+give it degree <span class="math inline">\(3\)</span>, but any edge
+other than the three dashed edges would create a short cycle.)</p>
+<figure class="bookfig" id="fig:petersen-solution">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:petersen-step-1">
+<img style="width: 17vw; max-width: 136px" src="../images/17-10.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:petersen-step-2">
+<img style="width: 17vw; max-width: 136px" src="../images/17-11.png">
+<figcaption>Step 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:petersen-step-3">
+<img style="width: 17vw; max-width: 136px" src="../images/17-12.png">
+<figcaption>Step 3</figcaption>
+</figure>
+</div>
+<figcaption>Diagrams for the proof of <a class="booklink"
+href="#prop:petersen-not-ham" data-reference-type="ref"
+data-reference="prop:petersen-not-ham">Proposition 17.1</a></figcaption>
+</figure>
+<p>Suppose we pick the left dashed edge. Then we arrive at <a class="booklink"
+href="#fig:petersen-step-2" data-reference-type="ref"
+data-reference="fig:petersen-step-2">Figure 17.5(b)</a>, and we can ask the same
+question for the bottom-most vertex…</p>
+<details class="qa">
+<summary>Which of the three dashed edges in
+<a class="booklink" href="#fig:petersen-step-2" data-reference-type="ref"
+data-reference="fig:petersen-step-2">Figure 17.5(b)</a> can we use, if we want to
+eventually complete the picture to a diagram of the Petersen graph?</summary>
+<p>None of them! They all create a <span
+class="math inline">\(3\)</span>-cycle or <span
+class="math inline">\(4\)</span>-cycle.</p>
+</details>
+<p>So we cannot pick the left dashed edge (or, by the same argument, the
+right one). We must pick the edge going directly across. Since there’s
+nothing special about the top vertex, the same argument applies to every
+vertex: the only way we can hope to obtain the Petersen graph is by
+joining each vertex to the vertex directly opposite. This gives us the
+graph in <a class="booklink" href="#fig:petersen-step-3" data-reference-type="ref"
+data-reference="fig:petersen-step-3">Figure 17.5(c)</a>.</p>
+<details class="qa">
+<summary>Why is the graph in <a class="booklink"
+href="#fig:petersen-step-3" data-reference-type="ref"
+data-reference="fig:petersen-step-3">Figure 17.5(c)</a> not the Petersen
+graph?</summary>
+<p>It, too, has cycles of length <span
+class="math inline">\(4\)</span>: starting from any vertex, take a step
+across, a step clockwise, another step across, and a step
+counterclockwise.</p>
+</details>
+<p>Since all possible attempts to expand a <span
+class="math inline">\(10\)</span>-vertex cycle to get a Petersen graph
+fail, we conclude that the Petersen graph has no <span
+class="math inline">\(10\)</span>-vertex cycle as a subgraph: it is not
+Hamiltonian. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="tough-graphs">Tough graphs</h2>
+<p>The proof of <a class="booklink" href="#prop:petersen-not-ham"
+data-reference-type="ref" data-reference="prop:petersen-not-ham">Proposition 17.1</a>
+is rather long. I can’t honestly tell you that the Petersen graph is an
+unusually bad example; for many graphs, finding a Hamilton cycle or
+proving that one does not exist is even harder. However, there are also
+many graphs for which we can give a quick argument to rule out a
+Hamilton cycle. Four of them are shown in <a class="booklink"
+href="#fig:not-tough" data-reference-type="ref"
+data-reference="fig:not-tough">Figure 17.6</a>.</p>
+<figure class="bookfig" id="fig:not-tough">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:lollipop-graph">
+<img style="width: 13vw; max-width: 104px" src="../images/17-13.png">
+<figcaption>Lollipop graph <span
+class="math inline">\(L_{5,1}\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:barbell-graph">
+<img style="width: 12vw; max-width: 96px" src="../images/17-14.png">
+<figcaption><span class="math inline">\(4\)</span>-barbell
+graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:book-graph">
+<img style="width: 6vw; max-width: 48px" src="../images/17-15.png">
+<figcaption>Book graph <span
+class="math inline">\(B_4\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:5x5-knight-graph">
+<img style="width: 12vw; max-width: 96px" src="../images/17-16.png">
+<figcaption><span class="math inline">\(5\times 5\)</span> knight
+graph</figcaption>
+</figure>
+</div>
+<figcaption>Four graphs which are not Hamiltonian</figcaption>
+</figure>
+<details class="qa">
+<summary>Why is the lollipop graph in <a class="booklink"
+href="#fig:lollipop-graph" data-reference-type="ref"
+data-reference="fig:lollipop-graph">Figure 17.6(a)</a> not Hamiltonian?</summary>
+<p>It has a leaf: a Hamilton cycle could not
+possibly enter that vertex and leave it.</p>
+</details>
+<details class="qa">
+<summary>Why is the barbell graph in <a class="booklink"
+href="#fig:barbell-graph" data-reference-type="ref"
+data-reference="fig:barbell-graph">Figure 17.6(b)</a> not Hamiltonian?</summary>
+<p>The edge joining the two copies of <span
+class="math inline">\(K_4\)</span> is a bridge; by <a class="booklink" href="../trees/spanning.html#lemma:bridge">Lemma 9.2</a>, it is not part of any
+cycles. But without using it, a cycle can’t contain vertices from both
+copies of <span class="math inline">\(K_4\)</span>.</p>
+</details>
+<details class="qa">
+<summary>Why is the book graph in <a class="booklink"
+href="#fig:book-graph" data-reference-type="ref"
+data-reference="fig:book-graph">Figure 17.6(c)</a> not Hamiltonian?</summary>
+<p>Between visits to every “page” of the book
+(the vertices of degree <span class="math inline">\(2\)</span>), a cycle
+must pass through at least one vertex of the “spine” (the vertices of
+degree <span class="math inline">\(5\)</span>). But there are only <span
+class="math inline">\(2\)</span> vertices in the spine, so a cycle
+cannot visit all <span class="math inline">\(4\)</span> pages.</p>
+</details>
+<details class="qa">
+<summary>Why is the <span
+class="math inline">\(5\times 5\)</span> knight graph in <a class="booklink"
+href="#fig:5x5-knight-graph" data-reference-type="ref"
+data-reference="fig:5x5-knight-graph">Figure 17.6(d)</a> not Hamiltonian?</summary>
+<p>Remember the black-and-white covering of a
+chessboard? On a <span class="math inline">\(5\times 5\)</span>
+chessboard, there would be <span class="math inline">\(13\)</span>
+squares of one color, and <span class="math inline">\(12\)</span> on the
+other. A knight always moves to squares of a different color (put
+differently, the knight graph is bipartite), so a cycle will visit an
+equal number of squares of each color: it can’t visit all <span
+class="math inline">\(25\)</span> vertices.</p>
+</details>
+<p>Surprisingly, all four arguments are special cases of one result!</p>
+<p>We say that a graph <span class="math inline">\(G\)</span> is
+<em>tough</em> if, for any <span class="math inline">\(k\ge 1\)</span>,
+deleting <span class="math inline">\(k\)</span> vertices from <span
+class="math inline">\(G\)</span> results in at most <span
+class="math inline">\(k\)</span> connected components. You might think,
+from this definition, that proving that a graph is tough is a headache
+involving lots of casework: there are too many ways to delete some
+number of vertices from a graph! In general, you’d be right.</p>
+<p>In some cases, it’s not so bad. Here is a lemma that proves that the
+cycle graph <span class="math inline">\(C_n\)</span> is tough without
+any casework at all—and, as a bonus, it comes with a mini-review of
+<a class="booklink" href="../trees/properties.html">Chapter 10</a>.</p>
+<div id="lemma:cycles-are-tough" class="lemma">
+<p><strong>Lemma 17.2</strong>. <em>For all <span class="math inline">\(n
+\ge 3\)</span>, the cycle graph <span class="math inline">\(C_n\)</span>
+is tough.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The cycle graph <span
+class="math inline">\(C_n\)</span> has only one cycle: the entire graph.
+So as soon as we delete any vertices from it, we get a graph with no
+cycles, which we know as a forest. Specifically, if we delete <span
+class="math inline">\(k\)</span> vertices from <span
+class="math inline">\(C_n\)</span>, we get an <span
+class="math inline">\((n-k)\)</span>-vertex forest. Each deleted vertex
+has degree <span class="math inline">\(2\)</span> in <span
+class="math inline">\(C_n\)</span>, so it costs us at most two edges.
+Therefore the forest we are left with has at least <span
+class="math inline">\(n-2k\)</span> edges.</p>
+<details class="qa">
+<summary>Why do I say “at most” and “at least”;
+shouldn’t every vertex we delete cost us both edges incident to that
+vertex?</summary>
+<p>We might delete both endpoints of an edge,
+in which case we shouldn’t count the edge as removed twice.</p>
+</details>
+<p>By a result from much earlier in this book, <a class="booklink" href="../trees/properties.html#prop:n-m-forests">Proposition 10.3</a>, the number of
+connected components in a forest is the number of vertices minus the
+number of edges. In this case, this is at most <span
+class="math inline">\((n-k) - (n-2k) = k\)</span>. Therefore deleting
+<span class="math inline">\(k\)</span> vertices results in a graph with
+at most <span class="math inline">\(k\)</span> components, proving the
+lemma. ◻</p>
+</div>
+<p>Starting at <span class="math inline">\(C_n\)</span> is useful,
+because it gives us a connection to Hamiltonian graphs. This is a result
+of Václav Chvátal, who defined tough graphs in 1973 for this very
+purpose <span class="citation" data-cites="Chvatal73"><a href="../appendix/bibliography.html#ref-Chvatal73">[17]</a></span>.</p>
+<div id="cor:tough-graphs" class="corollary">
+<p><strong>Corollary 17.3</strong>. <em>All Hamiltonian graphs are
+tough.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Every <span class="math inline">\(n\)</span>-vertex
+Hamiltonian graph <span class="math inline">\(G\)</span> contains a copy
+of <span class="math inline">\(C_n\)</span> as a subgraph: that’s what a
+Hamilton cycle is! We can think of <span
+class="math inline">\(G\)</span> as this Hamilton cycle, together with
+some extra edges it didn’t use.</p>
+<p>By <a class="booklink" href="#lemma:cycles-are-tough" data-reference-type="ref"
+data-reference="lemma:cycles-are-tough">Lemma 17.2</a>, if we delete <span
+class="math inline">\(k\)</span> vertices from the Hamilton cycle, the
+result will have at most <span class="math inline">\(k\)</span>
+connected components. What happens if we delete those same vertices from
+<span class="math inline">\(G\)</span>? Those same connected components
+will still be connected, but it’s possible that the extra edges will
+join some of them together into larger components. This can only reduce
+the number of connected components, so there are still at most <span
+class="math inline">\(k\)</span>; therefore <span
+class="math inline">\(G\)</span> is tough. ◻</p>
+</div>
+<p>The most profitable way to use <a class="booklink" href="#cor:tough-graphs"
+data-reference-type="ref" data-reference="cor:tough-graphs">Corollary 17.3</a> is
+in the form of its contrapositive: if a graph is not tough, then it is
+not Hamiltonian. If a graph is not tough, then there is a short proof of
+that fact: simply say which <span class="math inline">\(k\)</span>
+vertices must be deleted to leave <span
+class="math inline">\(k+1\)</span> or more connected components. (It is
+a short proof, not an easy proof, because finding those <span
+class="math inline">\(k\)</span> vertices may be hard.)</p>
+<p>For example, none of the graphs in <a class="booklink" href="#fig:not-tough"
+data-reference-type="ref" data-reference="fig:not-tough">Figure 17.6</a> are
+tough—and the sets of vertices we must delete to prove this are closely
+related to our earlier arguments proving that none of these graphs are
+Hamiltonian. This unifies our previous arguments into a single idea.</p>
+<p><a class="booklink" href="#cor:tough-graphs" data-reference-type="ref"
+data-reference="cor:tough-graphs">Corollary 17.3</a> is a necessary condition: to
+be Hamiltonian, a graph must be tough. However, it is not sufficient, so
+we cannot always rely on it. The Petersen graph—a thorn in the side of
+every graph theorist—is a counterexample.</p>
+<div id="prop:petersen-tough" class="prop">
+<p><strong>Proposition 17.4</strong>. <em>The Petersen graph is
+tough.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> As we saw in <a class="booklink" href="../degrees/regular.html">Chapter 5</a>,
+the Petersen graph has many automorphisms, and in particular, it has an
+automorphism taking any vertex to any other vertex. Due to this
+symmetry, it’s enough to see what happens when the vertices we delete
+from the Petersen graph include the vertex at the center of <a class="booklink"
+href="#fig:petersen-graph-ham" data-reference-type="ref"
+data-reference="fig:petersen-graph-ham">Figure 17.3(b)</a>, which we will call
+<span class="math inline">\(x\)</span>.</p>
+<p>If we delete <span class="math inline">\(x\)</span> alone, the
+remaining graph is connected, so the definition of a tough graph holds
+so far. What’s more, we can see from the diagram in <a class="booklink"
+href="#fig:petersen-graph-ham" data-reference-type="ref"
+data-reference="fig:petersen-graph-ham">Figure 17.3(b)</a> that the remaining graph
+is Hamiltonian: we get a Hamilton cycle by going around the perimeter of
+the diagram. By <a class="booklink" href="#cor:tough-graphs"
+data-reference-type="ref" data-reference="cor:tough-graphs">Corollary 17.3</a>,
+this graph is tough. So if we delete <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(k\)</span> more vertices from the Petersen graph,
+we’re left with at most <span class="math inline">\(k\)</span> connected
+components. Since we’ve deleted <span class="math inline">\(k+1\)</span>
+vertices, that’s even slightly stronger than what we need to conclude
+that the Petersen graph is tough. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="sufficient-conditions">Sufficient conditions</h2>
+<p>It is also possible to find conditions for a graph to be Hamiltonian
+that are sufficient, but not necessary. That is, if a graph <span
+class="math inline">\(G\)</span> satisfies these conditions, we can be
+sure that it has a Hamilton cycle; however, if <span
+class="math inline">\(G\)</span> does not satisfy these conditions, we
+learn nothing.</p>
+<p>What’s the point, then? Well, we can look for conditions that are
+easy to check. When faced with a concrete problem, we can begin by
+checking a few such conditions, and if we’re lucky, this will tell us
+that <span class="math inline">\(G\)</span> is Hamiltonian right away.
+Otherwise, we may have no choice but to embark on a tedious journey full
+of backtracking.</p>
+<p>A promising place to start looking for such conditions is the degree
+sequence of <span class="math inline">\(G\)</span>. Computing the degree
+of every vertex may take some time, if the graph is large, but it is not
+a computationally challenging problem: we can even do it by hand, just
+by looking at a diagram. At the same time, the degrees of the vertices
+of <span class="math inline">\(G\)</span> tell us a lot about the
+structure of <span class="math inline">\(G\)</span>, so we can hope to
+learn something about Hamilton cycles in <span
+class="math inline">\(G\)</span>, as well.</p>
+<p>Historically, the first such result was a 1952 theorem by Gabriel
+Dirac <span class="citation" data-cites="Dirac52"><a href="../appendix/bibliography.html#ref-Dirac52">[24]</a></span> (the son of
+Paul Dirac, the quantum physicist). More results followed, and
+eventually, the essence of the proof was distilled into a rather
+peculiar statement, proven by John Bondy and Václav Chvátal in
+1976 <span class="citation" data-cites="Bondy76"><a href="../appendix/bibliography.html#ref-Bondy76">[9]</a></span>.</p>
+<div id="thm:bondy-chvatal" class="theorem">
+<p><strong>Theorem 17.5</strong>. <em>In a graph <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(n\)</span> vertices, let <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> be two non-adjacent vertices with <span
+class="math inline">\(\deg_G(s) + \deg_G(t) \ge n\)</span>. If <span
+class="math inline">\(G+st\)</span> is Hamiltonian, then so is <span
+class="math inline">\(G\)</span>.</em></p>
+</div>
+<details class="qa">
+<summary>Is it possible that <span
+class="math inline">\(G\)</span> is Hamiltonian, but <span
+class="math inline">\(G+st\)</span> is not?</summary>
+<p>No: adding an edge can never destroy a
+Hamilton cycle. We could have stated <a class="booklink"
+href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a> as an if-and-only-if
+condition: <span class="math inline">\(G+st\)</span> is Hamiltonian if
+and only if <span class="math inline">\(G\)</span> is Hamiltonian.</p>
+</details>
+<p>What is going on here? Well, there are many works of fiction in which
+the hero is granted special powers by a magic item. Later in the story,
+the magic item is lost, and the hero is distressed—only to discover that
+the item wasn’t necessary to have the special powers. The magic was
+really inside the hero the whole time! The statement of <a class="booklink"
+href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a> is similar: the graph <span
+class="math inline">\(G\)</span> is granted the special power of being
+Hamiltonian by the magic edge <span class="math inline">\(st\)</span>.
+However (provided that edge <span class="math inline">\(st\)</span>
+satisfies the degree condition) the graph <span
+class="math inline">\(G\)</span> didn’t need that edge: the Hamilton
+cycle was really inside <span class="math inline">\(G\)</span> the whole
+time.</p>
+<p><a class="booklink" href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a> tries to help us by giving us
+a different problem to solve: instead of checking whether <span
+class="math inline">\(G\)</span> is Hamiltonian, we can check whether
+<span class="math inline">\(G+st\)</span> is Hamiltonian.</p>
+<details class="qa">
+<summary>How can this possibly help us?</summary>
+<p>Well, <span
+class="math inline">\(G+st\)</span> has one more edge, so finding a
+Hamilton cycle in <span class="math inline">\(G+st\)</span> might be
+easier. A single edge might not make a difference, but if we apply
+<a class="booklink" href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a> repeatedly, we can hope to
+turn a graph with a well-hidden Hamilton cycle into a graph with many
+blindingly obvious Hamilton cycles.</p>
+</details>
+<p>Let’s prove the theorem first, though.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:bondy-chvatal"
+data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a>.</em> Take a Hamilton cycle
+in <span class="math inline">\(G+st\)</span>. If edge <span
+class="math inline">\(st\)</span> is not part of that cycle, we’re done:
+it also exists in <span class="math inline">\(G\)</span>. If edge <span
+class="math inline">\(st\)</span> is part of that cycle, then deleting
+that edge leaves an <span class="math inline">\(s-t\)</span> Hamilton
+path in <span class="math inline">\(G\)</span>. Let this path be
+represented by the walk <span class="math inline">\((x_1, x_2, \dots,
+x_n)\)</span> where <span class="math inline">\(x_1 = s\)</span> and
+<span class="math inline">\(x_n = t\)</span>.</p>
+<p>Our goal is to find an alternate way to complete the path <span
+class="math inline">\(P\)</span> to a Hamilton cycle in <span
+class="math inline">\(G\)</span>, without using edge <span
+class="math inline">\(st\)</span>. All we really know about <span
+class="math inline">\(G\)</span> is that, because <span
+class="math inline">\(\deg_G(s) + \deg_G(t) \ge n\)</span>, there must
+be many other edges incident to <span class="math inline">\(s\)</span>
+or <span class="math inline">\(t\)</span>. (There might be other edges,
+too, but we cannot count on them.) In short, the subgraph of <span
+class="math inline">\(G\)</span> we have available to work with might
+look something like the diagram in <a class="booklink" href="#fig:edges-on-st"
+data-reference-type="ref" data-reference="fig:edges-on-st">Figure 17.7(a)</a>.</p>
+<figure class="bookfig" id="fig:bondy-chvatal">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:edges-on-st">
+<img style="width: 39vw; max-width: 312px" src="../images/17-17.png">
+<figcaption><span class="math inline">\(P\)</span> together with all
+edges incident to <span class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span></figcaption>
+</figure>
+</div>
+<div class="subfigures">
+<figure class="booksubfig" id="fig:edges-in-L">
+<img style="width: 39vw; max-width: 312px" src="../images/17-18.png">
+<figcaption>Edges in the set <span
+class="math inline">\(L\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:edges-in-R">
+<img style="width: 39vw; max-width: 312px" src="../images/17-19.png">
+<figcaption>Edges in the set <span
+class="math inline">\(R\)</span></figcaption>
+</figure>
+</div>
+<div class="subfigures">
+<figure class="booksubfig" id="fig:bondy-chvatal-cycle">
+<img style="width: 39vw; max-width: 312px" src="../images/17-20.png">
+<figcaption>The cycle in <span
+class="math inline">\(G\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Turning the <span class="math inline">\(s-t\)</span> path in
+the proof of <a class="booklink" href="#thm:bondy-chvatal"
+data-reference-type="ref" data-reference="thm:bondy-chvatal">Theorem 17.5</a>
+into a cycle</figcaption>
+</figure>
+<p>For every edge incident to either <span
+class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>, something special happens: we obtain a
+different Hamilton path, which uses that edge, but leaves out one edge
+of <span class="math inline">\(P\)</span>. Here are the two ways this
+can happen:</p>
+<ul>
+<li><p>If <span class="math inline">\(sx_i \in E(G)\)</span> for some
+<span class="math inline">\(i\)</span>, then add edge <span
+class="math inline">\(sx_i\)</span> to <span
+class="math inline">\(P\)</span> and delete edge <span
+class="math inline">\(x_{i-1}x_i\)</span>. The resulting graph is an
+<span class="math inline">\(x_{i-1} - t\)</span> Hamilton path.</p>
+<p>We define the set <span class="math inline">\(L\)</span> (for “left”)
+to be the set of all edges of <span class="math inline">\(P\)</span>
+that can be left out in this way: <span class="math inline">\(L =
+\{x_{i-1} x_i : sx_i \in E(G)\}\)</span>. These are highlighted in
+<a class="booklink" href="#fig:edges-in-L" data-reference-type="ref"
+data-reference="fig:edges-in-L">Figure 17.7(b)</a>.</p></li>
+<li><p>If <span class="math inline">\(x_{i-1} t \in E(G)\)</span> for
+some <span class="math inline">\(i\)</span>, then add edge <span
+class="math inline">\(x_{i-1}t\)</span> to <span
+class="math inline">\(P\)</span> and delete edge <span
+class="math inline">\(x_{i-1}x_i\)</span>. The resulting graph is an
+<span class="math inline">\(s - x_i\)</span> Hamilton path.</p>
+<p>We define the set <span class="math inline">\(R\)</span> (for
+“right”) to be the set of all edges of <span
+class="math inline">\(P\)</span> that can be left out in this way: <span
+class="math inline">\(R = \{x_{i-1} x_i : x_{i-1} t \in E(G)\}\)</span>.
+These are highlighted in <a class="booklink" href="#fig:edges-in-R"
+data-reference-type="ref"
+data-reference="fig:edges-in-R">Figure 17.7(c)</a>.</p></li>
+</ul>
+<details class="qa">
+<summary>Can we say anything about the sizes of the
+sets <span class="math inline">\(L\)</span> and <span
+class="math inline">\(R\)</span>?</summary>
+<p>We have <span class="math inline">\(|L| =
+\deg_G(s)\)</span> and <span class="math inline">\(|R| =
+\deg_G(t)\)</span>, because for every edge incident to <span
+class="math inline">\(s\)</span>, we get an element of <span
+class="math inline">\(L\)</span>, and for every edge incident to <span
+class="math inline">\(t\)</span>, we get an element of <span
+class="math inline">\(R\)</span>.</p>
+</details>
+<p>By themselves, edges in <span class="math inline">\(L\)</span> or in
+<span class="math inline">\(R\)</span> are not anything special, since
+we aren’t looking for more Hamilton paths. The magic happens if we find
+<span class="math inline">\(x_{i-1}x_i\)</span> in both sets!</p>
+<p>Suppose <span class="math inline">\(x_{i-1}x_i \in L \cap R\)</span>,
+so that edges <span class="math inline">\(sx_i\)</span> and <span
+class="math inline">\(x_{i-1} t\)</span> are both present. Let <span
+class="math inline">\(C\)</span> be the graph obtained from <span
+class="math inline">\(P\)</span> by deleting edge <span
+class="math inline">\(x_{i-1}x_i\)</span> and adding both <span
+class="math inline">\(sx_i\)</span> and <span
+class="math inline">\(x_{i-1}t\)</span>, as shown in <a class="booklink"
+href="#fig:bondy-chvatal-cycle" data-reference-type="ref"
+data-reference="fig:bondy-chvatal-cycle">Figure 17.7(d)</a>. This graph <span
+class="math inline">\(C\)</span> is a spanning subgraph of <span
+class="math inline">\(G\)</span>. It is connected: deleting edge <span
+class="math inline">\(x_{i-1} x_i\)</span> separated <span
+class="math inline">\(P\)</span> into two connected components, but both
+<span class="math inline">\(sx_i\)</span> and <span
+class="math inline">\(x_{i-1}t\)</span> join two vertices in different
+components, reconnecting the graph. It is <span
+class="math inline">\(2\)</span>-regular: compared to <span
+class="math inline">\(P\)</span>, the degrees of <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> go up by <span
+class="math inline">\(1\)</span>, while all other degrees remain the
+same. Therefore <span class="math inline">\(C\)</span> is a Hamilton
+cycle!</p>
+<details class="qa">
+<summary>The situation is a bit unusual if <span
+class="math inline">\(x_1 x_2 \in L \cap R\)</span>. What happens?</summary>
+<p>This would imply that <span
+class="math inline">\(x_1x_n = st\)</span> is an edge of <span
+class="math inline">\(G\)</span>. In principle, this makes a cycle in an
+even simpler way: without deleting anything, we just add edge <span
+class="math inline">\(st\)</span> to <span
+class="math inline">\(P\)</span>. However, <a class="booklink"
+href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a> assumes that this case does
+not occur: <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are not adjacent.</p>
+</details>
+<p>Finding an edge in <span class="math inline">\(L \cap R\)</span> is
+why the degree condition on <span class="math inline">\(s\)</span> and
+<span class="math inline">\(t\)</span> is needed. Since <span
+class="math inline">\(|L| = \deg_G(s)\)</span> and <span
+class="math inline">\(|R| = \deg_G(t)\)</span>, we know that <span
+class="math inline">\(|L| + |R| \ge n\)</span> from the hypotheses of
+<a class="booklink" href="#thm:bondy-chvatal" data-reference-type="ref"
+data-reference="thm:bondy-chvatal">Theorem 17.5</a>. However, <span
+class="math inline">\(L\)</span> and <span
+class="math inline">\(R\)</span> are both subsets of <span
+class="math inline">\(E(P)\)</span>, and an <span
+class="math inline">\(n\)</span>-vertex path has only <span
+class="math inline">\(n-1\)</span> edges, so <span
+class="math inline">\(|L \cup R| \le n-1\)</span>. Since <span
+class="math inline">\(|L \cup R| &lt; |L| + |R|\)</span>, there must be
+some overlap between <span class="math inline">\(L\)</span> and <span
+class="math inline">\(R\)</span>; as we’ve already seen, a single edge
+in <span class="math inline">\(L \cap R\)</span> proves that <span
+class="math inline">\(G\)</span> is Hamiltonian, which proves the
+theorem. ◻</p>
+</div>
+<p>As an example of applying <a class="booklink" href="#thm:bondy-chvatal"
+data-reference-type="ref" data-reference="thm:bondy-chvatal">Theorem 17.5</a>, we
+will use it to derive Dirac’s 1952 theorem on Hamilton cycles, with a
+sufficient condition based on the minimum degree <span
+class="math inline">\(\delta(G)\)</span>.</p>
+<div id="cor:dirac" class="corollary">
+<p><strong>Corollary 17.6</strong>. <em>If <span
+class="math inline">\(G\)</span> has <span class="math inline">\(n\ge
+3\)</span> vertices and <span class="math inline">\(\delta(G) \ge
+\frac12 n\)</span>, then <span class="math inline">\(G\)</span> is
+Hamiltonian.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em>  The minimum degree condition on <span
+class="math inline">\(G\)</span> guarantees that for every two vertices
+<span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> which are not adjacent, we have <span
+class="math display">\[\deg_G(s) + \deg_G(t) \ge \frac12n + \frac12n =
+n,\]</span> so the hypotheses of <a class="booklink" href="#thm:bondy-chvatal"
+data-reference-type="ref" data-reference="thm:bondy-chvatal">Theorem 17.5</a>
+hold. Therefore we can add any edges we like to <span
+class="math inline">\(G\)</span> without changing the problem: if we get
+a Hamiltonian graph, then <span class="math inline">\(G\)</span> must
+have been Hamiltonian all along.</p>
+<p>The edges we will choose to add to <span
+class="math inline">\(G\)</span> are all the edges missing from <span
+class="math inline">\(G\)</span> (one at a time). Once we’re done, we
+get a graph isomorphic to the complete graph <span
+class="math inline">\(K_n\)</span>. But <span
+class="math inline">\(K_n\)</span> is definitely a Hamiltonian graph:
+you can visit the vertices in any permutation you like, then go back to
+the start, and this will be a Hamilton cycle. Therefore the graph we
+started with, <span class="math inline">\(G\)</span>, must also have
+been Hamiltonian. ◻</p>
+</div>
+<p>How good is <a class="booklink" href="#cor:dirac" data-reference-type="ref"
+data-reference="cor:dirac">Corollary 17.6</a>? Well, we can compare it to
+<a class="booklink" href="../beginning/degrees.html#prop:min-degree-connected">Proposition 4.3</a>,
+which gives <span class="math inline">\(\delta(G) \ge
+\frac{n-1}{2}\)</span> as a sufficient condition for <span
+class="math inline">\(G\)</span> to be connected. As we saw in
+<a class="booklink" href="../beginning/degrees.html">Chapter 4</a>, that condition is the best
+possible: if the minimum degree of <span
+class="math inline">\(G\)</span> were any lower than <span
+class="math inline">\(\frac{n-1}{2}\)</span>, then it would not
+necessarily be connected.</p>
+<p>When <span class="math inline">\(\delta(G) = \frac{n-1}{2}\)</span>
+exactly, we are in the narrow gap between these two results, where the
+graph is guaranteed to be connected by <a class="booklink" href="../beginning/degrees.html#prop:min-degree-connected">Proposition 4.3</a>,
+but not yet guaranteed to be Hamiltonian by <a class="booklink"
+href="#cor:dirac" data-reference-type="ref"
+data-reference="cor:dirac">Corollary 17.6</a>.</p>
+<details class="qa">
+<summary>Are there any <span
+class="math inline">\(n\)</span>-vertex graphs <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(\delta(G) = \frac{n-1}{2}\)</span> which are not
+Hamiltonian?</summary>
+<p>Yes: one example is the slightly
+unbalanced complete bipartite graph <span
+class="math inline">\(K_{(n-1)/2, (n+1)/2}\)</span>. This graph is not
+Hamiltonian for the same reason that the <span
+class="math inline">\(5\times 5\)</span> knight graph in <a class="booklink"
+href="#fig:5x5-knight-graph" data-reference-type="ref"
+data-reference="fig:5x5-knight-graph">Figure 17.6(d)</a> was not Hamiltonian.</p>
+</details>
+<p>This tells us that the minimum degree condition of <a class="booklink"
+href="#cor:dirac" data-reference-type="ref"
+data-reference="cor:dirac">Corollary 17.6</a> is also the best possible: we cannot
+reduce it any further and still have a true statement.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>For each of the graphs below, find a Hamilton cycle, or explain
+why a Hamilton cycle cannot exist.</p>
+<div class="minifig">
+<img style="width: 24vw; max-width: 192px" src="../images/17-21.png"> <img style="width: 12vw; max-width: 96px" src="../images/17-22.png"> <img style="width: 30vw; max-width: 240px" src="../images/17-23.png">
+</div></li>
+<li><ol type="a">
+<li><p>Show that for all <span class="math inline">\(n\ge 5\)</span>,
+the graph <span class="math inline">\(\overline{C_n}\)</span> (the
+complement of the <span class="math inline">\(n\)</span>-vertex cycle
+graph) is Hamiltonian.</p></li>
+<li><p>Find a <span class="math inline">\(5\)</span>-vertex graph <span
+class="math inline">\(G\)</span> such that neither <span
+class="math inline">\(G\)</span> nor <span
+class="math inline">\(\overline{G}\)</span> is Hamiltonian.</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Find a Hamilton cycle in the cube graph <span
+class="math inline">\(Q_3\)</span>.</p></li>
+<li><p>Prove that the hypercube graph <span
+class="math inline">\(Q_n\)</span> has a Hamilton cycle for all <span
+class="math inline">\(n \ge 3\)</span>, by induction on <span
+class="math inline">\(n\)</span>.</p></li>
+<li><p>A Gray code is an alternate binary encoding of numbers with a
+useful property: to go from the encoding of <span
+class="math inline">\(k\)</span> to the encoding of <span
+class="math inline">\(k+1\)</span>, only one bit needs to be
+changed.</p>
+<p>Explain how to obtain a Gray code for the numbers <span
+class="math inline">\(0, 1, \dots, 2^n-1\)</span> using a Hamilton cycle
+in <span class="math inline">\(Q_n\)</span>.</p></li>
+</ol></li>
+<li><p>In Chvátal’s original paper defining tough graphs <span class="citation" data-cites="Chvatal73"><a href="../appendix/bibliography.html#ref-Chvatal73">[17]</a></span>, the following example
+is given:</p>
+<div class="minifig">
+<img style="width: 16vw; max-width: 128px" src="../images/17-24.png">
+</div>
+<ol type="a">
+<li><p>Prove that this graph is not Hamiltonian.</p></li>
+<li><p>Prove that this graph is tough.</p></li>
+</ol></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a bipartite graph
+with bipartition <span class="math inline">\((A,B)\)</span>. Prove that
+if there is a subset <span class="math inline">\(S \subseteq A\)</span>
+with <span class="math inline">\(|N(S)| &lt; |S|\)</span>, then <span
+class="math inline">\(G\)</span> cannot be Hamiltonian. (This statement
+is also a consequence of the statement of the next problem, but it can
+be proved directly.)</p></li>
+<li><p>Prove that every tough graph with an even number of vertices (not
+necessarily bipartite) has a perfect matching.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be an arbitrary graph,
+and let <span class="math inline">\(H\)</span> be the graph obtained by
+adding a new vertex to <span class="math inline">\(G\)</span>, adjacent
+to all vertices which already existed in <span
+class="math inline">\(G\)</span>. Prove that <span
+class="math inline">\(G\)</span> is traceable (<span
+class="math inline">\(G\)</span> has a Hamilton path) if and only if
+<span class="math inline">\(H\)</span> is Hamiltonian (<span
+class="math inline">\(H\)</span> has a Hamilton cycle).</p>
+<p>(This argument is the reason why we do not spend much time thinking
+about traceable graphs and Hamilton paths: we can use it to take almost
+any fact about Hamilton cycles and turn it into a fact about Hamilton
+paths, instead.)</p></li>
+<li><p>A complete tripartite graph is formed by taking three groups of
+vertices <span class="math inline">\(A\)</span>, <span
+class="math inline">\(B\)</span>, and <span
+class="math inline">\(C\)</span>, then adding an edge between every pair
+of vertices in different groups: this is a generalization of complete
+graphs and complete bipartite graphs. We write <span
+class="math inline">\(K_{a,b,c}\)</span> for the complete tripartite
+graph with <span class="math inline">\(|A|=a\)</span>, <span
+class="math inline">\(|B|=b\)</span>, and <span
+class="math inline">\(|C|=c\)</span>. For example, below are diagrams of
+<span class="math inline">\(K_{2,4,5}\)</span> (left) and <span
+class="math inline">\(K_{2,3,6}\)</span> (right).</p>
+<div class="minifig">
+<img style="width: 12vw; max-width: 96px" src="../images/17-25.png"> <img style="width: 11vw; max-width: 88px" src="../images/17-26.png">
+</div>
+<ol type="a">
+<li><p>One of these graphs is Hamiltonian. Find a Hamilton cycle in that
+graph.</p></li>
+<li><p>The other graph is not Hamiltonian. Give a reason why it does not
+have a Hamilton cycle.</p></li>
+<li><p>Generalize: find and prove a rule that tells you when <span
+class="math inline">\(K_{a,b,c}\)</span> is Hamiltonian. You may assume
+<span class="math inline">\(a \le b \le c\)</span>.</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Prove that all graphs with the degree sequence <span
+class="math inline">\(7, 7, 7, 7, 7, 7, 5, 5, 2\)</span> are
+Hamiltonian.</p></li>
+<li><p>Find a general condition on degree sequences <span
+class="math inline">\(d_1, d_2, \dots, d_n\)</span> which guarantees
+that all graphs with that degree sequence are Hamiltonian, and which
+generalizes your argument from part (a).</p></li>
+</ol></li>
+<li><p>(BMO 2011) Consider the numbers <span class="math inline">\(1, 2,
+\dots , n\)</span>. Find, in terms of <span
+class="math inline">\(n\)</span>, the largest integer <span
+class="math inline">\(t\)</span> such that these numbers can be arranged
+in a row so that all consecutive terms differ by at least <span
+class="math inline">\(t\)</span>.</p></li>
+</ol>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 17</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="cliques.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

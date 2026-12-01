@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Walks, Paths, and Cycles - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 3;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Walks, Paths, and Cycles</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part I</a></li>
+  <li>Chapter 3</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="isomorphism.html">&larr; Previous</a></li>
+  <li><a href="degrees.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Without learning about walks in a graph first, we would find it hard
+to study almost anything else. Do you want to understand regular graphs
+(<a class="booklink" href="../degrees/regular.html">Chapter 5</a>)? Cycles are the
+quintessential regular graph. Euler tours (<a class="booklink" href="../degrees/euler.html">Chapter 8</a>)? A
+kind of closed walk. Trees (<a class="booklink" href="../trees/spanning.html">Chapter 9</a>)? They are
+connected, and they have no cycles, both properties that come back to
+this chapter. Matchings (<a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>)? Understanding
+augmenting paths is key to finding larger matchings. I could go on, but
+I already have a section devoted to topics that this chapter will help
+you understand: the table of contents.</p>
+<p>This chapter is one of the first in which different will give you
+slightly different definitions of the concepts we introduce. I have
+chosen to define paths and cycles as subgraphs which are represented by,
+but not the same as, walks. Other authors say that paths and cycles are
+a type of walk, and still other authors use the word “path” to mean
+“walk” and say “simple path” instead of “path”. In my opinion, the
+terminology I’ve picked is the terminology that best reflects actual
+usage by mathematicians: no matter how we define paths and cycles, we
+treat them as subgraphs, count them as subgraphs, and do things with
+them that can only be done with graphs. By saying that a walk
+<em>represents</em> a path or cycle, I also help us remember that there
+can be multiple such representations.</p>
+<p>Anyway, justification aside, this also goes to warn you that in graph
+theory, not every source you read will give you the same definitions.
+The definitions should be interchangeable, once you learn how. After
+all, all graph theorists are still doing the same math, no matter how we
+talk about it.</p>
+<p>I include the proof of <a class="booklink" href="#thm:walk-to-path"
+data-reference-type="ref" data-reference="thm:walk-to-path">Theorem 3.1</a> in
+this chapter, because it would be strange to postpone the proof to an
+appendix; however, the natural place to study the proof is in
+<a class="booklink" href="../appendix/proof-writing.html">Appendix A</a>, because it is
+a good early example of a proof by the extremal principle. Similarly,
+<a class="booklink" href="#lemma:reachesto" data-reference-type="ref"
+data-reference="lemma:reachesto">Lemma 3.3</a> is a good example of unpacking
+definitions, which I also discuss in <a class="booklink" href="../appendix/proof-writing.html">Appendix A</a>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="walks-and-paths">Walks and paths</h2>
+<p>Last time we looked at walks in a graph, it was in the context of the
+Towers of Hanoi puzzle, in <a class="booklink" href="../beginning/examples.html">Chapter 1</a>; this time, let’s look at
+a simpler puzzle.</p>
+<figure class="bookfig" id="fig:cup-puzzle">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cup-puzzle-graph">
+<img style="width: 41vw; max-width: 328px" src="../images/3-1.png">
+<figcaption>The state graph of the three cup puzzle</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cup-puzzle-path">
+<img style="width: 41vw; max-width: 328px" src="../images/3-2.png">
+<figcaption>Not a solution</figcaption>
+</figure>
+</div>
+<figcaption>The three cup puzzle</figcaption>
+</figure>
+<p>To set up this puzzle, you will need three empty cups; ideally, they
+are empty mugs of beer, because this puzzle is not difficult enough to
+challenge anyone sober for very long. They are placed in a row on the
+table, right side up: <span
+class="math inline">\(\sqcup\sqcup\sqcup\)</span>. A valid move in this
+puzzle is to take two cups that are next to each other—the first two, or
+the last two—and flip them over. From the starting state, a single move
+can take us to the <span
+class="math inline">\(\sqcap\sqcap\sqcup\)</span> state if the first two
+cups are flipped, or to the <span
+class="math inline">\(\sqcup\sqcap\sqcap\)</span> state if the last two
+cups are flipped. The goal of the puzzle is to flip all three cups
+upside down.<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></p>
+<p><a class="booklink" href="#fig:cup-puzzle-graph" data-reference-type="ref"
+data-reference="fig:cup-puzzle-graph">Figure 3.1(a)</a> shows a graph of all the
+states possible in the three cup puzzle, where two vertices are adjacent
+if it’s possible to move from one state to the other. (This is a
+symmetric relation, because all valid moves are reversible.)</p>
+<p>In <a class="booklink" href="../beginning/isomorphism.html">Chapter 2</a>, we defined paths
+in a graph <span class="math inline">\(G\)</span>: copies of the path
+graph <span class="math inline">\(P_n\)</span>, for some <span
+class="math inline">\(n\)</span>. A big part of the reason why we define
+paths is exactly to describe situations like the three cup puzzle. For
+example, the subgraph shown in <a class="booklink" href="#fig:cup-puzzle-path"
+data-reference-type="ref" data-reference="fig:cup-puzzle-path">Figure 3.1(b)</a>
+is a <span class="math inline">\(4\)</span>-vertex path. By following
+the edges of the path, we can get from <span
+class="math inline">\(\sqcup\sqcup\sqcup\)</span> to <span
+class="math inline">\(\sqcap\sqcap\sqcup\)</span>. If only we could find
+a different subgraph: a path which included vertices <span
+class="math inline">\(\sqcap\sqcup\sqcap\)</span> and <span
+class="math inline">\(\sqcap\sqcap\sqcap\)</span>. This would tell us
+how to solve the impossible puzzle!</p>
+<p>It’s frequently useful to summarize a path by listing all the
+vertices along it from one end to the other; for example, for the path
+in <a class="booklink" href="#fig:cup-puzzle-path" data-reference-type="ref"
+data-reference="fig:cup-puzzle-path">Figure 3.1(b)</a>, we could write down the
+sequence <span class="math display">\[(\sqcup\sqcup\sqcup, \;
+\sqcup\sqcap\sqcap, \; \sqcap\sqcup\sqcap, \;
+\sqcap\sqcap\sqcup).\]</span> In general, for a subgraph <span
+class="math inline">\(P\)</span> isomorphic to <span
+class="math inline">\(P_n\)</span> by the isomorphism <span
+class="math inline">\(\varphi \colon V(P_n) \to V(P)\)</span>, we could
+write the sequence <span class="math inline">\((\varphi(1), \varphi(2),
+\dots, \varphi(n))\)</span>. In such a sequence, there is an edge
+between each pair of consecutive vertices.</p>
+<p>There are other such sequences, that do not represent paths, and if
+you find a suitable victim for the three cups puzzle, you will discover
+many of them by writing down your victim’s fruitless attempts. For
+example, the sequence <span
+class="math display">\[({\sqcup\sqcup\sqcup},\;
+	{\sqcup\sqcap\sqcap},\;
+	{\sqcap\sqcup\sqcap},\;
+	{\sqcap\sqcap\sqcup},\;
+	{\sqcap\sqcup\sqcap})\]</span> also has the property that there is an
+edge between each pair of consecutive vertices, but it does not
+represent a path.</p>
+<details class="qa">
+<summary>Why doesn’t it represent a path?</summary>
+<p>In a sequence of the form <span
+class="math inline">\((\varphi(1), \varphi(2), \dots,
+\varphi(n))\)</span>, all <span class="math inline">\(n\)</span>
+vertices would be different, because <span
+class="math inline">\(\varphi\)</span> is an isomorphism and therefore a
+bijection. Here, some vertices do repeat.</p>
+</details>
+<p>Let’s make some definitions to generalize this idea:</p>
+<div class="defn">
+<p><strong>Definition 3.1</strong>. <em>A <strong>walk</strong> in a
+graph <span class="math inline">\(G\)</span> is a sequence <span
+class="math inline">\((x_0, x_1, \dots, x_l)\)</span> of vertices of
+<span class="math inline">\(G\)</span>, such that for each <span
+class="math inline">\(i=1, \dots, l\)</span>, vertices <span
+class="math inline">\(x_{i-1}\)</span> and <span
+class="math inline">\(x_i\)</span> are adjacent: <span
+class="math inline">\(x_{i-1}x_i \in E(G)\)</span>. A walk whose first
+vertex is <span class="math inline">\(x\)</span> and whose last vertex
+is <span class="math inline">\(y\)</span> is an <strong><span
+class="math inline">\(x-y\)</span> walk</strong>.</em></p>
+<p><em>A walk <span class="math inline">\((x_0, x_1, \dots,
+x_l)\)</span> <strong>represents</strong> a path <span
+class="math inline">\(P\)</span> in <span
+class="math inline">\(G\)</span> when <span class="math inline">\(V(P) =
+\{x_0, x_1, \dots, x_l\}\)</span> and <span class="math inline">\(E(P) =
+\{x_0 x_1, x_1x_2, \dots, x_{l-1}x_l\}\)</span>; a walk represents a
+path if and only if all its vertices are distinct. We say that <span
+class="math inline">\(P\)</span> is an <strong><span
+class="math inline">\(x-y\)</span> path</strong> if it can be
+represented by an <span class="math inline">\(x-y\)</span>
+walk.</em></p>
+</div>
+<p>Occasionally, such as when we discuss Euler tours in <a class="booklink" href="../degrees/euler.html">Chapter 8</a> or increasing walks in
+<a class="booklink" href="../matchings/general.html">Chapter 16</a>, we will be interested in walks
+for their own sake. For the most part, though, walks are convenient
+because they’re an easy-to-check version of paths. To know that a
+sequence of vertices is a walk, we only have to check that consecutive
+vertices are adjacent. To know that a sequence of vertices represents a
+path, we have to check a global condition: that none of the vertices in
+the sequence repeat.</p>
+<p>“But wait,” you might ask, “Why are you acting like we can choose
+which definition to check? Surely if a problem calls for a path, we need
+to find a path, and if a problem calls for a walk, we need to find a
+walk.”</p>
+<p>Well, if all we care about is whether one of these objects exists, it
+turns out that it doesn’t matter which one we use! We will prove the
+following theorem later in this chapter:</p>
+<div id="thm:walk-to-path" class="theorem">
+<p><strong>Theorem 3.1</strong>. <em>Let <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> be two vertices of a graph <span
+class="math inline">\(G\)</span>. Then there is an <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span> if and only if there is an <span
+class="math inline">\(x-y\)</span> path in <span
+class="math inline">\(G\)</span>.</em></p>
+</div>
+<p><a class="booklink" href="#thm:walk-to-path" data-reference-type="ref"
+data-reference="thm:walk-to-path">Theorem 3.1</a> means that if we need to prove
+that one of these objects exists, it’s enough to aim for an <span
+class="math inline">\(x-y\)</span> walk: this will be easier. On the
+other hand, if one of our assumptions is that one of these objects
+exists, we can pick either an <span class="math inline">\(x-y\)</span>
+walk or an <span class="math inline">\(x-y\)</span> path, whichever is
+convenient.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="connected-graphs">Connected graphs</h2>
+<p>Whether it’s in the three cups puzzle, the Towers of Hanoi puzzle, or
+a complicated graph that appears in serious and dignified study of math,
+the first question we want an answer for is the existence question:
+given vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, does an <span
+class="math inline">\(x-y\)</span> walk exist in the graph?</p>
+<p>In the simplest scenario, the answer is always “yes”:</p>
+<div class="defn">
+<p><strong>Definition 3.2</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is <strong>connected</strong> when an
+<span class="math inline">\(x-y\)</span> walk exists for all <span
+class="math inline">\(x,y \in V(G)\)</span>.</em></p>
+</div>
+<p>The state graph of the three cups puzzle is not connected. We can
+demonstrate this fact (both in this specific example, and in general) by
+showing how to split the vertex set into two parts with no edges between
+them. This is done in <a class="booklink" href="#fig:cup-puzzle-components"
+data-reference-type="ref"
+data-reference="fig:cup-puzzle-components">Figure 3.2</a>, where the two halves
+are “pulled apart”: it is much easier to see here that there are no
+edges between <span class="math inline">\(\{{\sqcup\sqcap\sqcup},
+{\sqcup\sqcup\sqcap}, {\sqcap\sqcup\sqcup},
+{\sqcap\sqcap\sqcap}\}\)</span> and <span
+class="math inline">\(\{{\sqcup\sqcup\sqcup}, {\sqcup\sqcap\sqcap},
+{\sqcap\sqcap\sqcup}, {\sqcap\sqcup\sqcap}\}\)</span>.</p>
+<figure class="bookfig" id="fig:cup-puzzle-components">
+<img style="width: 85vw; max-width: 680px" src="../images/3-3.png">
+<figcaption>The two connected components of the three cup puzzle
+graph</figcaption>
+</figure>
+<p>When a graph is defined by a sufficiently nice combinatorial rule,
+such a split often comes with a reason behind it. That is the case with
+the three cups puzzle. We could in theory confirm that it has no
+solution by checking each of the states <span
+class="math inline">\(\sqcup\sqcup\sqcup\)</span>, <span
+class="math inline">\(\sqcup\sqcap\sqcap\)</span>, <span
+class="math inline">\(\sqcap\sqcap\sqcup\)</span>, and <span
+class="math inline">\(\sqcap\sqcup\sqcap\)</span> to verify that all
+possible moves from these states lead to another one of these states.
+But we obtain the most insight—and have to exert the least effort—if we
+notice that the two halves of the graph are characterized by whether the
+number of <span class="math inline">\(\sqcup\)</span>’s (cups which are
+right side up) is even or odd. A move either increases the number of
+<span class="math inline">\(\sqcup\)</span>’s by two, leaves it the
+same, or decreases it by two; therefore it’s impossible to go from an
+odd-<span class="math inline">\(\sqcup\)</span> state like <span
+class="math inline">\(\sqcup\sqcup\sqcup\)</span> to an even-<span
+class="math inline">\(\sqcup\)</span> state like <span
+class="math inline">\(\sqcap\sqcap\sqcap\)</span>.</p>
+<p>Let me describe this splitting tactic more generally, by a lemma we
+will be able to use in later chapters.</p>
+<div id="lemma:disconnected" class="lemma">
+<p><strong>Lemma 3.2</strong>. <em>For a graph <span
+class="math inline">\(G\)</span>, if there is a set of vertices <span
+class="math inline">\(S\)</span> such that <span
+class="math inline">\(S\)</span> is not empty, <span
+class="math inline">\(S\)</span> is not all of <span
+class="math inline">\(V(G)\)</span>, and there are no edges with exactly
+one endpoint in <span class="math inline">\(S\)</span>, then <span
+class="math inline">\(G\)</span> is not connected.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Suppose such a set <span
+class="math inline">\(S\)</span> exists; let <span
+class="math inline">\(x \in S\)</span> (guaranteed to exist since <span
+class="math inline">\(S\)</span> is not empty) and let <span
+class="math inline">\(y \in V(G) - S\)</span> (guaranteed to exist since
+<span class="math inline">\(S\)</span> is not all of <span
+class="math inline">\(V(G)\)</span>). Then we will show that there is no
+<span class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span>.</p>
+<p>Assume for contradiction that an <span
+class="math inline">\(x-y\)</span> walk <span
+class="math inline">\((x_0, x_1, \dots, x_l)\)</span> exists, and let
+<span class="math inline">\(x_i\)</span> be the first vertex of the walk
+which is not in <span class="math inline">\(S\)</span>. Then the edge
+<span class="math inline">\(x_{i-1}x_i\)</span> has exactly one endpoint
+in <span class="math inline">\(S\)</span>, contradicting our choice of
+<span class="math inline">\(S\)</span>: <span class="math inline">\(x_i
+\in S\)</span>, but <span class="math inline">\(x_{i-1} \notin
+S\)</span>.</p>
+<details class="qa">
+<summary>Why does <span
+class="math inline">\(x_i\)</span> exist?</summary>
+<p>Because <span class="math inline">\(y
+\notin S\)</span>, so not every vertex of the walk is in <span
+class="math inline">\(S\)</span>; of the vertices not in <span
+class="math inline">\(S\)</span>, there must be a first vertex.</p>
+</details>
+<details class="qa">
+<summary>Why does <span
+class="math inline">\(x_{i-1}\)</span> exist? (And why should we ask
+that question?)</summary>
+<p>We must ask that question because if <span
+class="math inline">\(i=0\)</span>, then there is no vertex “<span
+class="math inline">\(x_{-1}\)</span>” in the walk. This is something we
+must always watch out for when dealing with subscripts like <span
+class="math inline">\(i-1\)</span> or <span
+class="math inline">\(i+1\)</span>. But in this case, we know <span
+class="math inline">\(i\ne 0\)</span>, because <span
+class="math inline">\(x_0 = x\)</span> and <span
+class="math inline">\(x\in S\)</span>, but <span
+class="math inline">\(x_i \notin S\)</span>.</p>
+</details>
+<p>We’ve arrived at a contradiction, so our assumption of an <span
+class="math inline">\(x-y\)</span> walk must be invalid. Therefore <span
+class="math inline">\(G\)</span> is not connected. ◻</p>
+</div>
+<p><a class="booklink" href="#lemma:disconnected" data-reference-type="ref"
+data-reference="lemma:disconnected">Lemma 3.2</a> is not a very deep result. I
+want to stop and point it out anyway, because it’s important from a
+proof-writing point of view. You see, when working directly from the
+definition, “<span class="math inline">\(G\)</span> is not connected” is
+an awkward statement to prove: we’re trying to prove that for some
+vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, an <span
+class="math inline">\(x-y\)</span> walk does not exist, and proving that
+something does not exist is tricky. The lemma gives us a different
+target to aim for: to prove that <span class="math inline">\(G\)</span>
+is not connected, we have to find the set <span
+class="math inline">\(S\)</span>. Moreover, the properties of <span
+class="math inline">\(S\)</span> we have to check to apply the lemma are
+simple ones.</p>
+<p>A single set <span class="math inline">\(S\)</span> is enough to show
+that a graph is not connected, but sometimes it is possible to split the
+graph into even more pieces with no edges between them. The most
+fine-grained split possible is a split into connected components:
+writing the graph <span class="math inline">\(G\)</span> as a disjoint
+union of any number of connected graphs.</p>
+<div id="def:component" class="defn">
+<p><strong>Definition 3.3</strong>. <em>The <strong>connected
+components</strong> <span class="math inline">\(G_1, G_2, \dots,
+G_k\)</span> are subgraphs of <span class="math inline">\(G\)</span>
+such that</em></p>
+<ul>
+<li><p><em>For all <span class="math inline">\(i\)</span>, <span
+class="math inline">\(G_i\)</span> is connected. In other words, for all
+<span class="math inline">\(x \in V(G_i)\)</span> and <span
+class="math inline">\(y \in V(G_i)\)</span>, there is an <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G_i\)</span> (and therefore in <span
+class="math inline">\(G\)</span>).</em></p></li>
+<li><p><em>For all <span class="math inline">\(x \in V(G_i)\)</span> and
+<span class="math inline">\(y \in V(G_j)\)</span> where <span
+class="math inline">\(i\ne j\)</span>, there is no <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span>.</em></p></li>
+<li><p><em><span class="math inline">\(G\)</span> is the disjoint union
+of its connected components.</em></p></li>
+</ul>
+</div>
+<p>In order to satisfy the third part of the definition, connected
+components must be induced subgraphs. We could define a connected
+component on its own as a subgraph that is connected, but cannot be made
+any bigger and still remain connected. I did not do this because I think
+a big part of the definition is that together, the connected components
+of <span class="math inline">\(G\)</span> tell the entire story of when
+<span class="math inline">\(x-y\)</span> walks exist in <span
+class="math inline">\(G\)</span>.</p>
+<p><a class="booklink" href="#def:component" data-reference-type="ref"
+data-reference="def:component">Definition 3.3</a> is a definition that should be
+accompanied by a theorem: I’ve given you no proof of the claim that
+every graph can be written as the disjoint union of such subgraphs. It
+is too easy to believe that this is true with no justification, so
+before we prove it, let me try to persuade you that it isn’t quite so
+obvious after all.</p>
+<p>Suppose, for example, that the edges in our graphs stopped being
+symmetric: that you could walk somewhere, and not be able to get back.
+In that case, instead of being able to split the graph into connected
+components, we’d end up with a hierarchy of vertices from which we can
+reach fewer and fewer destinations—maybe even with some “dead end”
+vertices that we can walk to, but never leave.</p>
+<p>Or suppose that, unlike the infinitely-patient walker that we
+imagined when defining walks, we consider a walker that gets tired, so
+that our walks should contain at most (say) <span
+class="math inline">\(10\)</span> steps. Then it’s possible that by
+going in different directions from vertex <span
+class="math inline">\(x\)</span>, you can reach both vertices <span
+class="math inline">\(y\)</span> and <span
+class="math inline">\(z\)</span>, and yet there is no component
+containing <span class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, and <span
+class="math inline">\(z\)</span>—because <span
+class="math inline">\(y\)</span> is too far from <span
+class="math inline">\(z\)</span> to walk between the two.</p>
+<p>So you should take a moment to appreciate the simplicity of the
+answer we’re about to get to the question, “When is there an <span
+class="math inline">\(x-y\)</span> walk in graph <span
+class="math inline">\(G\)</span>?” It should be a bit remarkable that
+the answer will be, “We can split up <span
+class="math inline">\(G\)</span> into several parts called connected
+components, and the answer is ‘yes’ whenever <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are in the same part, and ‘no’
+otherwise.” In a slightly different world, the answer could have been
+much more complicated!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="equivalence-relations">Equivalence relations</h2>
+<p>To understand the connected components of a graph <span
+class="math inline">\(G\)</span>, we first define a relation <span
+class="math inline">\(\leftrightsquigarrow\)</span> on pairs of vertices
+<span class="math inline">\(x,y \in V(G)\)</span>: <span
+class="math inline">\(x \leftrightsquigarrow y\)</span> if there is an
+<span class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span>. This relation is often not given any
+kind of formal name, but it’s sometimes called “reachability”: <span
+class="math inline">\(x \leftrightsquigarrow y\)</span> means that from
+<span class="math inline">\(x\)</span>, we can reach <span
+class="math inline">\(y\)</span> by following edges in <span
+class="math inline">\(G\)</span>.</p>
+<details class="qa">
+<summary>In the three cup puzzle, for which
+vertices <span class="math inline">\(x\)</span> does <span
+class="math inline">\(x
+\leftrightsquigarrow{\sqcup\sqcup\sqcap}\)</span> hold?</summary>
+<p>For the vertex <span
+class="math inline">\(\sqcup\sqcup\sqcap\)</span> itself, for its
+neighbors <span class="math inline">\(\sqcup\sqcap\sqcup\)</span> and
+<span class="math inline">\(\sqcap\sqcap\sqcap\)</span>, and finally for
+the vertex <span class="math inline">\(\sqcap\sqcup\sqcup\)</span> that
+can reach <span class="math inline">\(\sqcup\sqcup\sqcap\)</span> in two
+steps.</p>
+</details>
+<p>To proceed, we will need to prove the following result:</p>
+<div id="lemma:reachesto" class="lemma">
+<p><strong>Lemma 3.3</strong>. <em>The relation <span
+class="math inline">\(\leftrightsquigarrow\)</span> is an equivalence
+relation on <span class="math inline">\(V(G)\)</span>.</em></p>
+</div>
+<p>Before we do that, though, let’s talk about equivalence
+relations.</p>
+<p>You may have already seen the definition elsewhere (or not). An
+<em>equivalence relation</em> <span class="math inline">\(\sim\)</span>
+on a set <span class="math inline">\(S\)</span> is a relation (that is,
+the statement <span class="math inline">\(x \sim y\)</span> is either
+true or false for all <span class="math inline">\(x \in S\)</span> and
+<span class="math inline">\(y \in S\)</span>) satisfying three
+poperties:</p>
+<ol>
+<li><p>It is <em>reflexive</em>: for all <span class="math inline">\(x
+\in S\)</span>, <span class="math inline">\(x \sim x\)</span>.</p></li>
+<li><p>It is <em>symmetric</em>: for all <span class="math inline">\(x,
+y\in S\)</span>, if <span class="math inline">\(x \sim y\)</span>, then
+<span class="math inline">\(y \sim x\)</span>.</p></li>
+<li><p>It is <em>transitive</em>: for all <span class="math inline">\(x,
+y, z \in S\)</span>, if <span class="math inline">\(x\sim y\)</span> and
+<span class="math inline">\(y \sim z\)</span>, then <span
+class="math inline">\(x \sim z\)</span>.</p></li>
+</ol>
+<p>But these are not just nice properties we want to prove because we
+like how they sound! There is a purpose to showing that something is an
+equivalence relation. These three properties are exactly the things we
+need to check in order to know that we can partition <span
+class="math inline">\(S\)</span> into equivalence classes: non-empty,
+disjoint sets <span class="math inline">\(S_1, \dots S_k\)</span> such
+that <span class="math inline">\(S = S_1 \cup \dots \cup S_k\)</span>
+and we have <span class="math inline">\(x \sim y\)</span> exactly when
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are in the same class.</p>
+<p>In the case of our relation <span
+class="math inline">\(\leftrightsquigarrow\)</span>, we will use these
+equivalence classes to find the connected components of <span
+class="math inline">\(G\)</span>.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#lemma:reachesto"
+data-reference-type="ref" data-reference="lemma:reachesto">Lemma 3.3</a>.</em>
+Let’s check all three properties of an equivalence relation.</p>
+<p>We check that <span
+class="math inline">\(\leftrightsquigarrow\)</span> is reflexive: for
+any vertex <span class="math inline">\(x\)</span>, there is an <span
+class="math inline">\(x-x\)</span> walk in <span
+class="math inline">\(G\)</span>. Well, one such walk that’s guaranteed
+to exist is the walk which is a sequence with only one term; <span
+class="math inline">\((x)\)</span>. There may or may not be others.</p>
+<p>We check that <span
+class="math inline">\(\leftrightsquigarrow\)</span> is symmetric: if
+there is an <span class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span>, there is also a <span
+class="math inline">\(y-x\)</span> walk. Well, suppose that <span
+class="math inline">\((u_0, u_1, \dots, u_l)\)</span> is an <span
+class="math inline">\(x-y\)</span> walk (with <span
+class="math inline">\(u_0 = x\)</span> and <span
+class="math inline">\(u_k = y\)</span>). Then reverse it: <span
+class="math inline">\((u_l, u_{l-1}, \dots, u_0)\)</span> is a <span
+class="math inline">\(y-x\)</span> walk. It starts at <span
+class="math inline">\(y\)</span>, ends at <span
+class="math inline">\(x\)</span>, and consecutive vertices in the
+sequence are adjacent, because they were also consecutive in the <span
+class="math inline">\(y-x\)</span> walk.</p>
+<p>Finally, we check that <span
+class="math inline">\(\leftrightsquigarrow\)</span> is transitive.
+Suppose <span class="math inline">\(x,y,z\)</span> are vertices in <span
+class="math inline">\(G\)</span> such that there is an <span
+class="math inline">\(x-y\)</span> walk <span
+class="math inline">\((u_0, u_1, \dots, u_l)\)</span> and a <span
+class="math inline">\(y-z\)</span> walk <span
+class="math inline">\((v_0, v_1, \dots, v_m)\)</span>. We know that
+<span class="math inline">\(x = u_0\)</span>, <span
+class="math inline">\(y = u_l = v_0\)</span>, and <span
+class="math inline">\(z = v_m\)</span>. Then there is also an <span
+class="math inline">\(x-z\)</span> walk: the sequence <span
+class="math display">\[(u_0, u_1, \dots, u_l, v_1, v_2, \dots,
+v_m).\]</span> This definitely starts at <span class="math inline">\(x =
+u_0\)</span> and ends at <span class="math inline">\(z = v_m\)</span>.
+All consecutive vertices are adjacent, because they were already
+consecutive in the two walks we started with, with the exception of one
+pair we need to look at more closely: <span
+class="math inline">\(u_l\)</span> and <span
+class="math inline">\(v_1\)</span>. These are adjacent because <span
+class="math inline">\(u_l = y = v_0\)</span>, and <span
+class="math inline">\(v_0\)</span> and <span
+class="math inline">\(v_1\)</span> are consecutive in the <span
+class="math inline">\(y-z\)</span> walk.</p>
+<p>Having checked all three properties, we know that <span
+class="math inline">\(\leftrightsquigarrow\)</span> is an equivalence
+relation. ◻</p>
+</div>
+<p>The proof of <a class="booklink" href="#lemma:reachesto"
+data-reference-type="ref" data-reference="lemma:reachesto">Lemma 3.3</a> gives
+us a useful operation on walks: we can join an <span
+class="math inline">\(x-y\)</span> walk and a <span
+class="math inline">\(y-z\)</span> walk to get an <span
+class="math inline">\(x-z\)</span> walk.<a href="#fn2"
+class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> We
+will make use of this frequently: apart from specifying a walk directly
+by listing the sequence of vertices, the most common way to construct a
+walk is by building it out of smaller walks.</p>
+<p>Using <a class="booklink" href="#lemma:reachesto" data-reference-type="ref"
+data-reference="lemma:reachesto">Lemma 3.3</a> and the properties of
+equivalence relations, we know that we can partition <span
+class="math inline">\(V(G)\)</span> into equivalence classes of <span
+class="math inline">\(\leftrightsquigarrow\)</span>. These equivalence
+classes are non-empty sets <span class="math inline">\(V_1, V_2, \dots,
+V_k\)</span> satisfying three properties:</p>
+<ol>
+<li><p>They are pairwise disjoint: if <span class="math inline">\(i \ne
+j\)</span>, then <span class="math inline">\(V_i \cap V_j =
+\varnothing\)</span>.</p></li>
+<li><p>Together, they include all the vertices: <span
+class="math inline">\(V_1 \cup V_2 \cup \dots \cup V_k =
+V(G)\)</span>.</p></li>
+<li><p>For <span class="math inline">\(x,y \in V(G)\)</span>, we have
+<span class="math inline">\(x \leftrightsquigarrow y\)</span> if and
+only if there is a single <span class="math inline">\(V_i\)</span> such
+that <span class="math inline">\(x \in V_i\)</span> and <span
+class="math inline">\(y \in V_i\)</span>.</p></li>
+</ol>
+<p>These three properties are exactly what we need to say what the
+connected components of <span class="math inline">\(G\)</span> are, and
+prove the following theorem:</p>
+<div id="thm:component-partition" class="theorem">
+<p><strong>Theorem 3.4</strong>. <em>Any graph <span
+class="math inline">\(G\)</span> is the disjoint union of connected
+components satisfying <a class="booklink" href="#def:component"
+data-reference-type="ref"
+data-reference="def:component">Definition 3.3</a>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> For all <span class="math inline">\(i\)</span>, let
+<span class="math inline">\(G_i\)</span> be the induced subgraph <span
+class="math inline">\(G[V_i]\)</span>. Property 3 of equivalence classes
+(as stated above) tells us that an <span
+class="math inline">\(x-y\)</span> walk exists for two vertices <span
+class="math inline">\(x, y\in V(G)\)</span> exactly when <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are both in <span
+class="math inline">\(V(G_i)\)</span> for some <span
+class="math inline">\(i\)</span>. That gives us most of the definition
+of connected components right there.</p>
+<p>By the first two properties of equivalence classes, the subgraphs
+<span class="math inline">\(G_1, G_2, \dots, G_k\)</span> are disjoint
+and include every vertex of <span class="math inline">\(G\)</span>. But
+do they include every edge? Well, for each edge <span
+class="math inline">\(xy \in E(G)\)</span>, the short sequence <span
+class="math inline">\((x,y)\)</span> is an <span
+class="math inline">\(x-y\)</span> walk, so <span
+class="math inline">\(x \leftrightsquigarrow y\)</span>. This means that
+there is some <span class="math inline">\(V_i\)</span> such that <span
+class="math inline">\(x \in V_i\)</span> and <span
+class="math inline">\(y \in V_i\)</span>. But then, because <span
+class="math inline">\(G_i\)</span> is the induced subgraph <span
+class="math inline">\(G[V_i]\)</span>, we have <span
+class="math inline">\(xy \in E(G_i)\)</span>. We conclude that each edge
+appears in one of the subgraphs on our list, completing the proof that
+they are the connected components of <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>What are the connected components if <span
+class="math inline">\(G\)</span> is a connected graph?</summary>
+<p>In this case there is just one connected
+component: <span class="math inline">\(G_1 = G\)</span>. There is a walk
+from every vertex to every other vertex.</p>
+</details>
+<p>Connected components aren’t just useful for answering questions about
+walks! Because there are no edges between different connected
+components, they basically do not interact with each other. A lot of the
+time, if we’re asking a question about graphs, we can work with each
+connected component separately.</p>
+<p>Suppose, for example, that a country’s land is separated into two
+islands, with each island made up of several regions. The two islands
+will be connected components in a graph that models the country’s
+regions. If we want to find a way to color the map of this country so
+that adjacent regions get different colors, as we did in the example at
+the beginning of <a class="booklink" href="../beginning/examples.html">Chapter 1</a>, then we get separate
+coloring problems for each island.</p>
+<details class="qa">
+<summary>Suppose we want to know if two graphs
+<span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> are isomorphic. How does knowing the
+connected components of <span class="math inline">\(G\)</span> and of
+<span class="math inline">\(H\)</span> help?</summary>
+<p>There must be a bijection between their
+connected components, which pairs each connected component of <span
+class="math inline">\(G\)</span> with a connected component of <span
+class="math inline">\(H\)</span> isomorphic to it.</p>
+<p>For example, suppose <span class="math inline">\(G\)</span> has a
+<span class="math inline">\(5\)</span>-vertex connected component and
+<span class="math inline">\(H\)</span> does not. Then <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> cannot be isomorphic, regardless of
+what else is going on.</p>
+</details>
+<p>A final consequence of <a class="booklink" href="#thm:component-partition"
+data-reference-type="ref"
+data-reference="thm:component-partition">Theorem 3.4</a> is that when a graph is
+not connected, we can always use <a class="booklink" href="#lemma:disconnected"
+data-reference-type="ref" data-reference="lemma:disconnected">Lemma 3.2</a> to
+prove it. If <span class="math inline">\(G\)</span> is the disjoint
+union <span class="math inline">\(G_1 \cup G_2 \cup \dots \cup
+G_k\)</span>, where <span class="math inline">\(k&gt;1\)</span>, then
+<span class="math inline">\(V(G_1)\)</span> is one possibility for a set
+<span class="math inline">\(S\)</span> satisfying the hypotheses of
+<a class="booklink" href="#lemma:disconnected" data-reference-type="ref"
+data-reference="lemma:disconnected">Lemma 3.2</a>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="closed-walks-and-cycles">Closed walks and cycles</h2>
+<p>Once we know where we can start and end a walk, we can start looking
+at ways that a walk can return to where it started. Adding this
+condition on its own, though, isn’t very useful, because there are many
+examples that shed absolutely no light on the structure of the
+graph:</p>
+<ul>
+<li><p>No matter what graph <span class="math inline">\(G\)</span> we
+take, for any vertex <span class="math inline">\(x\)</span>, the walk
+<span class="math inline">\((x)\)</span> ends where it started.</p></li>
+<li><p>For every edge <span class="math inline">\(xy \in V(G)\)</span>,
+the walks <span class="math inline">\((x,y,x)\)</span> and <span
+class="math inline">\((x,y,x,y,x)\)</span> and so on give infinitely
+many more examples.</p></li>
+</ul>
+<p>It is much more interesting to find a cycle in <span
+class="math inline">\(G\)</span>: a subgraph isomorphic to <span
+class="math inline">\(C_n\)</span> for some <span
+class="math inline">\(n\)</span>. Just like paths, cycles can be
+represented by walks. So we make two definitions: the general one that’s
+easy to check but not useful on its own, and the one that tells us how
+cycles and walks are related.</p>
+<div class="defn">
+<p><strong>Definition 3.4</strong>. <em>A <strong>closed walk</strong>
+is a walk <span class="math inline">\((x_0, x_1, \dots, x_{l-1},
+x_0)\)</span>. Such a closed walk <strong>represents</strong> a cycle
+<span class="math inline">\(C\)</span> in <span
+class="math inline">\(G\)</span> when <span class="math inline">\(V(C) =
+\{x_0, x_1, \dots, x_{l-1}\}\)</span> and <span
+class="math inline">\(E(C) = \{x_0 x_1, x_1 x_2, \dots,
+x_{l-1}x_0\}\)</span>.</em></p>
+</div>
+<p>The conditions that tell us when a closed walk <span
+class="math inline">\((x_0, x_1, \dots, x_{l-1}, x_0)\)</span>
+represents some cycle are a bit tricky. First, the vertices <span
+class="math inline">\(\{x_0, x_1, \dots, x_{l-1}\}\)</span> all need to
+be distinct. Second, because a cycle needs at least <span
+class="math inline">\(3\)</span> vertices, we must have <span
+class="math inline">\(l\ge 3\)</span>: the closed walk <span
+class="math inline">\((x_0)\)</span> does not represent a cycle.</p>
+<details class="qa">
+<summary>If a cycle is represented by the closed
+walk <span class="math inline">\((x_0, x_1, \dots, x_{l-1},
+x_0)\)</span>, how many closed walks can represent it, in total?</summary>
+<p>There are <span
+class="math inline">\(2l\)</span> possibilities: we can start at any
+vertex <span class="math inline">\(x_i\)</span>, and we can go in either
+direction around the cycle.</p>
+<p>For example, a cycle represented by <span
+class="math inline">\((x,y,z,x)\)</span> could also be represented by
+<span class="math inline">\((x,z,y,x)\)</span>, <span
+class="math inline">\((y,x,z,y)\)</span>, <span
+class="math inline">\((y,z,x,y)\)</span>, <span
+class="math inline">\((z,x,y,z)\)</span>, and <span
+class="math inline">\((z,y,x,z)\)</span>.</p>
+</details>
+<p>In <a class="booklink" href="#fig:cup-puzzle" data-reference-type="ref"
+data-reference="fig:cup-puzzle">Figure 3.1</a>, the closed walk <span
+class="math display">\[({\sqcup\sqcup\sqcup},\;
+	{\sqcup\sqcap\sqcap},\;
+	{\sqcap\sqcup\sqcap},\;
+	{\sqcap\sqcap\sqcup},\;
+	{\sqcup\sqcup\sqcup})\]</span> represents a cycle, but perhaps at this
+point in the chapter we need a fresh example.</p>
+<figure class="bookfig" id="fig:cube-graph-and-cycles">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cube-graph">
+<img style="width: 22vw; max-width: 176px" src="../images/3-4.png">
+<figcaption>The cube graph <span
+class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-6-cycle">
+<img style="width: 22vw; max-width: 176px" src="../images/3-5.png">
+<figcaption>A <span class="math inline">\(6\)</span>-cycle in <span
+class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-ham-cycle">
+<img style="width: 22vw; max-width: 176px" src="../images/3-6.png">
+<figcaption>A Hamilton cycle in <span
+class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+</div>
+<figcaption>The cube graph and some cycles in it</figcaption>
+</figure>
+<p>Suppose that instead of flipping two cups at a time in the three cups
+puzzle, we could flip any one cup; the puzzle is no longer challenging
+in any way, but it is more interesting as a mathematical object. So we
+abandon cups; instead of using the symbols <span
+class="math inline">\(\sqcup\)</span> and <span
+class="math inline">\(\sqcap\)</span>, we switch to the symbols <span
+class="math inline">\(0\)</span> and <span
+class="math inline">\(1\)</span>, so that the vertices are <span
+class="math inline">\(3\)</span>-bit sequences. The resulting graph is
+shown in <a class="booklink" href="#fig:cube-graph" data-reference-type="ref"
+data-reference="fig:cube-graph">Figure 3.3(a)</a>. It is called the <em>cube
+graph</em> because, in addition to the combinatorial description, it has
+a geometric one: the corners and (geometric) edges of the unit cube
+<span class="math inline">\([0,1]^3\)</span> are exactly the vertices
+and edges of the cube graph.</p>
+<p>We use the notation <span class="math inline">\(Q_3\)</span> for the
+cube graph because in <a class="booklink" href="../beginning/degrees.html">Chapter 4</a>, we
+will generalize this graph to the <em>hypercube graph</em> <span
+class="math inline">\(Q_n\)</span>, with a geometric interpretation in
+<span class="math inline">\(n\)</span> dimensions.</p>
+<details class="qa">
+<summary>In terms of <span
+class="math inline">\(n\)</span>, how many vertices does <span
+class="math inline">\(Q_n\)</span> have?</summary>
+<p><span class="math inline">\(2^n\)</span>
+vertices: there are <span class="math inline">\(2^n\)</span> sequences
+of <span class="math inline">\(n\)</span> bits, because there are <span
+class="math inline">\(2\)</span> choices (<span
+class="math inline">\(0\)</span> or <span
+class="math inline">\(1\)</span>) for each bit.</p>
+</details>
+<p>The shortest cycles found in <span class="math inline">\(Q_3\)</span>
+have <span class="math inline">\(4\)</span> vertices, such as the cycle
+represented by the closed walk <span class="math inline">\((000, 001,
+011, 010, 000)\)</span>. We also have <span
+class="math inline">\(6\)</span>-vertex cycles such as the one shown in
+<a class="booklink" href="#fig:cube-6-cycle" data-reference-type="ref"
+data-reference="fig:cube-6-cycle">Figure 3.3(b)</a>: this one is represented by
+the closed walk <span class="math inline">\((000, 010, 110, 111, 101,
+001, 000)\)</span>. There are even cycles through all <span
+class="math inline">\(8\)</span> vertices such as the one represented by
+<span class="math inline">\((000, 001, 011, 010, 110, 111, 101, 100,
+000)\)</span>, which is shown in <a class="booklink" href="#fig:cube-ham-cycle"
+data-reference-type="ref" data-reference="fig:cube-ham-cycle">Figure 3.3(c)</a>. A
+cycle through all the vertices of a graph has a special name: it is
+called a <em>Hamilton cycle</em>. We will study these in more detail in
+<a class="booklink" href="../hard/hamilton.html">Chapter 17</a>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="lengths-of-walks">Lengths of walks</h2>
+<p>Finally, once we know that an <span
+class="math inline">\(x-y\)</span> walk exists, we ask: how many steps
+does it need to have?</p>
+<div class="defn">
+<p><strong>Definition 3.5</strong>. <em>A walk <span
+class="math inline">\((x_0, x_1, x_2, \dots, x_l)\)</span> has
+<strong>length</strong> <span class="math inline">\(l\)</span>. We also
+say that a path or cycle has length <span
+class="math inline">\(l\)</span> if it is represented by a walk of
+length <span class="math inline">\(l\)</span>.</em></p>
+</div>
+<p>This is one of two possible definitions: it counts the edges used by
+the walk, but we could also have counted the vertices. We choose to
+count the edges because it makes more sense: the walk that goes nowhere
+has length <span class="math inline">\(0\)</span>, and in an application
+where the walk is a sequence of steps taken (such as in a puzzle), the
+length of a walk is the number of steps required.</p>
+<p>One slightly strange consequence is that while the cycle graph <span
+class="math inline">\(C_n\)</span> has length <span
+class="math inline">\(n\)</span>, the path graph <span
+class="math inline">\(P_n\)</span> has length <span
+class="math inline">\(n-1\)</span>. For this reason, some authors define
+<span class="math inline">\(P_n\)</span> to be a path with <span
+class="math inline">\(n+1\)</span> vertices and <span
+class="math inline">\(n\)</span> edges. In my opinion, this causes more
+problems than it solves: I am happier if graph families like <span
+class="math inline">\(K_n\)</span>, <span
+class="math inline">\(C_n\)</span>, <span
+class="math inline">\(P_n\)</span> and others are indexed by the number
+of vertices they have, whenever possible.</p>
+<p>The main reason to define the length of a walk is so that we can look
+for a shortest <span class="math inline">\(x-y\)</span> walk, avoiding
+walking back and forth inefficiently. Walks that don’t revisit any
+vertices are exactly the ones that correspond to paths, and in fact,
+that is how we will prove <a class="booklink" href="#thm:walk-to-path"
+data-reference-type="ref" data-reference="thm:walk-to-path">Theorem 3.1</a>:
+that a graph has an <span class="math inline">\(x-y\)</span> walk if and
+only if it has an <span class="math inline">\(x-y\)</span> path.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:walk-to-path"
+data-reference-type="ref"
+data-reference="thm:walk-to-path">Theorem 3.1</a>.</em> If a graph <span
+class="math inline">\(G\)</span> has an <span
+class="math inline">\(x-y\)</span> path, the walk representing it is an
+<span class="math inline">\(x-y\)</span> walk, which proves one
+direction of the theorem.</p>
+<p>For the other direction, suppose <span
+class="math inline">\(G\)</span> has an <span
+class="math inline">\(x-y\)</span> walk. In that case, let <span
+class="math inline">\((u_0, u_1, \dots, u_l)\)</span>, with <span
+class="math inline">\(u_0 = x\)</span> and <span
+class="math inline">\(u_l = y\)</span>, be an <span
+class="math inline">\(x-y\)</span> walk of the smallest length possible.
+We will show that this walk represents a path.</p>
+<p>Suppose not, for the sake of contradiction. If the walk fails to
+represent a path, then the vertices are not all distinct, which means we
+can pick two positions <span class="math inline">\(i\)</span> and <span
+class="math inline">\(j\)</span> with <span
+class="math inline">\(i&lt;j\)</span> such that <span
+class="math inline">\(u_i = u_j\)</span>. But now, consider the sequence
+<span class="math display">\[(u_0, u_1, \dots, u_{i-1}, u_i, u_{j+1},
+\dots, u_l)\]</span> in which we skip vertices <span
+class="math inline">\(u_{i+1}, u_{i+2}, \dots, u_j\)</span>. This is
+still an <span class="math inline">\(x-y\)</span> walk! It still starts
+at <span class="math inline">\(x\)</span>, still ends at <span
+class="math inline">\(y\)</span>, and every two consecutive vertices are
+adjacent because they were also adjacent in the original walk. (This is
+not obvious for the pair <span class="math inline">\(\{u_i,
+u_{j+1}\}\)</span>, but because <span class="math inline">\(u_i =
+u_j\)</span>, it is the same as the pair <span
+class="math inline">\(\{u_j, u_{j+1}\}\)</span>.)</p>
+<p>So we’ve found an <span class="math inline">\(x-y\)</span> walk which
+has length <span class="math inline">\(l-(j-i)\)</span>: strictly less
+than <span class="math inline">\(l\)</span>. This contradicts our
+assumption that we took an <span class="math inline">\(x-y\)</span> walk
+of the smallest length possible. So a shortest <span
+class="math inline">\(x-y\)</span> walk cannot have repeated vertices:
+it must represent an <span class="math inline">\(x-y\)</span>
+path. ◻</p>
+</div>
+<p>We are now in a position where we can measure distances in a graph,
+by the lengths of walks connecting them. This is a graph-theoretic
+distance, not a geometric one: even if there is a way to measure
+distances between vertices of a graph <span
+class="math inline">\(G\)</span> geometrically, this might disagree from
+the graph-theoretic measure.</p>
+<p>For example, imagine a graph defined on the streets in a city by
+placing vertices at points <span class="math inline">\(1\)</span> meter
+apart along every street, and joining vertices along the same street.
+The length of a walk in this graph tells us the “walking distance”: how
+far we’d have to go along the streets of the city to get from one point
+to another. This might be very different from distance between two
+points “as the crow flies”, if the points are very close together but
+without convenient streets between them. It is the “walking distance”,
+and its generalizations to other situations, that we use to define
+distance between vertices in a graph.</p>
+<div class="defn">
+<p><strong>Definition 3.6</strong>. <em>The <strong>distance</strong>
+between two vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> in a graph <span
+class="math inline">\(G\)</span> (sometimes written <span
+class="math inline">\(d_G(x,y)\)</span>, or <span
+class="math inline">\(d(x,y)\)</span> if the graph is clear from
+context) is the length of the shortest <span
+class="math inline">\(x-y\)</span> walk, which we now know is also the
+length of the shortest <span class="math inline">\(x-y\)</span>
+path.</em></p>
+</div>
+<p>If <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are in different connected components,
+then there is no such walk, and we sometimes say that <span
+class="math inline">\(d(x,y) = \infty\)</span> in that case.</p>
+<p>For example, in <a class="booklink" href="#fig:cube-bfs-3"
+data-reference-type="ref" data-reference="fig:cube-bfs-3">Figure 3.4(c)</a>, all
+vertices of the cube graph <span class="math inline">\(Q_3\)</span> have
+been labeled with their distance to the bottom left vertex, <span class="math inline">\(000\)</span>. Take note of the label <span
+class="math inline">\(0\)</span> on vertex <span class="math inline">\(000\)</span> itself. This is
+there because vertex <span class="math inline">\(000\)</span> has
+distance <span class="math inline">\(0\)</span> to itself, as measured
+by the length-<span class="math inline">\(0\)</span> walk <span
+class="math inline">\((000)\)</span>.</p>
+<figure class="bookfig" id="fig:cube-distances">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cube-bfs-1">
+<img style="width: 22vw; max-width: 176px" src="../images/3-7.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-bfs-2">
+<img style="width: 23vw; max-width: 184px" src="../images/3-8.png">
+<figcaption>Step 2</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-bfs-3">
+<img style="width: 23vw; max-width: 184px" src="../images/3-9.png">
+<figcaption>Step 3</figcaption>
+</figure>
+</div>
+<figcaption>Finding distances in the cube graph</figcaption>
+</figure>
+<p>What’s going on in the other parts of <a class="booklink"
+href="#fig:cube-distances" data-reference-type="ref"
+data-reference="fig:cube-distances">Figure 3.4</a>? These are illustrations of
+the steps of an algorithm by which all the distances from a single
+vertex may be computed.</p>
+<p>Let <span class="math inline">\(x\)</span> be that starting vertex,
+in an arbitrary graph <span class="math inline">\(G\)</span>. We begin
+by knowing only one distance in <span class="math inline">\(G\)</span>:
+the distance <span class="math inline">\(d(x,x)=0\)</span>.</p>
+<p>In Step 1, we take all the neighbors of <span
+class="math inline">\(x\)</span>; for each vertex <span
+class="math inline">\(y\)</span> adjacent to <span
+class="math inline">\(x\)</span>, we set <span
+class="math inline">\(d(x,y)=1\)</span>. This is the correct distance,
+because the walk <span class="math inline">\((x,y)\)</span> has length
+<span class="math inline">\(1\)</span>, and there cannot be a
+length-<span class="math inline">\(0\)</span> walk from <span
+class="math inline">\(x\)</span> to any vertex other than <span
+class="math inline">\(x\)</span>. Moreover, all length-<span
+class="math inline">\(1\)</span> walks from <span
+class="math inline">\(x\)</span> end at a neighbor from <span
+class="math inline">\(x\)</span>, so we’ve found all the vertices at
+distance <span class="math inline">\(1\)</span>; this will be important
+later. The end result of Step 1 when <span class="math inline">\(G =
+Q_3\)</span> is shown in <a class="booklink" href="#fig:cube-bfs-2"
+data-reference-type="ref" data-reference="fig:cube-bfs-2">Figure 3.4(b)</a>.</p>
+<p>From then on, we repeat the following procedure, of which our Step 1
+is a special case. In Step <span class="math inline">\(k\)</span>, we
+consider every vertex <span class="math inline">\(y\)</span> for which
+<span class="math inline">\(d(x,y)=k-1\)</span>, and every neighbor
+<span class="math inline">\(z\)</span> of such a vertex for which <span
+class="math inline">\(d(x,z)\)</span> is still unknown; we set <span
+class="math inline">\(d(x,z)=k\)</span>. Why is this correct? There’s
+two parts to the verification:</p>
+<ol>
+<li><p>First of all, there is an <span
+class="math inline">\(x-z\)</span> walk of length <span
+class="math inline">\(k\)</span>. To find it, take the <span
+class="math inline">\(x-y\)</span> walk of length <span
+class="math inline">\(k-1\)</span> (which must exist, assuming the
+previous steps of our algorithm were correct) and append vertex <span
+class="math inline">\(z\)</span> to the end of that sequence.</p></li>
+<li><p>Second, there are no shorter <span
+class="math inline">\(x-z\)</span> walks; that’s because, at step <span
+class="math inline">\(k-1\)</span>, we found all the vertices at
+distance at most <span class="math inline">\(k-1\)</span> from <span
+class="math inline">\(x\)</span>.</p></li>
+</ol>
+<p>Now let’s re-confirm point 2 above for Step <span
+class="math inline">\(k\)</span>, so we can use it in future steps.
+Suppose that <span class="math inline">\(d(x,z) \le k\)</span>; then for
+some <span class="math inline">\(j \le k\)</span>, there is a walk <span
+class="math inline">\((x_0, x_1, \dots, x_j)\)</span> with <span
+class="math inline">\(x_0 = x\)</span> and <span
+class="math inline">\(x_j = z\)</span>. The walk <span
+class="math inline">\((x_0, x_1, \dots, x_{j-1})\)</span> has length
+<span class="math inline">\(j-1\)</span>, so <span
+class="math inline">\(d(x, x_{j-1}) \le j-1\)</span>, and we’ve found
+vertex <span class="math inline">\(x_{j-1}\)</span> at Step <span
+class="math inline">\(j-1\)</span> or earlier: before Step <span
+class="math inline">\(k\)</span>. Finally, in the next step after we
+computed <span class="math inline">\(d(x, x_{j-1})\)</span>, we would
+have considered <span class="math inline">\(z\)</span> (a neighbor of
+<span class="math inline">\(x_{j-1}\)</span>), and determined <span
+class="math inline">\(d(x, z)\)</span>.</p>
+<p>In the cube graph <span class="math inline">\(Q_3\)</span>, the
+result of Step 2 is shown in <a class="booklink" href="#fig:cube-bfs-2"
+data-reference-type="ref" data-reference="fig:cube-bfs-2">Figure 3.4(b)</a> and
+the result of Step 3 is shown in <a class="booklink" href="#fig:cube-bfs-3"
+data-reference-type="ref" data-reference="fig:cube-bfs-3">Figure 3.4(c)</a>.
+Here, if we were to try to do a Step 4, we would accomplish nothing: all
+neighbors of the vertex labeled with <span
+class="math inline">\(3\)</span> already have known distances. At this
+point, we stop.</p>
+<p>This stopping condition is guaranteed to happen in an <span
+class="math inline">\(n\)</span>-vertex graph by Step <span
+class="math inline">\(n-1\)</span> or earlier: if we were to do more
+steps than that while computing a new distance at every step, we’d run
+out of distances to compute. (This is an important thing to check about
+every algorithm—that it halts!) After the stopping condition is reached,
+let <span class="math inline">\(S\)</span> be the set of all vertices
+whose distances to <span class="math inline">\(x\)</span> we’ve
+computed. There is a walk between any two vertices in <span
+class="math inline">\(S\)</span>, because all of them have a walk to
+<span class="math inline">\(x\)</span>; however, no vertex <span
+class="math inline">\(y \in S\)</span> has a neighbor <span
+class="math inline">\(z \notin S\)</span>, because we would have
+computed the value of <span class="math inline">\(d(x,z)\)</span> a step
+after computing <span class="math inline">\(d(x,y)\)</span> if not
+earlier.</p>
+<p>Therefore <span class="math inline">\(G[S]\)</span> is the connected
+component of <span class="math inline">\(G\)</span> containing <span
+class="math inline">\(x\)</span>. If <span
+class="math inline">\(G\)</span> is connected, then we’ve computed all
+distances, and we’re done. Otherwise, we can set <span
+class="math inline">\(d(x,y)\)</span> to <span
+class="math inline">\(\infty\)</span> for all <span
+class="math inline">\(y \notin S\)</span>.</p>
+<details class="qa">
+<summary>Is there an <span
+class="math inline">\(n\)</span>-vertex graph for which this algorithm
+doesn’t stop before Step <span class="math inline">\(n-1\)</span>?</summary>
+<p>Yes: the path graph <span
+class="math inline">\(P_n\)</span>, if we start measuring distances from
+one end of the path graph. In this graph, it takes <span
+class="math inline">\(n-1\)</span> steps to go from one end to the
+other.</p>
+</details>
+<p>This distance-finding algorithm is a special instance of
+breadth-first search, or BFS for short. It is a way of exploring the
+graph to eventually visit all the vertices in a connected component.
+It’s called “breadth-first” because it tries to go outward from the
+starting vertex in every direction at once: first a little bit, then a
+little bit more, and so on.</p>
+<p>In the distance-finding algorithm, we used a breadth-first search to
+compute distances, but this algorithm can be used for other purposes as
+well; Edward Moore, one of the first people to discover it, used it to
+find the shortest path through a maze <span class="citation" data-cites="Moore59"><a href="../appendix/bibliography.html#ref-Moore59">[75]</a></span>. Later on in the book, we will see other
+problems that can be solved using a similar algorithm.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Let <span class="math inline">\(G\)</span> be the graph whose
+vertices are the numbers <span class="math inline">\(1, \dots,
+15\)</span>, with an edge between <span class="math inline">\(a\)</span>
+and <span class="math inline">\(b\)</span> if <span
+class="math inline">\(|a-b|=4\)</span> or if <span
+class="math inline">\(|a-b|=10\)</span>. (For example, vertex 11 is
+adjacent to vertices 7 and 15, because <span
+class="math inline">\(|11-7|=|11-15|=4\)</span>, as well as to vertex
+<span class="math inline">\(1\)</span>, because <span
+class="math inline">\(|11-1|=10\)</span>.</p>
+<ol type="a">
+<li><p>Draw a diagram of <span
+class="math inline">\(G\)</span>.</p></li>
+<li><p>What are the connected components of <span
+class="math inline">\(G\)</span>?</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Draw a diagram of the circulant graph <span
+class="math inline">\(\operatorname{Ci}_{10}(1,3)\)</span>.</p></li>
+<li><p>Choose any vertex of <span
+class="math inline">\(\operatorname{Ci}_{10}(1,3)\)</span>, and use the
+distance-finding algorithm to label every vertex with its distance from
+your chosen vertex.</p></li>
+<li><p>The graph <span
+class="math inline">\(\operatorname{Ci}_{10}(1,3)\)</span> has cycles of
+four different lengths. What are they? Give an example of each. As a
+stretch goal, prove that there are no cycles of other lengths; if you do
+not figure out how, see <a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>.</p></li>
+</ol></li>
+<li><p>How can we find the shortest path through a maze, as Edward Moore
+did, by using breadth-first search on a graph? Try it out on the maze
+below:</p>
+<div class="minifig">
+<img style="width: 37vw; max-width: 296px" src="../images/3-10.png">
+</div></li>
+<li><p>Suppose we generalize the <span
+class="math inline">\(3\)</span>-cup puzzle to an <span
+class="math inline">\(n\)</span>-cup puzzle, where a valid move is to
+take any two cups that are next to each other and flip them over. Prove
+that from any starting state with an even number of cups placed right
+side up, it is possible to reach the state where all <span
+class="math inline">\(n\)</span> cups are upside down.</p></li>
+<li><p>Prove that the distance between vertices in a connected graph
+satisfies the following properties, for all vertices <span
+class="math inline">\(x\)</span>, <span
+class="math inline">\(y\)</span>, and sometimes <span
+class="math inline">\(z\)</span>:</p>
+<ol type="a">
+<li><p><span class="math inline">\(d(x,y) = 0\)</span> if and only if
+<span class="math inline">\(x=y\)</span>.</p></li>
+<li><p><span class="math inline">\(d(x,y) = d(y,x)\)</span>.</p></li>
+<li><p><span class="math inline">\(d(x,z) \le d(x,y) +
+d(y,z)\)</span>.</p></li>
+</ol>
+<p>Some of these properties are easier than others, but I am listing
+them for two reasons. First of all, in some way, they correspond to the
+proof of <a class="booklink" href="#lemma:reachesto" data-reference-type="ref"
+data-reference="lemma:reachesto">Lemma 3.3</a>. Second, they are the three
+properties that make a connected graph a metric space with metric <span
+class="math inline">\(d\)</span>; this is not something I will cover in
+this textbook, but it is interesting in a context outside graph
+theory.</p></li>
+<li><p>To really understand the proof of <a class="booklink"
+href="#lemma:reachesto" data-reference-type="ref"
+data-reference="lemma:reachesto">Lemma 3.3</a>, it helps to try to generalize
+it and see what works and what doesn’t. Take the following two relations
+on the vertices of a graph <span class="math inline">\(G\)</span>:</p>
+<ul>
+<li><p><span class="math inline">\(x \frown y\)</span> if there is a
+<span class="math inline">\(x - y\)</span> walk of odd length.</p></li>
+<li><p><span class="math inline">\(x \smile y\)</span> if there is a
+<span class="math inline">\(x - y\)</span> walk of even length.</p></li>
+</ul>
+<p>For one of these, we can copy the proof of <a class="booklink"
+href="#lemma:reachesto" data-reference-type="ref"
+data-reference="lemma:reachesto">Lemma 3.3</a> almost word-for-word and prove
+that it is also an equivalence relation. For the other one, this will
+not work: there are two places where the proof will fail. Find those
+places!</p></li>
+<li><p>(Putnam 2010) There are <span class="math inline">\(2010\)</span>
+boxes labeled <span class="math inline">\(B_1, B_2, \dots,
+B_{2010}\)</span>, and <span class="math inline">\(2010n\)</span> balls
+have been distributed among them, for some positive integer <span
+class="math inline">\(n\)</span>. You may redistribute the balls by a
+sequence of moves, each of which consists of choosing an <span
+class="math inline">\(i\)</span> and moving exactly <span
+class="math inline">\(i\)</span> balls from box <span
+class="math inline">\(B_i\)</span> into any one other box. For which
+values of <span class="math inline">\(n\)</span> is it possible to reach
+the distribution with exactly <span class="math inline">\(n\)</span>
+balls in each box, regardless of the initial distribution of
+balls?</p></li>
+<li><p>(IMO 1991) Suppose <span class="math inline">\(G\)</span> is a
+connected graph with <span class="math inline">\(k\)</span> edges. Prove
+that it is possible to label the edges <span class="math inline">\(1, 2,
+\dots, k\)</span> in such a way that at each vertex which belongs to two
+or more edges, the greatest common divisor of the integers labeling
+those edges is <span class="math inline">\(1\)</span>.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>To make the puzzle appear possible to solve, you can do
+the following: set up the puzzle in the alternating <span
+class="math inline">\(\sqcup\sqcap\sqcup\)</span> state, and make a few
+moves back and forth before arriving at the desired <span
+class="math inline">\(\sqcap\sqcap\sqcap\)</span>. Then explain that
+you’re “resetting” the puzzle, and bring it back to an alternating state
+before letting your victim try solving it—but make it, instead, the
+<span class="math inline">\(\sqcap\sqcup\sqcap\)</span> state. After
+this, the puzzle will be impossible. You can further disguise the nature
+of the puzzle by using <span class="math inline">\(5\)</span> cups
+instead of <span class="math inline">\(3\)</span>.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Keep in mind that this is not quite the same as joining
+the sequences together: the last vertex of the <span
+class="math inline">\(x-y\)</span> walk and the first vertex of the
+<span class="math inline">\(y-z\)</span> walk are both <span
+class="math inline">\(y\)</span>, and only one of those <span
+class="math inline">\(y\)</span>’s should be kept in the <span
+class="math inline">\(x-z\)</span> walk.<a href="#fnref2"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part I</a></li>
+  <li>Chapter 3</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="isomorphism.html">&larr; Previous</a></li>
+  <li><a href="degrees.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

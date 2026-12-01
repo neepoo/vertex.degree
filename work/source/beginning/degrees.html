@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>The Degree of a Vertex - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 4;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">The Degree of a Vertex</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part I</a></li>
+  <li>Chapter 4</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="walks.html">&larr; Previous</a></li>
+  <li><a href="../degrees/index.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>After this chapter, I have a whole part of the textbook devoted to
+the degrees of vertices and the properties of graphs that we can deduce
+from them. Originally, I had placed this chapter at the beginning of
+that part, but after writing more of the book, I realized that an
+introduction to the basics of vertex degrees is too fundamental: the
+ideas in this chapter will appear over and over again.</p>
+<p>To reflect this, I’ve moved this chapter to be the end of the first
+part of the textbook. After finishing it, you should feel a bit more
+free to skip around this book depending on what you’re interested in.
+You may still need to read each part of the textbook in order, and I do
+assume the knowledge of some things that are covered in previous parts,
+but there’s less interdependence.</p>
+<p>The first half of this chapter consists of computational problems
+that I find fairly light-hearted; the second half contains some more
+serious proofs, and it may be a spike in difficulty. If you’re new to
+writing proofs in graph theory, it is important to study the proof of
+<a class="booklink" href="#lemma:avg-degree" data-reference-type="ref"
+data-reference="lemma:avg-degree">Lemma 4.6</a> until you are comfortable with
+it; it is a good example of how (and why) to induct on the number of
+vertices in a graph.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="the-hypercube-graphs">The hypercube graphs</h2>
+<p>Before we begin discussing vertex degrees, let me introduce a new
+family of graphs to you: the hypercube graphs. The family of hypercube
+graphs generalizes the cube graph previously mentioned in <a class="booklink" href="../beginning/walks.html">Chapter 3</a>:</p>
+<div class="defn">
+<p><strong>Definition 4.1</strong>. <em>The <strong><span
+class="math inline">\(n\)</span>-dimensional hypercube graph <span
+class="math inline">\(Q_n\)</span></strong> has:</em></p>
+<ul>
+<li><p><em>Vertex set <span class="math inline">\(V(Q_n) =
+\{0,1\}^n\)</span>, which we will denote with <span
+class="math inline">\(n\)</span>-bit strings <span
+class="math inline">\(b_1b_2\dots b_n\)</span>. For example, <span
+class="math inline">\(V(Q_2) = \{00, 01, 10,
+11\}\)</span>.</em></p></li>
+<li><p><em>An edge between every pair of vertices that differ only in
+one position. For example, in <span class="math inline">\(Q_3\)</span>,
+vertex <span class="math inline">\(010\)</span> is adjacent to vertices
+<span class="math inline">\(110\)</span>, <span
+class="math inline">\(000\)</span>, and <span
+class="math inline">\(011\)</span>.</em></p></li>
+</ul>
+<p><em>The <span class="math inline">\(3\)</span>-dimensional hypercube
+graph <span class="math inline">\(Q_3\)</span> is also known as the
+<strong>cube graph</strong>.</em></p>
+</div>
+<details class="qa">
+<summary>In <span
+class="math inline">\(Q_4\)</span>, what are the neighbors of vertex
+<span class="math inline">\(0101\)</span>?</summary>
+<p>Vertices <span
+class="math inline">\(1101\)</span>, <span
+class="math inline">\(0001\)</span>, <span
+class="math inline">\(0111\)</span>, and <span
+class="math inline">\(0100\)</span>: we get <span
+class="math inline">\(1101\)</span> by flipping the first bit, <span
+class="math inline">\(0001\)</span> by flipping the second bit, <span
+class="math inline">\(0111\)</span> by flipping the third bit, and <span
+class="math inline">\(0100\)</span> by flipping the fourth bit.</p>
+</details>
+<figure class="bookfig" id="fig:hypercube-graphs">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hypercube-q2">
+<img style="width: 19vw; max-width: 152px" src="../images/4-1.png">
+<figcaption><span class="math inline">\(Q_2\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hypercube-q3">
+<img style="width: 22vw; max-width: 176px" src="../images/4-2.png">
+<figcaption><span class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hypercube-q4">
+<img style="width: 19vw; max-width: 152px" src="../images/4-3.png">
+<figcaption><span class="math inline">\(Q_4\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Three hypercube graphs of three different
+dimensions</figcaption>
+</figure>
+<p>In <a class="booklink" href="../appendix/induction.html">Appendix B</a>, I give an alternate,
+recursive definition of <span class="math inline">\(Q_n\)</span>: useful
+when proving any of its properties by induction on <span
+class="math inline">\(n\)</span>.</p>
+<p><a class="booklink" href="#fig:hypercube-graphs" data-reference-type="ref"
+data-reference="fig:hypercube-graphs">Figure 4.1</a> shows three examples of
+hypercube graphs: <span class="math inline">\(Q_2\)</span>, <span
+class="math inline">\(Q_3\)</span>, and <span
+class="math inline">\(Q_4\)</span>. You may notice that <span
+class="math inline">\(Q_2\)</span> resembles a <span
+class="math inline">\(2\)</span>-dimensional square, and <span
+class="math inline">\(Q_3\)</span> resembles a <span
+class="math inline">\(3\)</span>-dimensional cube; in general, <span
+class="math inline">\(Q_n\)</span> is the graph that describes the
+geometrical structure of an <span
+class="math inline">\(n\)</span>-dimensional hypercube. However, <span
+class="math inline">\(Q_n\)</span> also has a variety of applications
+that have nothing to do with geometry:</p>
+<ul>
+<li><p>For computer scientists, it is the graph of <span
+class="math inline">\(n\)</span>-bit sequences with adjacency defined by
+flipping bits. When is that kind of adjacency useful? For example, when
+designing error-correcting codes, which need to detect accidental bit
+flips. The code words in an error correcting code are vertices of <span
+class="math inline">\(Q_n\)</span> all at a high distance from each
+other.</p></li>
+<li><p>We can also think of the vertices of <span
+class="math inline">\(Q_n\)</span> as subsets of the set <span
+class="math inline">\(\{1,2,\dots,n\}\)</span>, where an <span
+class="math inline">\(n\)</span>-bit string <span
+class="math inline">\(b_1 b_2 \dots b_n\)</span> corresponds to the
+subset <span class="math inline">\(B = \{i : b_i = 1\}\)</span>. With
+this interpretation, the graph theory behind <span
+class="math inline">\(Q_n\)</span> can tell us about the combinatorics
+of set families.</p></li>
+<li><p>In graph theory, <span class="math inline">\(Q_n\)</span> can be
+useful as a simple construction of a graph with many vertices and lots
+of symmetry; additionally, despite having relatively few edges for how
+many vertices it has, none of the vertices are very far apart.</p></li>
+</ul>
+<p>But “relatively few edges for how many vertices it has” is a vague
+statement. How many vertices does <span
+class="math inline">\(Q_n\)</span> have, and how many edges?</p>
+<p>To count the vertices, it’s enough to think about the number of ways
+to choose an element <span class="math inline">\(b_1b_2 \dots b_n \in
+Q_n\)</span>: for each bit <span class="math inline">\(b_i\)</span>,
+there are <span class="math inline">\(2\)</span> choices, and each
+choice can be made independently of the others, so there are <span
+class="math inline">\(2^n\)</span> choices overall.</p>
+<p>To find the number of edges in <span
+class="math inline">\(Q_n\)</span>, we will first develop a bit of the
+theory of vertex degrees, which will make the problem much easier.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="the-handshake-lemma">The handshake lemma</h2>
+<p>Let’s begin with the main definition:</p>
+<div class="defn">
+<p><strong>Definition 4.2</strong>. <em>The <strong>degree</strong> of a
+vertex is the number of incident edges it has. The degree of vertex
+<span class="math inline">\(x\)</span> in a graph <span
+class="math inline">\(G\)</span> is written <span
+class="math inline">\(\deg_G(x)\)</span>, or just <span
+class="math inline">\(\deg(x)\)</span> if the graph is clear from
+context.</em></p>
+</div>
+<p><a class="booklink" href="#fig:degree-example" data-reference-type="ref"
+data-reference="fig:degree-example">Figure 4.2</a> shows an <span
+class="math inline">\(8\)</span>-vertex graph with vertices labeled
+according to their degree.</p>
+<figure class="bookfig" id="fig:degree-example">
+<div class="subfigures">
+<img style="width: 39vw; max-width: 312px" src="../images/4-4.png">
+</div>
+<figcaption>An <span class="math inline">\(8\)</span>-vertex graph
+labeled with the degrees of its vertices</figcaption>
+</figure>
+<details class="qa">
+<summary>In a graph with <span
+class="math inline">\(8\)</span> vertices, what is the largest number
+that could be the degree of a vertex?</summary>
+<p><span class="math inline">\(7\)</span>: if
+a vertex <span class="math inline">\(x\)</span> is adjacent to every
+other vertex, then <span class="math inline">\(\deg(x) = 7\)</span>. In
+general, in an <span class="math inline">\(n\)</span>-vertex graph, the
+largest degree possible is <span
+class="math inline">\(n-1\)</span>.</p>
+</details>
+<p>There is a lot of associated terminology.</p>
+<div class="defn">
+<p><strong>Definition 4.3</strong>. <em>An <strong>isolated
+vertex</strong> is a vertex whose degree is <span
+class="math inline">\(0\)</span>; a <strong>leaf</strong> is a vertex
+whose degree is <span class="math inline">\(1\)</span>.</em></p>
+</div>
+<p>Isolated vertices are interesting because they are the smallest
+possible connected components in a graph. Leaves are less obviously
+notable; we will (appropriately) find out what’s interesting about them
+when we study trees in <a class="booklink" href="../trees/properties.html">Chapter 10</a>.</p>
+<div class="defn">
+<p><strong>Definition 4.4</strong>. <em>The <strong>maximum
+degree</strong> <span class="math inline">\(\Delta(G)\)</span> of a
+graph <span class="math inline">\(G\)</span> is the largest degree of
+any vertex. The <strong>minimum degree</strong> <span
+class="math inline">\(\delta(G)\)</span> of a graph <span
+class="math inline">\(G\)</span> is the smallest degree of any
+vertex.</em></p>
+</div>
+<p>The notation <span class="math inline">\(\Delta(G)\)</span> and <span
+class="math inline">\(\delta(G)\)</span> is only the beginning of a
+general trend to use Greek letters for numerical properties of graphs;
+for the important properties, these letters are mostly standard. (If you
+are unfamiliar with the Greek alphabet, <span
+class="math inline">\(\Delta\)</span> and <span
+class="math inline">\(\delta\)</span> are an uppercase and lowercase
+“delta”, respectively; this is a “d” for “degree”, uppercase for maximum
+and lowercase for minimum. It’s not entirely random.)</p>
+<p>The handshake lemma, or degree sum formula, is the first tool that
+gives degrees any sort of purpose. In my opinion, it is one of the main
+results from graph theory that mathematicians from all fields should
+know: not just for its statement, but to use as a way of thinking about
+graphs. The other result that I’d put in that category is Hall’s theorem
+(<a class="booklink" href="../matchings/hall.html#thm:hall">Theorem 15.1</a>), which we’ll prove in
+<a class="booklink" href="../matchings/hall.html">Chapter 15</a>.</p>
+<div id="handshake-lemma" class="lemma">
+<p><strong>Lemma 4.1</strong> (Handshake lemma). <em>In any graph <span
+class="math inline">\(G\)</span>, the vertex degrees add up to twice the
+number of edges: <span class="math display">\[\sum_{v \in V(G)}
+\deg_G(v) = 2 |E(G)|.\]</span></em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Many proofs exist; for the sake of practice, let’s do
+a proof by induction. We will prove that for any graph with <span
+class="math inline">\(m\)</span> edges, the sum of degrees is <span
+class="math inline">\(2m\)</span>, by induction on <span
+class="math inline">\(m\)</span>.</p>
+<p>The base case is <span class="math inline">\(m=0\)</span>. Here, we
+have a graph with no edges. No matter how many vertices we have, their
+degrees are all <span class="math inline">\(0\)</span>, the sum of the
+degrees is <span class="math inline">\(0\)</span>, and <span
+class="math inline">\(2m\)</span> is also <span
+class="math inline">\(0\)</span>.</p>
+<p>Assume that the degree sum formula holds for all <span
+class="math inline">\((m-1)\)</span>-edge graphs. Let <span
+class="math inline">\(G\)</span> be a graph with <span
+class="math inline">\(m \ge 1\)</span> edges, and let <span
+class="math inline">\(xy\)</span> be any edge of <span
+class="math inline">\(G\)</span>. We can apply the induction hypothesis
+to <span class="math inline">\(G-xy\)</span> (the graph we get by
+deleting edge <span class="math inline">\(xy\)</span> from <span
+class="math inline">\(G\)</span>), a graph with <span
+class="math inline">\(m-1\)</span> edges.</p>
+<p>What is the relationship between the degrees of <span
+class="math inline">\(G\)</span> and the degrees of <span
+class="math inline">\(G - xy\)</span>? Both <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> have one extra incident edge in <span
+class="math inline">\(G\)</span> that they don’t have in <span
+class="math inline">\(G-xy\)</span>: edge <span
+class="math inline">\(xy\)</span> itself. So <span
+class="math display">\[\deg_G (x) = 1 + \deg_{G-xy}(x) \text{ and }
+\deg_G(y) = 1 + \deg_{G-xy}(y).\]</span> For any other vertex <span
+class="math inline">\(v\)</span>, <span
+class="math inline">\(G-xy\)</span> and <span
+class="math inline">\(G\)</span> have the same number of edges, so we
+have <span class="math display">\[\deg_G(v) = \deg_{G-xy}(v).\]</span>
+Also, <span class="math inline">\(G-xy\)</span> and <span
+class="math inline">\(G\)</span> have the same set of vertices. So if we
+add up the vertex degrees in <span class="math inline">\(G-xy\)</span>
+and <span class="math inline">\(G\)</span>, the result is that <span
+class="math display">\[\sum_{v \in V(G)} \deg_G(v) = 2 + \sum_{v \in
+V(G-xy)} \deg_{G-xy}(v).\]</span> Applying the induction hypothesis, we
+get that the degree sum in <span class="math inline">\(G-xy\)</span> is
+<span class="math inline">\(2(m-1)\)</span>, so the degree sum in <span
+class="math inline">\(G\)</span> is <span class="math inline">\(2(m-1) +
+2 = 2m\)</span>.</p>
+<p>By induction, the degree sum formula holds for all graphs. ◻</p>
+</div>
+<p>Using the handshake lemma, we can immediately answer our earlier
+question: how many edges does the hypercube <span
+class="math inline">\(Q_n\)</span> have? There are <span
+class="math inline">\(2^n\)</span> vertices in <span
+class="math inline">\(Q_n\)</span>, and each of them has <span
+class="math inline">\(n\)</span> neighbors: every bit sequence <span
+class="math inline">\(b_1 b_2 \dots b_n\)</span> has <span
+class="math inline">\(n\)</span> places in which a bit an be toggled. So
+the sum of degrees is <span class="math inline">\(n \cdot 2^n\)</span>,
+and therefore the number of edges is <span class="math inline">\(n \cdot
+2^{n-1}\)</span>.</p>
+<p>Here are some other questions we can answer quickly using the
+handshake lemma:</p>
+<div id="problem:7-vertex-cubic-graph" class="problem">
+<p><strong>Problem 4.1</strong>. <em>In particular, <span
+class="math inline">\(Q_3\)</span> has <span
+class="math inline">\(8\)</span> vertices of degree <span
+class="math inline">\(3\)</span>. Can we have a <span
+class="math inline">\(7\)</span>-vertex graph where all the vertices
+have degree <span class="math inline">\(3\)</span>?</em></p>
+</div>
+<div class="proof">
+<p><em>Answer to <a class="booklink" href="#problem:7-vertex-cubic-graph"
+data-reference-type="ref"
+data-reference="problem:7-vertex-cubic-graph">Problem 4.1</a>.</em> No: then the
+degree sum would be <span class="math inline">\(7 \cdot 3 = 21\)</span>,
+so there would be <span class="math inline">\(10.5\)</span> edges, which
+is impossible. ◻</p>
+</div>
+<div id="problem:soccer-ball" class="problem">
+<p><strong>Problem 4.2</strong>. <em>A soccer ball has <span
+class="math inline">\(12\)</span> black pentagonal panels (and some
+white hexagonal panels I’m too lazy to count). Panels are stitched along
+their edges, and meet at corners; at each corner, a pentagon and two
+hexagons meet. How many edges are there where two panels meet?</em></p>
+</div>
+<div class="proof">
+<p><em>Answer to <a class="booklink" href="#problem:soccer-ball"
+data-reference-type="ref"
+data-reference="problem:soccer-ball">Problem 4.2</a>.</em> Each black pentagon
+has <span class="math inline">\(5\)</span> corners, which will be the
+<span class="math inline">\(12 \cdot 5 = 60\)</span> vertices of our
+graph; the edges will be the edges where panels meet. Here, each vertex
+has degree <span class="math inline">\(3\)</span>, so the sum of degrees
+is <span class="math inline">\(60 \cdot 3 = 180\)</span>, and there are
+<span class="math inline">\(90\)</span> edges.</p>
+<p>(Some slightly fancier logic can convince us that there are <span
+class="math inline">\(20\)</span> hexagons; see the practice problems at
+the end of this chapter.) ◻</p>
+</div>
+<div id="problem:minimum-degree" class="problem">
+<p><strong>Problem 4.3</strong>. <em>Suppose you have a graph <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(9\)</span> vertices and <span
+class="math inline">\(20\)</span> edges. What can the minimum degree
+<span class="math inline">\(\delta(G)\)</span> of this graph
+be?</em></p>
+</div>
+<div class="proof">
+<p><em>Answer to <a class="booklink" href="#problem:minimum-degree"
+data-reference-type="ref"
+data-reference="problem:minimum-degree">Problem 4.3</a>.</em> Since the sum of
+the degrees is <span class="math inline">\(2 \cdot 20 = 40\)</span>, the
+average of the degrees is <span class="math inline">\(\frac{40}{9}
+\approx 4.44\)</span>. So the minimum degree can be at most <span
+class="math inline">\(4\)</span>: if every vertex had degree <span
+class="math inline">\(5\)</span> or more, then the sum of degrees would
+be at least <span class="math inline">\(5 \cdot 9 = 45\)</span>. We can
+find <span class="math inline">\(9\)</span>-vertex, <span
+class="math inline">\(20\)</span>-edge graphs with a minimum degree of
+each of <span class="math inline">\(0\)</span>, <span
+class="math inline">\(1\)</span>, <span
+class="math inline">\(2\)</span>, <span
+class="math inline">\(3\)</span>, or <span
+class="math inline">\(4\)</span>; try it yourself! ◻</p>
+</div>
+<figure class="bookfig" id="fig:full-binary-tree">
+<div class="subfigures">
+<img style="width: 20vw; max-width: 160px" src="../images/4-5.png">
+</div>
+<figcaption>An full binary tree with <span
+class="math inline">\(8\)</span> vertices; the marked vertices are
+leaves.</figcaption>
+</figure>
+<div id="problem:full-binary-tree" class="problem">
+<p><strong>Problem 4.4</strong>. <em>In computer science, a full binary
+tree is a graph where every vertex is adjacent to up to <span
+class="math inline">\(3\)</span> vertices: a parent and up to <span
+class="math inline">\(2\)</span> children. Every vertex except one (the
+root) has a parent; every vertex has either <span
+class="math inline">\(0\)</span> children or <span
+class="math inline">\(2\)</span> children. (The parent-child
+relationship is symmetric.) <a class="booklink" href="#fig:full-binary-tree"
+data-reference-type="ref" data-reference="fig:full-binary-tree">Figure 4.3</a>
+shows a <span class="math inline">\(9\)</span>-vertex full binary tree;
+<span class="math inline">\(5\)</span> of its vertices are leaves. In a
+<span class="math inline">\(99\)</span>-vertex full binary tree, how
+many leaves would there be?</em></p>
+</div>
+<div class="proof">
+<p><em>Answer to <a class="booklink" href="#problem:full-binary-tree"
+data-reference-type="ref"
+data-reference="problem:full-binary-tree">Problem 4.4</a>.</em> Suppose there
+are <span class="math inline">\(k\)</span> leaves, which each have
+degree <span class="math inline">\(1\)</span>; there is <span
+class="math inline">\(1\)</span> root, with degree <span
+class="math inline">\(2\)</span>, leaving <span
+class="math inline">\(99-k-1\)</span> vertices with degree <span
+class="math inline">\(3\)</span> (a parent and <span
+class="math inline">\(2\)</span> children). So the total degree is <span
+class="math inline">\(k + 2 + 3(99-k-1)\)</span> or <span
+class="math inline">\(3 \cdot 99 - 2k - 1\)</span>.</p>
+<p>By the handshake lemma, this is twice the number of edges. But we can
+count the edges differently! Each edge is between a parent and a child;
+all <span class="math inline">\(98\)</span> vertices except the root
+have a parent, so there are <span class="math inline">\(98\)</span>
+edges. Setting <span class="math inline">\(3 \cdot 99 - 2k - 1\)</span>
+equal to <span class="math inline">\(2\cdot 98\)</span> and solving for
+<span class="math inline">\(k\)</span>, we get <span
+class="math inline">\(k=50\)</span>: there must be <span
+class="math inline">\(50\)</span> leaves. ◻</p>
+</div>
+<p>We can generalize the answer to <a class="booklink"
+href="#problem:7-vertex-cubic-graph" data-reference-type="ref"
+data-reference="problem:7-vertex-cubic-graph">Problem 4.1</a>:</p>
+<div id="cor:odd-vertices" class="corollary">
+<p><strong>Corollary 4.2</strong>. <em>Every graph <span
+class="math inline">\(G\)</span> must have an even number of vertices
+(possibly <span class="math inline">\(0\)</span>) whose degree is
+odd.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> What is the parity of the sum of degrees of <span
+class="math inline">\(G\)</span>: is it odd or even?</p>
+<p>One way to answer that question is simply to add up all the degrees.
+Starting from <span class="math inline">\(0\)</span> (an even number),
+when we add an even degree to the total, it does not change the parity;
+when we add an odd degree to the total, it flips the parity. So if the
+number of odd degrees is even, the parity is flipped an even number of
+times, and ends at an even number; if the number of odd degrees is odd,
+the parity is flipped an odd number of times, and ends at an odd
+number.</p>
+<p>Another way to answer the question, however, is to use the handshake
+lemma. The sum of degrees of <span class="math inline">\(G\)</span> is
+definitely an even number, because it’s twice the number of edges!</p>
+<p>For the two answers to agree, as we know they must, there must be an
+even number of vertices with odd degree. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="degrees-and-connectedness">Degrees and connectedness</h2>
+<p>Here’s another way we can use the minimum degree of a graph:</p>
+<div id="prop:min-degree-connected" class="prop">
+<p><strong>Proposition 4.3</strong>. <em>Let <span
+class="math inline">\(G\)</span> be a graph with <span
+class="math inline">\(n\)</span> vertices whose minimum degree <span
+class="math inline">\(\delta(G)\)</span> is at least <span
+class="math inline">\(\frac{n-1}{2}\)</span>. Then <span
+class="math inline">\(G\)</span> is connected.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We want to show that given any two vertices <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, <span class="math inline">\(G\)</span>
+must have an <span class="math inline">\(x-y\)</span> walk.</p>
+<p>This is definitely true if <span class="math inline">\(xy\)</span> is
+an edge of <span class="math inline">\(G\)</span>: in this case, the
+sequence <span class="math inline">\((x,y)\)</span> is an <span
+class="math inline">\(x-y\)</span> walk. So let’s suppose that <span
+class="math inline">\(xy \notin E(G)\)</span>.</p>
+<p>There are <span class="math inline">\(n-2\)</span> vertices in <span
+class="math inline">\(G\)</span> other than <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>. Of these <span
+class="math inline">\(n-2\)</span> vertices, at least <span
+class="math inline">\(\frac{n-1}{2}\)</span> are adjacent to <span
+class="math inline">\(x\)</span>, and at least <span
+class="math inline">\(\frac{n-1}{2}\)</span> are adjacent to <span
+class="math inline">\(y\)</span>. Together, <span
+class="math inline">\(\frac{n-1}{2} + \frac{n-1}{2}\)</span> adds up to
+more than <span class="math inline">\(n-2\)</span>, so there must be
+some overlap! That overlap is a vertex <span
+class="math inline">\(z\)</span> adjacent to both <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+<p>In this case, <span class="math inline">\((x,z,y)\)</span> is an
+<span class="math inline">\(x-y\)</span> walk, completing our
+proof. ◻</p>
+</div>
+<p>(Actually, we’ve shown more: we’ve shown that the distance between
+any two vertices is at most <span class="math inline">\(2\)</span>. In
+such cases, we say that <span class="math inline">\(G\)</span> has
+<em>diameter</em> at most <span class="math inline">\(2\)</span>: more
+on this topic in <a class="booklink" href="../degrees/regular.html">Chapter 5</a>.)</p>
+<p><a class="booklink" href="#prop:min-degree-connected"
+data-reference-type="ref"
+data-reference="prop:min-degree-connected">Proposition 4.3</a> is a very common type
+of theorem to prove; it is, in some sense, our first glimpse of extremal
+graph theory. Extremal graph theory is the sub-discipline of graph
+theory that explores the relationships between possible values of
+different graph properties. Here are a couple of ways this can go:</p>
+<ul>
+<li><p>Suppose we consider two numerical invariants of graphs: <span
+class="math inline">\(x(G)\)</span> and <span
+class="math inline">\(y(G)\)</span>. It is very rare that knowing <span
+class="math inline">\(x(G)\)</span> will tell us <span
+class="math inline">\(y(G)\)</span>, if we’ve bothered to define both
+numbers at all. However, maybe knowing <span
+class="math inline">\(x(G)\)</span> will give us a range of possible
+values of <span class="math inline">\(y(G)\)</span>: there is a region
+in the <span class="math inline">\(xy\)</span>-plane where the points
+<span class="math inline">\((x(G), y(G))\)</span> can go.</p>
+<p>To describe that region, it’s natural to explore its boundaries.
+That’s why extremal graph theory is “extremal”: it studies the extreme
+(highest or lowest) values that one invariant can have, based on
+another. We might describe the relationship between the two invariants
+by an inequality: for example, the inequality <span
+class="math inline">\(\delta(G) \le \Delta(G)\)</span> is a rather silly
+statement of extremal graph theory.</p></li>
+<li><p>Suppose we consider a numerical invariant <span
+class="math inline">\(x(G)\)</span> and a property <span
+class="math inline">\(P\)</span> that a graph <span
+class="math inline">\(G\)</span> either has or does not have. Then the
+“extremal” question we can ask is this: among graphs that have <span
+class="math inline">\(P\)</span>, what is the range of possible values
+of <span class="math inline">\(x(G)\)</span>? What about graphs that do
+not have <span class="math inline">\(P\)</span>? Using this, we might be
+able to deduce whether a graph <span class="math inline">\(G\)</span>
+has property <span class="math inline">\(P\)</span> or not, based on the
+value of <span class="math inline">\(x(G)\)</span>.</p></li>
+</ul>
+<p><a class="booklink" href="#prop:min-degree-connected"
+data-reference-type="ref"
+data-reference="prop:min-degree-connected">Proposition 4.3</a> is an example of the
+second type of statement, describing the relationship between minimum
+degree and connectedness. It is very common in extremal graph theory to
+ask: what is a lower bound <span class="math inline">\(\delta(G) \ge
+\underline{\phantom{n/2}}\)</span> that will guarantee that <span
+class="math inline">\(G\)</span> has a certain property?</p>
+<p>Of course, we have to try to find a good lower bound. It is much
+easier to prove the statement, “If an <span
+class="math inline">\(n\)</span>-vertex graph <span
+class="math inline">\(G\)</span> has minimum degree <span
+class="math inline">\(n-1\)</span>, then <span
+class="math inline">\(G\)</span> is connected,” because the only <span
+class="math inline">\(n\)</span>-vertex graph <span
+class="math inline">\(G\)</span> with minimum degree <span
+class="math inline">\(n-1\)</span> is the complete graph <span
+class="math inline">\(K_n\)</span>. However, <a class="booklink"
+href="#prop:min-degree-connected" data-reference-type="ref"
+data-reference="prop:min-degree-connected">Proposition 4.3</a> is stronger: it
+applies to more graphs. Is it as strong as possible?</p>
+<p>To answer that question, we look for a so-called “extremal example”.
+If we can find a graph <span class="math inline">\(G\)</span> which just
+barely fails the condition <span class="math inline">\(\delta(G) \ge
+\frac{n-1}{2}\)</span>, but is not connected, then we know that
+<a class="booklink" href="#prop:min-degree-connected"
+data-reference-type="ref"
+data-reference="prop:min-degree-connected">Proposition 4.3</a> cannot be improved
+any further: that graph <span class="math inline">\(G\)</span> is the
+limit. (Ideally, we’d find such a graph for many possible values of
+<span class="math inline">\(n\)</span>, to give an example that applies
+to all situations.)</p>
+<p>There is such an example. Suppose <span
+class="math inline">\(n\)</span> is even, and <span
+class="math inline">\(G\)</span> has two connected components which are
+complete graphs with <span class="math inline">\(\frac n2\)</span>
+vertices each. Then each vertex is adjacent to the <span
+class="math inline">\(\frac n2 - 1\)</span> other vertices in its
+component, and <span class="math inline">\(\delta(G) = \frac n2 -
+1\)</span>, yet <span class="math inline">\(G\)</span> is not
+connected.</p>
+<details class="qa">
+<summary>Suppose that <span
+class="math inline">\(n\)</span> is odd: <span
+class="math inline">\(n=2k+1\)</span> for some <span
+class="math inline">\(k\)</span>. What is the largest possible degree in
+a graph <span class="math inline">\(G\)</span> which is not
+connected?</summary>
+<p>It is <span
+class="math inline">\(k-1\)</span>, which we can achieve when one
+component of <span class="math inline">\(G\)</span> is a <span
+class="math inline">\(k\)</span>-vertex complete graph, and the other is
+a <span class="math inline">\((k+1)\)</span>-vertex complete graph.</p>
+</details>
+<details class="qa">
+<summary>How do we know we can’t do better than
+this example?</summary>
+<p>The next integer after <span
+class="math inline">\(k-1\)</span> is <span
+class="math inline">\(k\)</span>, which is exactly equal to <span
+class="math inline">\(\frac{n-1}{2}\)</span>: at this point, by
+<a class="booklink" href="#prop:min-degree-connected"
+data-reference-type="ref"
+data-reference="prop:min-degree-connected">Proposition 4.3</a>, we know that the
+graph must be connected.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="degrees-and-cycles">Degrees and cycles</h2>
+<p>The following theorem, and <a class="booklink" href="#cor:n-edge-cycle"
+data-reference-type="ref" data-reference="cor:n-edge-cycle">Corollary 4.7</a> in
+the next section, will both be very useful to us many times in future
+chapters; notably, in <a class="booklink" href="../degrees/euler.html">Chapter 8</a> to
+find cycle decompositions and in <a class="booklink" href="../trees/properties.html">Chapter 10</a> to study
+graphs with no cycles. In the meantime, they will show a few other ways
+we can use vertex degrees in proofs.</p>
+<div id="thm:min-degree-cycle" class="theorem">
+<p><strong>Theorem 4.4</strong>. <em>Every graph <span
+class="math inline">\(G\)</span> whose minimum degree <span
+class="math inline">\(\delta(G)\)</span> is at least <span
+class="math inline">\(2\)</span> contains a cycle.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let the walk <span class="math inline">\((x_0, x_1,
+\dots, x_l)\)</span> represent a longest path in <span
+class="math inline">\(G\)</span>.</p>
+<p>We know <span class="math inline">\(\delta(G) \ge 2\)</span> and
+therefore in particular <span class="math inline">\(\deg(x_l) \ge
+2\)</span>. Is it possible that <span class="math inline">\(x_l\)</span>
+has a neighbor <span class="math inline">\(y\)</span> which is not one
+of <span class="math inline">\(x_0, x_1, \dots, x_{l-1}\)</span>? No! In
+that case, the walk <span class="math inline">\((x_0, x_1, \dots, x_l,
+y)\)</span> would represent a longer path.</p>
+<p>So <span class="math inline">\(x_l\)</span> has at least two
+neighbors, and they are all in the set <span
+class="math inline">\(\{x_0, x_1, \dots, x_{l-1}\}\)</span>. <a class="booklink"
+href="#fig:going-back-to-xi" data-reference-type="ref"
+data-reference="fig:going-back-to-xi">Figure 4.4(a)</a> shows an example in which
+the walk representing the longest path is <span
+class="math inline">\((1,2,3,4,5,6,7)\)</span>, and <span
+class="math inline">\(x_l = 7\)</span> is adjacent to vertices <span
+class="math inline">\(2\)</span>, <span
+class="math inline">\(4\)</span>, and <span
+class="math inline">\(6\)</span>.</p>
+<p>One of <span class="math inline">\(x_l\)</span>’s neighbors is <span
+class="math inline">\(x_{l-1}\)</span>: the previous vertex on the path.
+This doesn’t help us. But there must be another vertex <span
+class="math inline">\(x_i\)</span> with <span class="math inline">\(i
+&lt; l-1\)</span> which is also adjacent to <span
+class="math inline">\(x_l\)</span>.</p>
+<p>Then the closed walk <span class="math inline">\((x_i, x_{i+1},
+\dots, x_l, x_i)\)</span> represents the cycle we wanted. ◻</p>
+</div>
+<details class="qa">
+<summary>How do we know that a longest path in
+<span class="math inline">\(G\)</span> exists?</summary>
+<p>There’s an upper limit to the length of a
+path: in an <span class="math inline">\(n\)</span>-vertex graph, there
+can be no path of length <span class="math inline">\(n\)</span> or
+larger, because such a path would need to contain <span
+class="math inline">\(n+1\)</span> different vertices.</p>
+</details>
+<details class="qa">
+<summary>Why does this matter for our proof?</summary>
+<p>If we begin our proof by taking a longest
+path in <span class="math inline">\(G\)</span>, then it had better be
+the case that such an object exists. We could not begin a proof by
+saying, “Let <span class="math inline">\((x_0, x_1, x_2, \dots,
+x_l)\)</span> be a longest walk in <span
+class="math inline">\(G\)</span>,” because there are often arbitrarily
+long walks.</p>
+</details>
+<figure class="bookfig" id="fig:min-degree-cycle">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:going-back-to-xi">
+<img style="width: 24vw; max-width: 192px" src="../images/4-6.png">
+<figcaption>From a longest path to a cycle</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:no-long-cycle">
+<img style="width: 18vw; max-width: 144px" src="../images/4-7.png">
+<figcaption>An extremal example</figcaption>
+</figure>
+</div>
+<figcaption>Illustrations for <a class="booklink" href="#thm:min-degree-cycle"
+data-reference-type="ref" data-reference="thm:min-degree-cycle">Theorem 4.4</a>
+and <a class="booklink" href="#prop:min-degree-long-cycle"
+data-reference-type="ref"
+data-reference="prop:min-degree-long-cycle">Proposition 4.5</a></figcaption>
+</figure>
+<p>What if we raise the minimum degree, and assume <span
+class="math inline">\(\delta(G) \ge 3\)</span>, or <span
+class="math inline">\(\delta(G) \ge 10\)</span>? In that case, we have
+greater flexibility in choosing vertex <span
+class="math inline">\(x_i\)</span>, because <span
+class="math inline">\(x_l\)</span> will have more neighbors among <span
+class="math inline">\(\{x_0, x_1, \dots, x_{l-2}\}\)</span>. One
+possible way to use that flexibility is to strengthen the result in
+<a class="booklink" href="#thm:min-degree-cycle" data-reference-type="ref"
+data-reference="thm:min-degree-cycle">Theorem 4.4</a> by choosing the vertex
+<span class="math inline">\(x_i\)</span> that will give us the longest
+cycle. For example, in <a class="booklink" href="#fig:going-back-to-xi"
+data-reference-type="ref" data-reference="fig:going-back-to-xi">Figure 4.4(a)</a>,
+going from vertex <span class="math inline">\(7\)</span> back to vertex
+<span class="math inline">\(4\)</span> gives us a cycle of length <span
+class="math inline">\(4\)</span>, but going back all the way to vertex
+<span class="math inline">\(2\)</span> gives a cycle of length <span
+class="math inline">\(6\)</span>.</p>
+<p>What lower bound can we prove on the length of this cycle, in terms
+of <span class="math inline">\(\delta(G)\)</span>? This is an instance
+in which, if you are feeling sufficiently motivated, you should stop
+reading and take a moment to try to state, and prove, a stronger result
+on your own.</p>
+<p>If not, join me and continue!</p>
+<div id="prop:min-degree-long-cycle" class="prop">
+<p><strong>Proposition 4.5</strong>. <em>Every graph <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(\delta(G) \ge 2\)</span> contains a cycle of
+length at least <span
+class="math inline">\(\delta(G)+1\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> As in the proof of <a class="booklink"
+href="#thm:min-degree-cycle" data-reference-type="ref"
+data-reference="thm:min-degree-cycle">Theorem 4.4</a>, if the walk <span
+class="math inline">\((x_0, x_1, \dots, x_l)\)</span> represents a
+longest path in <span class="math inline">\(G\)</span>, then <span
+class="math inline">\(x_l\)</span> has at least <span
+class="math inline">\(\delta(G)\)</span> neighbors, which are all in the
+set <span class="math inline">\(\{x_0, x_1, \dots,
+x_{l-1}\}\)</span>.</p>
+<p>We are still going to continue by choosing a vertex <span
+class="math inline">\(x_i\)</span> adjacent to <span
+class="math inline">\(x_l\)</span> and looking at the closed walk <span
+class="math inline">\((x_i, x_{i+1}, \dots, x_l, x_i)\)</span>, but
+we’re trying to find a long cycle.</p>
+<details class="qa">
+<summary>Which <span
+class="math inline">\(x_i\)</span> should we pick to make the closed
+walk as long as possible?</summary>
+<p>The <span
+class="math inline">\(x_i\)</span> with the least value of <span
+class="math inline">\(i\)</span>.</p>
+</details>
+<p>As long as <span class="math inline">\(\delta(G) \ge 2\)</span>, the
+<span class="math inline">\(x_i\)</span> with the least <span
+class="math inline">\(i\)</span> will come before <span
+class="math inline">\(x_{l-1}\)</span>, so the closed walk <span
+class="math inline">\((x_i, x_{i+1}, \dots, x_l, x_i)\)</span> really
+will represent a cycle. (All that’s necessary here is that it has length
+at least <span class="math inline">\(3\)</span>.) What’s more, the
+vertices of the cycle include <span class="math inline">\(x_l\)</span>
+as well as every neighbor of <span class="math inline">\(x_l\)</span>,
+because we went back to the earliest neighbor we could. This tells us
+that the cycle has at least <span
+class="math inline">\(\delta(G)+1\)</span> vertices, and therefore its
+length is at least <span
+class="math inline">\(\delta(G)+1\)</span>. ◻</p>
+</div>
+<p>As before, we should ask if this is the best possible result: can we
+find examples where no cycle has length more than <span
+class="math inline">\(\delta(G)+1\)</span>? One example where we cannot
+exceed this is a complete graph: in <span
+class="math inline">\(K_n\)</span>, the minimum degree is <span
+class="math inline">\(n-1\)</span> and no cycle has length more than
+<span class="math inline">\(n\)</span>.</p>
+<p><a class="booklink" href="#fig:no-long-cycle" data-reference-type="ref"
+data-reference="fig:no-long-cycle">Figure 4.4(b)</a> shows a more satisfying kind
+of example, in my opinion. Here, we take the union of several copies of
+<span class="math inline">\(K_n\)</span> that overlap in individual
+vertices. If we arrange them with some care, then the minimum degree is
+still <span class="math inline">\(n-1\)</span> and there is still no
+cycle of length more than <span class="math inline">\(n\)</span>. But
+the number of vertices can be made arbitrarily large, so it is clear
+that it’s not the limiting factor.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="average-degree">Average degree</h2>
+<p>Even if you have lots and lots and lots of edges, your minimum degree
+can be very small. For example, a <span
+class="math inline">\(100\)</span>-vertex graph might consist of a <span
+class="math inline">\(99\)</span>-vertex complete graph and a single
+isolated vertex. This has <span class="math inline">\(4851\)</span>
+edges, which is close to the maximum number of edges a <span
+class="math inline">\(100\)</span>-vertex graph can have: <span
+class="math inline">\(4950\)</span>. And yet the minimum degree is <span
+class="math inline">\(0\)</span>, and we can’t apply any nice results
+like <a class="booklink" href="#thm:min-degree-cycle" data-reference-type="ref"
+data-reference="thm:min-degree-cycle">Theorem 4.4</a> to this graph.</p>
+<p>The following lemma partially solves this problem, and is very
+commonly used in extremal graph theory. It was first proved by Pál Erdős
+in 1964 <span class="citation" data-cites="Erdos64"><a href="../appendix/bibliography.html#ref-Erdos64">[30]</a></span> to solve a
+problem relating average degree to the existence of certain subgraphs,
+though special cases of it were used even earlier.</p>
+<div id="lemma:avg-degree" class="lemma">
+<p><strong>Lemma 4.6</strong>. <em>Let <span
+class="math inline">\(G\)</span> be a graph with average degree at least
+<span class="math inline">\(d\)</span>, where <span
+class="math inline">\(d\)</span> is a positive integer. Then <span
+class="math inline">\(G\)</span> contains a subgraph <span
+class="math inline">\(H\)</span> with <span
+class="math inline">\(\delta(H) &gt; \frac d2\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We induct on <span class="math inline">\(n\)</span>,
+the number of vertices in <span class="math inline">\(G\)</span>. (This
+proof carefully follows the induction template from <a class="booklink" href="../appendix/induction.html">Appendix B</a>, to avoid any
+errors.)</p>
+<p>When <span class="math inline">\(n \le d\)</span>, the theorem “holds
+trivially”: that is, when <span class="math inline">\(n \le d\)</span>,
+the highest possible degree in <span class="math inline">\(G\)</span> is
+<span class="math inline">\(d-1\)</span>, so <span
+class="math inline">\(G\)</span> cannot have average degree <span
+class="math inline">\(d\)</span> or more to begin with! We could use
+that as our base case, but it’s a bit more satisfying to use <span
+class="math inline">\(n=d+1\)</span>.</p>
+<p>In this case, the highest possible degree in the graph is <span
+class="math inline">\(d\)</span>. The average degree can only be this
+high if every vertex has degree <span class="math inline">\(d\)</span>:
+if <span class="math inline">\(G = K_{d+1}\)</span>. In this case, <span
+class="math inline">\(G\)</span> itself is the subgraph <span
+class="math inline">\(H\)</span> we’re looking for. This base case also
+holds.</p>
+<p>Either way, suppose that the theorem holds for all <span
+class="math inline">\((n-1)\)</span>-vertex graphs with average degree
+at least <span class="math inline">\(d\)</span>. Let <span
+class="math inline">\(G\)</span> be an <span
+class="math inline">\(n\)</span>-vertex graph with average degree at
+least <span class="math inline">\(d\)</span>.</p>
+<p>At this point, let’s say something about average degree. If <span
+class="math inline">\(G\)</span> has vertices <span
+class="math inline">\(x_1, x_2, \dots, x_n\)</span>, then the average of
+the degrees is <span class="math display">\[\frac{\deg(x_1) + \deg(x_2)
++ \dots + \deg(x_n)}{n} = \frac{2|E(G)|}{n},\]</span> by the handshake
+lemma. This equation tells us that the average degree of <span
+class="math inline">\(G\)</span> is <span class="math inline">\(\frac12
+n\)</span> times the number of edges in <span
+class="math inline">\(G\)</span>. In particular, the statement “<span
+class="math inline">\(G\)</span> has average degree at least <span
+class="math inline">\(d\)</span>” is equivalent to the statement “<span
+class="math inline">\(G\)</span> has at least <span
+class="math inline">\(\frac12 nd\)</span> edges”.</p>
+<p>We’re assuming <span class="math inline">\(G\)</span> has average
+degree at least <span class="math inline">\(d\)</span>, so we’re
+assuming that <span class="math inline">\(G\)</span> has at least <span
+class="math inline">\(\frac12 nd\)</span> edges. Also, if <span
+class="math inline">\(\delta(G) &gt; \frac d2\)</span>, then we are
+already done: we were looking for a subgraph with this minimum degree,
+and <span class="math inline">\(G\)</span> itself can be that subgraph!
+So we can add on a further assumption for free: that <span
+class="math inline">\(G\)</span> has a vertex <span
+class="math inline">\(x\)</span> with <span
+class="math inline">\(\deg(x) \le \frac d2\)</span>.</p>
+<p>In that case, let <span class="math inline">\(G&#39; = G-x\)</span>:
+the graph obtained from <span class="math inline">\(G\)</span> by
+deleting <span class="math inline">\(x\)</span>. We know that <span
+class="math inline">\(G&#39;\)</span> has <span
+class="math inline">\(n-1\)</span> vertices and at least <span
+class="math inline">\(\frac12 nd - \frac d2\)</span> edges: we started
+with at least <span class="math inline">\(\frac12 nd\)</span> edges, and
+we lost at most <span class="math inline">\(\frac d2\)</span> of them
+from deleting <span class="math inline">\(x\)</span>. This simplifies to
+<span class="math inline">\(\frac12(n-1)d\)</span>, so <span
+class="math inline">\(G&#39;\)</span> has at least <span
+class="math inline">\(\frac12(n-1)d\)</span> edges, which means <span
+class="math inline">\(G&#39;\)</span> has average degree at least <span
+class="math inline">\(d\)</span>, too!</p>
+<p>By applying the induction hypothesis to <span
+class="math inline">\(G&#39;\)</span>, we learn that <span
+class="math inline">\(G&#39;\)</span> has a subgraph <span
+class="math inline">\(H\)</span> with <span
+class="math inline">\(\delta(H) &gt; \frac d2\)</span>. Since <span
+class="math inline">\(H\)</span> is a subgraph of <span
+class="math inline">\(G&#39;\)</span>, and <span
+class="math inline">\(G&#39;\)</span> is a subgraph of <span
+class="math inline">\(G\)</span>, we have found the subgraph of <span
+class="math inline">\(G\)</span> we wanted.</p>
+<p>By induction, the theorem holds for graphs with any number of
+vertices. ◻</p>
+</div>
+<p>Using <a class="booklink" href="#lemma:avg-degree" data-reference-type="ref"
+data-reference="lemma:avg-degree">Lemma 4.6</a>, we can convert minimum-degree
+results to average-degree results. For example, we can use <a class="booklink"
+href="#lemma:avg-degree" data-reference-type="ref"
+data-reference="lemma:avg-degree">Lemma 4.6</a> to turn <a class="booklink"
+href="#thm:min-degree-cycle" data-reference-type="ref"
+data-reference="thm:min-degree-cycle">Theorem 4.4</a> into a result about
+average degree—or, equivalently, about the number of edges.</p>
+<div id="cor:n-edge-cycle" class="corollary">
+<p><strong>Corollary 4.7</strong>. <em>If <span
+class="math inline">\(G\)</span> has <span
+class="math inline">\(n\)</span> vertices and at least <span
+class="math inline">\(n\)</span> edges, then <span
+class="math inline">\(G\)</span> contains a cycle.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> If <span class="math inline">\(G\)</span> has <span
+class="math inline">\(n\)</span> vertices and at least <span
+class="math inline">\(n\)</span> edges, it has average degree at least
+<span class="math inline">\(d=2\)</span>. By <a class="booklink"
+href="#lemma:avg-degree" data-reference-type="ref"
+data-reference="lemma:avg-degree">Lemma 4.6</a>, <span
+class="math inline">\(G\)</span> has a subgraph <span
+class="math inline">\(H\)</span> with <span
+class="math inline">\(\delta(H) &gt; \frac d2 = 1\)</span>. If <span
+class="math inline">\(\delta(H) &gt; 1\)</span>, then <span
+class="math inline">\(\delta(H) \ge 2\)</span>, so by <a class="booklink"
+href="#thm:min-degree-cycle" data-reference-type="ref"
+data-reference="thm:min-degree-cycle">Theorem 4.4</a>, <span
+class="math inline">\(H\)</span> contains a cycle. This is also a cycle
+in <span class="math inline">\(G\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>Is the lower bound “at least <span
+class="math inline">\(n\)</span> edges” in <a class="booklink"
+href="#cor:n-edge-cycle" data-reference-type="ref"
+data-reference="cor:n-edge-cycle">Corollary 4.7</a> the best lower bound
+possible?</summary>
+<p>Yes: a graph with <span
+class="math inline">\(n\)</span> vertices and <span
+class="math inline">\(n-1\)</span> edges does not need to contain a
+cycle. For example, the graph <span class="math inline">\(P_n\)</span>
+has <span class="math inline">\(n\)</span> vertices, <span
+class="math inline">\(n-1\)</span> edges, and no cycles.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Suppose that <span class="math inline">\(G\)</span> is a graph
+with <span class="math inline">\(5\)</span> vertices and <span
+class="math inline">\(7\)</span> edges. For which pairs <span
+class="math inline">\((a,b)\)</span> is it possible that <span
+class="math inline">\(\delta(G) = a\)</span> and <span
+class="math inline">\(\Delta(G) = b\)</span>?</p>
+<p>For the cases where it is possible, give an example. For the cases
+where it is not possible, explain why not.</p></li>
+<li><p>The five <em>Platonic solids</em> (defined in more detail in
+<a class="booklink" href="../planar/polyhedra.html">Chapter 23</a>) are:</p>
+<ul>
+<li><p>The tetrahedron, which has <span class="math inline">\(4\)</span>
+vertices and <span class="math inline">\(4\)</span> triangular faces,
+with <span class="math inline">\(3\)</span> faces meeting at every
+corner.</p></li>
+<li><p>The cube, which has <span class="math inline">\(8\)</span>
+vertices and <span class="math inline">\(6\)</span> square faces, with
+<span class="math inline">\(3\)</span> faces meeting at every
+corner.</p></li>
+<li><p>The octahedron, which has <span class="math inline">\(6\)</span>
+vertices and <span class="math inline">\(8\)</span> triangular faces,
+with <span class="math inline">\(4\)</span> faces meeting at every
+corner.</p></li>
+<li><p>The dodecahedron, which has <span
+class="math inline">\(20\)</span> vertices and <span
+class="math inline">\(12\)</span> pentagonal faces, with <span
+class="math inline">\(3\)</span> faces meeting at every corner.</p></li>
+<li><p>The icosahedron, which has <span
+class="math inline">\(12\)</span> vertices and <span
+class="math inline">\(20\)</span> triangular faces, with <span
+class="math inline">\(5\)</span> faces meeting at every corner.</p></li>
+</ul>
+<p>In each case, find the number of edges where two faces meet.</p></li>
+<li><p>Let’s return to the soccer ball in <a class="booklink"
+href="#problem:soccer-ball" data-reference-type="ref"
+data-reference="problem:soccer-ball">Problem 4.2</a>. Let the soccer ball have
+<span class="math inline">\(12\)</span> pentagons and <span
+class="math inline">\(x\)</span> hexagons. Each pentagon borders <span
+class="math inline">\(5\)</span> hexagons; each hexagon borders <span
+class="math inline">\(3\)</span> pentagons and <span
+class="math inline">\(3\)</span> other hexagons.</p>
+<p>Consider a different graph describing the soccer ball: its vertices
+are the pentagonal and hexagonal panels, and two vertices are adjacent
+whenever the panels are stitched together.</p>
+<ol type="a">
+<li><p>Use the handshake lemma to compute the number of edges in this
+graph.</p></li>
+<li><p>Use the handshake lemma on a subgraph of this graph to find the
+number of edges corresponding to hexagon-to-hexagon boundaries.</p></li>
+<li><p>Solve for <span class="math inline">\(x\)</span>.</p></li>
+</ol></li>
+<li><p>Prove that when <span class="math inline">\(n\ge 3\)</span>, every <span
+class="math inline">\(n\)</span>-vertex graph with at least <span
+class="math inline">\(\binom n2 - (n-2)\)</span> edges is connected.</p>
+<p>(You should think of this bound in the following way: every <span
+class="math inline">\(n\)</span>-vertex graph which is missing at most
+<span class="math inline">\(n-2\)</span> edges is connected.)</p>
+<p>Is this the best bound possible? Is there an example of an <span
+class="math inline">\(n\)</span>-vertex graph with <span
+class="math inline">\(\binom n2 - (n-2)\)</span> edges which is not connected?</p></li>
+<li><p>Let <span class="math inline">\(G_n\)</span> be the subgraph of
+<span class="math inline">\(Q_n\)</span> induced by the vertices in
+which the total number of <span class="math inline">\(1\)</span>’s is
+either <span class="math inline">\(1\)</span> or <span
+class="math inline">\(2\)</span>. (For example, the vertices of <span
+class="math inline">\(G_3\)</span> are <span
+class="math inline">\(\{001, 010, 100, 011, 101, 110\}\)</span>.)</p>
+<ol type="a">
+<li><p>Draw a diagram of <span class="math inline">\(G_4\)</span>, and
+find the degree of each vertex.</p></li>
+<li><p>How many edges does <span class="math inline">\(G_n\)</span>
+have, as a function of <span class="math inline">\(n\)</span>?</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>A connected graph <span class="math inline">\(G\)</span> has the
+property that for every edge <span class="math inline">\(xy\)</span>,
+<span class="math inline">\(\deg(x) = \deg(y)\)</span>. Prove that all
+vertices of <span class="math inline">\(G\)</span> have the same
+degree.</p></li>
+<li><p>A connected graph <span class="math inline">\(G\)</span> has the
+property that for every vertex <span class="math inline">\(x\)</span>,
+the degree of <span class="math inline">\(x\)</span> is at most the
+average degree of the neighbors of <span
+class="math inline">\(x\)</span>. That is, if the neighbors of <span
+class="math inline">\(x\)</span> are <span class="math inline">\(y_1,
+y_2, \dots, y_k\)</span>, then <span class="math display">\[\deg(x) \le
+\frac{\deg(y_1) + \deg(y_2) + \dots + \deg(y_k)}{k}.\]</span> Prove that
+all vertices of <span class="math inline">\(G\)</span> have the same
+degree.</p></li>
+</ol></li>
+<li><p>An open problem called Conway’s <span
+class="math inline">\(99\)</span>-graph problem is to determine whether
+there is a <span class="math inline">\(99\)</span>-vertex graph with the
+following properties:</p>
+<ul>
+<li><p>Every two adjacent vertices have exactly one common
+neighbor;</p></li>
+<li><p>Every two non-adjacent vertices have exactly two common
+neighbors.</p></li>
+</ul>
+<p>If such a graph exists, then every vertex in it must have the same
+degree, <span class="math inline">\(d\)</span>. What is <span
+class="math inline">\(d\)</span>?</p>
+<p>(I am not asking you to find the graph. John Conway offered a $1000
+reward <span class="citation" data-cites="Conway17"><a href="../appendix/bibliography.html#ref-Conway17">[20]</a></span> for a
+solution to the problem! That gives you an idea of how hard that would
+be.)</p></li>
+<li><p>(IMO 1971) Prove that for every positive integer <span
+class="math inline">\(m\)</span> we can find a finite set <span
+class="math inline">\(S\)</span> of points in the plane, such that given
+any point <span class="math inline">\(A\)</span> of <span
+class="math inline">\(S\)</span>, there are exactly <span
+class="math inline">\(m\)</span> points in <span
+class="math inline">\(S\)</span> at unit distance from <span
+class="math inline">\(A\)</span>.</p></li>
+</ol>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part I</a></li>
+  <li>Chapter 4</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="walks.html">&larr; Previous</a></li>
+  <li><a href="../degrees/index.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

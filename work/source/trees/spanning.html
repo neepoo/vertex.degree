@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Spanning Trees - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 9;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Spanning Trees</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part III</a></li>
+  <li>Chapter 9</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="properties.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Trees are some of the most fundamental objects in graph theory.
+There’s no single big theorem that makes them useful; instead, there are
+many small facts. Trees appear when analyzing expression trees, or in
+computer science applications; they are useful in more advanced graph
+theory when analyzing connected graphs; they appear surprisingly often
+in recreational math. In this chapter, I want to motivate trees by
+introducing spanning trees, which is only one of many possible
+motivations.</p>
+<p>It is natural to follow up by considering the problem of finding
+minimum-cost spanning trees, so I’ve included a section on that problem
+at the end of this chapter; though it is not crucial for any content in
+future chapters, it is nice to cover, if possible. (Students coming from
+a discrete math class might have already seen Prim’s algorithm or
+Kruskal’s algorithm; at the very least, the algorithm in this chapter is
+different, providing some variety.)</p>
+<p>In this chapter and the next, I’ve also tried to include several
+diagrams of different trees, in particular the six in <a class="booklink"
+href="#fig:six-spanning-trees" data-reference-type="ref"
+data-reference="fig:six-spanning-trees">Figure 9.2</a>. Take a few moments to
+just look at these and get a feeling for what trees are like, to
+supplement the mathematical properties that we will be proving.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="spanning-trees">Spanning trees</h2>
+<p>What does it take to connect a graph?</p>
+<p>We have seen many examples of connected graphs. For example, the cube
+graph, shown in <a class="booklink" href="#fig:cube-12-edges"
+data-reference-type="ref" data-reference="fig:cube-12-edges">Figure 9.1(a)</a> as
+a reminder, is connected.</p>
+<figure class="bookfig" id="fig:cube-spanning">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:cube-12-edges">
+<img style="width: 11vw; max-width: 88px" src="../images/9-1.png">
+<figcaption>The cube graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-8-edges">
+<img style="width: 11vw; max-width: 88px" src="../images/9-2.png">
+<figcaption>From 12 edges to 8</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cube-7-edges">
+<img style="width: 11vw; max-width: 88px" src="../images/9-3.png">
+<figcaption>From 8 edges to 7</figcaption>
+</figure>
+</div>
+<figcaption>What does it take to connect the vertices of a cube
+graph?</figcaption>
+</figure>
+<p>But not all the edges of the cube graph are necessary to have a
+connected graph. For example, we can remove all edges between the four
+vertices in the “top half” of the cube, and the result is still
+connected, because those vertices can still get to each other through
+the bottom half. The remaining graph, shown in <a class="booklink"
+href="#fig:cube-8-edges" data-reference-type="ref"
+data-reference="fig:cube-8-edges">Figure 9.1(b)</a>, has only <span
+class="math inline">\(8\)</span> edges.</p>
+<p>Even that is not the best we can do. Remove any one of the edges in
+the bottom half, and the result is still connected: the bottom half of
+the cube is a path. This results in a <span
+class="math inline">\(7\)</span>-edge graph, shown in <a class="booklink"
+href="#fig:cube-7-edges" data-reference-type="ref"
+data-reference="fig:cube-7-edges">Figure 9.1(c)</a>.</p>
+<p>Finally, in this graph, we can check that none of the <span
+class="math inline">\(7\)</span> edges remaining could be removed. This
+is certain to be true of whatever graph ends up our final stopping
+point; if it weren’t, we would keep going. If we want to understand
+connected graphs, we would do well to start with graphs that have this
+property. They have a special name:</p>
+<div class="defn">
+<p><strong>Definition 9.1</strong>. <em>A <strong>tree</strong> <span
+class="math inline">\(T\)</span> is a minimally connected graph: <span
+class="math inline">\(T\)</span> is connected, but for every edge <span
+class="math inline">\(e \in E(T)\)</span>, the subgraph <span
+class="math inline">\(T-e\)</span> is no longer connected.</em></p>
+</div>
+<p>(Why a “tree”? The term first appears in an 1857 paper of Arthur
+Cayley <span class="citation" data-cites="Cayley57"><a href="../appendix/bibliography.html#ref-Cayley57">[14]</a></span>, whom we
+will meet again later on in our study of trees. Cayley’s trees were
+diagrams used to represent various compositions of differential
+operators: diagrams which started from a root and branched out to
+smaller, similar diagrams, in just the way a tree grows.
+Graph-theoretically, they had the same structure as what we call a tree
+today.)</p>
+<p>The graph in <a class="booklink" href="#fig:cube-7-edges"
+data-reference-type="ref" data-reference="fig:cube-7-edges">Figure 9.1(c)</a> is a
+tree. Moreover, it is a spanning subgraph of the cube graph we started
+with in <a class="booklink" href="#fig:cube-12-edges" data-reference-type="ref"
+data-reference="fig:cube-12-edges">Figure 9.1(a)</a>: we did not delete any
+vertices, only edges. In general, a spanning subgraph of a graph <span
+class="math inline">\(G\)</span> which is a tree is a subgraph that
+connects all vertices of <span class="math inline">\(G\)</span> using as
+few edges as possible; we call such an object a <strong>spanning
+tree</strong> of <span class="math inline">\(G\)</span>.</p>
+<p>It is natural to wonder whether some spanning trees are better or
+worse than others; after all, we did not arrive at <a class="booklink"
+href="#fig:cube-7-edges" data-reference-type="ref"
+data-reference="fig:cube-7-edges">Figure 9.1(c)</a> with any attempt to make good
+decisions, but only did what is best in the moment. If you were to
+experiment different approaches to the cube graph, you would find that
+up to isomorphism, <a class="booklink" href="#fig:six-spanning-trees"
+data-reference-type="ref"
+data-reference="fig:six-spanning-trees">Figure 9.2</a> shows all possible
+spanning trees of the cube graph.</p>
+<details class="qa">
+<summary>Which of these trees has the fewest
+edges?</summary>
+<p>All six of them have <span
+class="math inline">\(7\)</span> edges: in this case, anything we do
+must be equally good. In the next chapter, we will see that this is not
+a coincidence.</p>
+</details>
+<figure class="bookfig" id="fig:six-spanning-trees">
+<div class="subfigures">
+<img style="width: 11vw; max-width: 88px" src="../images/9-4.png"> <img style="width: 11vw; max-width: 88px" src="../images/9-5.png"> <img style="width: 11vw; max-width: 88px" src="../images/9-6.png"> <img style="width: 11vw; max-width: 88px" src="../images/9-7.png"> <img style="width: 11vw; max-width: 88px" src="../images/9-8.png"> <img style="width: 11vw; max-width: 88px" src="../images/9-9.png">
+</div>
+<figcaption>Spanning trees of the cube graph</figcaption>
+</figure>
+<p>So why should we care about trees and spanning trees? For one, there
+are many practical applications, because spanning trees are exactly what
+you want if your goal is to connect a graph as cheaply as possible.
+Imagine, for example, a transportation company whose network spans an
+entire continent, but which has now fallen on hard times and needs to
+cut back. It would like to offer as few routes as possible, but it does
+not want to separate two parts of the country entirely. Under this
+circumstance, the transportation company’s optimal solution will be a
+spanning tree of its old route network.</p>
+<p>Spanning trees will also be useful for us theoretically, and the
+reason begins with the following theorem:</p>
+<div id="thm:spanning-tree" class="theorem">
+<p><strong>Theorem 9.1</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is connected if and only if it has a
+spanning tree.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(G\)</span> be any
+connected graph. To find a spanning tree <span
+class="math inline">\(T\)</span> of <span
+class="math inline">\(G\)</span>, we will delete edges of <span
+class="math inline">\(G\)</span> one at a time until we get a tree.</p>
+<p>This can be done essentially any way we like. Suppose we have ended
+up at an intermediate graph <span class="math inline">\(H\)</span> (some
+spanning subgraph of <span class="math inline">\(G\)</span>) and <span
+class="math inline">\(H\)</span> has an edge <span
+class="math inline">\(e\)</span> such that <span
+class="math inline">\(H-e\)</span> is still connected. Then just delete
+edge <span class="math inline">\(e\)</span> and keep going. (If there
+are many options for <span class="math inline">\(e\)</span>, pick any of
+them.)</p>
+<p>Eventually, we stop: we can’t keep deleting edges forever, because
+<span class="math inline">\(G\)</span> only has finitely many edges.
+However, the only way this process can stop is when deleting any edge
+would disconnect the remaining graph. That is exactly what it means to
+be a tree: we have arrived at a spanning tree of <span
+class="math inline">\(G\)</span>.</p>
+<p>In the other direction, suppose <span
+class="math inline">\(G\)</span> has a spanning tree <span
+class="math inline">\(T\)</span>. Then any two vertices <span
+class="math inline">\(x,y\)</span> of <span
+class="math inline">\(G\)</span> are also vertices of <span
+class="math inline">\(T\)</span>, and <span
+class="math inline">\(T\)</span> is connected, so there is an <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(T\)</span>. That walk is also an <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(G\)</span>, because <span
+class="math inline">\(T\)</span> is a subgraph of <span
+class="math inline">\(G\)</span>. Therefore <span
+class="math inline">\(G\)</span> is connected. ◻</p>
+</div>
+<details class="qa">
+<summary>Does anything about this theorem change
+for multigraphs?</summary>
+<p>No, and in fact, if we start with a
+multigraph, our very first step can be to delete loops and extra copies
+of edges to make it a simple graph. These deletions can never disconnect
+the graph.</p>
+</details>
+<p>The importance of <a class="booklink" href="#thm:spanning-tree"
+data-reference-type="ref" data-reference="thm:spanning-tree">Theorem 9.1</a> is
+that it tells us about a single object (a spanning tree) which is enough
+to show that a graph is connected. Without it, working directly from the
+definition, we would have to consider different pairs of vertices <span
+class="math inline">\(x,y\)</span> in the graph, and find an <span
+class="math inline">\(x-y\)</span> walk between each of them.</p>
+<p>This does not seem like a big deal at the moment, because to verify
+that a subgraph <span class="math inline">\(T\)</span> is a spanning
+tree, we need to check that it is connected, which has all the same
+difficulties. (Finding <span class="math inline">\(x-y\)</span> walks in
+<span class="math inline">\(T\)</span> might be even harder than it was
+in the original graph <span class="math inline">\(G\)</span>.) Later on,
+as we learn more about trees, we will find ways to verify that <span
+class="math inline">\(T\)</span> is a spanning tree which have nothing
+to do with being connected. Then, <a class="booklink" href="#thm:spanning-tree"
+data-reference-type="ref" data-reference="thm:spanning-tree">Theorem 9.1</a>
+will come into its full power.</p>
+<p>A final use of spanning trees is for proving general results about
+connected graphs. If you have a problem about connected graphs that only
+gets easier to solve when the graphs have more edges, then you can begin
+by solving it in its hardest case: when the graph is a tree. If you do,
+<a class="booklink" href="#thm:spanning-tree" data-reference-type="ref"
+data-reference="thm:spanning-tree">Theorem 9.1</a> will immediately give you a
+general solution, by applying your specific solution to the spanning
+tree of a general connected graph.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="bridges">Bridges</h2>
+<p>Before we attain these promised powers, we need to learn much more
+about trees. Fortunately, there are lots of things to learn.</p>
+<p>To begin with, let’s take another look at the way we found a spanning
+tree in the proof of <a class="booklink" href="#thm:spanning-tree"
+data-reference-type="ref" data-reference="thm:spanning-tree">Theorem 9.1</a>. We
+kept deleting edges if deleting them would not disconnect the graph,
+until there were no more edges left that we could delete. We can give a
+name to the type of edge that is left, as a prelude to studying such
+edges more thoroughly:</p>
+<div class="defn">
+<p><strong>Definition 9.2</strong>. <em>A <strong>bridge</strong> <span
+class="math inline">\(e\)</span> in a graph <span
+class="math inline">\(G\)</span> is an edge of <span
+class="math inline">\(G\)</span> such that <span
+class="math inline">\(G-e\)</span> has more connected components than
+<span class="math inline">\(G\)</span>. Most commonly, <span
+class="math inline">\(G\)</span> is a connected graph, in which case
+<span class="math inline">\(G\)</span> is a bridge if and only if <span
+class="math inline">\(G-e\)</span> is not connected.</em></p>
+</div>
+<p>As intuition for this name, you should imagine a long chain of
+islands like the Florida Keys, connected to the mainland only by a
+single bridge (the Overseas Highway, in the case of Florida). If
+anything happened to the bridge, then the islands would only be
+accessible by water.</p>
+<details class="qa">
+<summary>If edge <span
+class="math inline">\(xy\)</span> is a bridge of a connected graph <span
+class="math inline">\(G\)</span>, how many connected components does
+<span class="math inline">\(G-xy\)</span> have?</summary>
+<p>Two: each vertex <span
+class="math inline">\(z\)</span> left in <span
+class="math inline">\(G-xy\)</span> either has a walk to <span
+class="math inline">\(y\)</span> or to <span
+class="math inline">\(x\)</span>. (If a <span
+class="math inline">\(z-y\)</span> walk in <span
+class="math inline">\(G\)</span> no longer exists in <span
+class="math inline">\(G-xy\)</span>, then that’s because it relied on
+edge <span class="math inline">\(xy\)</span>, which means that it must
+have at least reached <span class="math inline">\(x\)</span>.)</p>
+</details>
+<p>Similarly, if <span class="math inline">\(G\)</span> is not
+connected, and we delete an edge <span
+class="math inline">\(xy\)</span>, then the number of connected
+components goes up by one: in <span class="math inline">\(G\)</span>,
+there was a component <span class="math inline">\(H\)</span> containing
+<span class="math inline">\(xy\)</span>, which is replaced by the two
+components of <span class="math inline">\(H-xy\)</span>.</p>
+<figure class="bookfig" id="fig:graph-with-bridges">
+<div class="subfigures">
+<img style="width: 52vw; max-width: 416px" src="../images/9-10.png">
+</div>
+<figcaption>Which edges in this graph are bridges?</figcaption>
+</figure>
+<details class="qa">
+<summary>In the graph shown in <a class="booklink"
+href="#fig:graph-with-bridges" data-reference-type="ref"
+data-reference="fig:graph-with-bridges">Figure 9.3</a>, which edges are
+bridges?</summary>
+<p>Edges <span
+class="math inline">\(f\)</span>, <span
+class="math inline">\(l\)</span>, <span
+class="math inline">\(m\)</span>, and <span
+class="math inline">\(n\)</span>.</p>
+</details>
+<p>Some graphs do not have any bridges at all. However, if we take a
+connected graph and start deleting edges from it, this might cause some
+of the remaining edges to become bridges. Eventually, if we keep
+deleting edges that are not bridges, we will only have bridges left.
+That’s what it means to be a tree! An equivalent way to phrase the
+definition of a tree would be, “A tree is a connected graph in which all
+edges are bridges.”</p>
+<details class="qa">
+<summary>In <a class="booklink"
+href="#fig:graph-with-bridges" data-reference-type="ref"
+data-reference="fig:graph-with-bridges">Figure 9.3</a>, what is the minimum
+effort needed to show that <span class="math inline">\(g\)</span> is not
+a bridge?</summary>
+<p>It’s enough to show that it has a
+substitute: any walk in the graph that uses edge <span
+class="math inline">\(g\)</span> could instead use the edges <span
+class="math inline">\(h,i,j,k\)</span>. So it’s impossible to find two
+vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> such that all <span
+class="math inline">\(x-y\)</span> walks rely on the existence of edge
+<span class="math inline">\(g\)</span>.</p>
+</details>
+<p>In other words, edges <span class="math inline">\(g, h, i, j,
+k\)</span> make a cycle, and if something happens to one of these edges,
+you can always “go the long way” around the cycle. In fact, this is
+always the reason why an edge is not a bridge!</p>
+<div id="lemma:bridge" class="lemma">
+<p><strong>Lemma 9.2</strong>. <em>An edge <span
+class="math inline">\(xy\)</span> of a graph <span
+class="math inline">\(G\)</span> is a bridge if and only if it is not on
+any cycles.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We may assume that <span
+class="math inline">\(G\)</span> is connected. If not, pass to the
+connected component of <span class="math inline">\(G\)</span> containing
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>; edge <span
+class="math inline">\(xy\)</span> is still a bridge of that connected
+component.</p>
+<p>For one direction of the proof, we must formalize the idea of “going
+the long way around”. Take a cycle in <span
+class="math inline">\(G\)</span> containing edge <span
+class="math inline">\(xy\)</span>; we can represent it by a closed walk
+<span class="math inline">\((x_0, x_1, \dots, x_{l-1}, x_0)\)</span>
+where <span class="math inline">\(x_0 = x\)</span> and <span
+class="math inline">\(x_{l-1} = y\)</span>. Then <span
+class="math inline">\((x_0, x_1, \dots, x_{l-1})\)</span> is an <span
+class="math inline">\(x-y\)</span> walk that does not use edge <span
+class="math inline">\(xy\)</span>. We will use this walk to show that
+<span class="math inline">\(G-xy\)</span> is still connected, proving
+that <span class="math inline">\(xy\)</span> is not a bridge.</p>
+<p>Let <span class="math inline">\(s,t\)</span> be two vertices of <span
+class="math inline">\(G-xy\)</span>. Because <span
+class="math inline">\(G\)</span> is connected, <span
+class="math inline">\(G\)</span> has an <span
+class="math inline">\(s-t\)</span> walk. In it, if we replace every
+instance of <span class="math inline">\(\dots, x, y, \dots\)</span> by
+the <span class="math inline">\(x-y\)</span> walk we found, and every
+instance of <span class="math inline">\(\dots, y, x, \dots\)</span> by
+the reverse of this walk, we obtain an <span
+class="math inline">\(s-t\)</span> walk which does not use edge <span
+class="math inline">\(xy\)</span>: it is still valid in <span
+class="math inline">\(G-xy\)</span>. Since <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> were arbitrary, <span
+class="math inline">\(G-xy\)</span> is still connected.</p>
+<p>For the other direction of the proof, suppose edge <span
+class="math inline">\(xy\)</span> is not a bridge. Then <span
+class="math inline">\(G-xy\)</span> is still connected, and in
+particular, <span class="math inline">\(G-xy\)</span> contains an <span
+class="math inline">\(x-y\)</span> walk. By <a class="booklink" href="../beginning/walks.html#thm:walk-to-path">Theorem 3.1</a>, <span
+class="math inline">\(G\)</span> contains an <span
+class="math inline">\(x-y\)</span> path <span
+class="math inline">\(P\)</span>. Adding edge <span
+class="math inline">\(xy\)</span> to <span
+class="math inline">\(P\)</span> produces a cycle (this is how the cycle
+graph <span class="math inline">\(C_n\)</span> is defined from the path
+graph <span class="math inline">\(P_n\)</span>), and that cycle contains
+edge <span class="math inline">\(xy\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="properties-of-trees">Properties of trees</h2>
+<p>What does <a class="booklink" href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a> tell us about trees? In a tree
+<span class="math inline">\(T\)</span>, every edge is a bridge, so no
+edge is part of any cycles. Therefore a tree <span
+class="math inline">\(T\)</span> has no cycles at all.</p>
+<details class="qa">
+<summary>When considering multigraphs, can a tree
+have loops or parallel edges?</summary>
+<p>No: a loop is a cycle of length <span
+class="math inline">\(1\)</span>, and a pair of parallel edges is a
+cycle of length <span class="math inline">\(2\)</span>. So it is never
+necessary to model a tree as a multigraph rather than a simple
+graph.</p>
+</details>
+<p>Not all graphs without cycles are trees. However, the following is
+true:</p>
+<div id="prop:tree-v2" class="prop">
+<p><strong>Proposition 9.3</strong>. <em>A graph <span
+class="math inline">\(T\)</span> is a tree if and only if it is
+connected and has no cycles.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Both the condition in the proposition, and the
+definition of a tree, say that <span class="math inline">\(T\)</span> is
+connected. So we must only show that a connected graph has no cycles if
+and only if all its edges are bridges (the second part of the definition
+of a tree).</p>
+<p>If a graph has no cycles, then none of its edges lie on cycles: by
+<a class="booklink" href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>, they are all bridges. Conversely,
+if all edges of a graph are bridges, then by <a class="booklink"
+href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>, none of them lie on cycles—so no
+cycles can exist at all, because a cycle needs to contain some edges.
+This proves the equivalence we wanted. ◻</p>
+</div>
+<p><a class="booklink" href="#prop:tree-v2" data-reference-type="ref"
+data-reference="prop:tree-v2">Proposition 9.3</a> is the first in a long line of
+results that characterize trees, giving an if-and-only-if condition for
+a graph to be a tree. Every such characterization could have been the
+definition of trees we started with, though some are more suited to it
+than others. Here is one more:</p>
+<div id="prop:tree-v3" class="prop">
+<p><strong>Proposition 9.4</strong>. <em>A graph <span
+class="math inline">\(T\)</span> is a tree if and only if it has no
+cycles, but adding any edge would create a cycle.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Suppose <span class="math inline">\(T\)</span> is a
+tree; by <a class="booklink" href="#prop:tree-v3" data-reference-type="ref"
+data-reference="prop:tree-v3">Proposition 9.4</a>, we already know it has no cycles.
+Let <span class="math inline">\(e\)</span> be any edge we could add to
+<span class="math inline">\(T\)</span>; we want to show that <span
+class="math inline">\(T+e\)</span> (the graph we get if we add edge
+<span class="math inline">\(e\)</span> to <span
+class="math inline">\(T\)</span>) has a cycle. Well, <span
+class="math inline">\(e\)</span> cannot be a bridge of <span
+class="math inline">\(T+e\)</span>: deleting it would only give us <span
+class="math inline">\(T\)</span> again, and <span
+class="math inline">\(T\)</span> is connected because it is a tree. So
+by <a class="booklink" href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>, <span
+class="math inline">\(e\)</span> must lie on some cycle in <span
+class="math inline">\(T+e\)</span>, and in particular, adding <span
+class="math inline">\(e\)</span> to <span
+class="math inline">\(T\)</span> created a cycle.</p>
+<p>For the reverse direction, suppose that <span
+class="math inline">\(T\)</span> has no cycles, but adding any edge
+would create a cycle. We want to prove that <span
+class="math inline">\(T\)</span> is connected: then we can use
+<a class="booklink" href="#prop:tree-v2" data-reference-type="ref"
+data-reference="prop:tree-v2">Proposition 9.3</a> and conclude that <span
+class="math inline">\(T\)</span> is a tree. To this end, let <span
+class="math inline">\(x,y\)</span> be two vertices of <span
+class="math inline">\(T\)</span>; we will be done if we find an <span
+class="math inline">\(x-y\)</span> path in <span
+class="math inline">\(T\)</span>.</p>
+<p>If <span class="math inline">\(xy\)</span> is an edge of <span
+class="math inline">\(T\)</span>, then there is such a path: a path of
+length <span class="math inline">\(1\)</span>. If not, then we know that
+<span class="math inline">\(T+xy\)</span> has a cycle. That cycle did
+not exist in <span class="math inline">\(T\)</span> (because <span
+class="math inline">\(T\)</span> has no cycles at all), so it must use
+the new edge <span class="math inline">\(xy\)</span>. As in the proof of
+<a class="booklink" href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>, when there is a cycle using edge
+<span class="math inline">\(xy\)</span>, there is an <span
+class="math inline">\(x-y\)</span> walk not using edge <span
+class="math inline">\(xy\)</span> that “goes the long way around” the
+cycle. This is an <span class="math inline">\(x-y\)</span> walk that
+still exists in <span class="math inline">\(T\)</span>, finishing our
+proof that <span class="math inline">\(T\)</span> is connected. ◻</p>
+</div>
+<p>We could rephrase <a class="booklink" href="#prop:tree-v3"
+data-reference-type="ref" data-reference="prop:tree-v3">Proposition 9.4</a> to say
+that trees are exactly the graphs which are “maximally acyclic”: it has
+no cycles, but no more edges can be added without losing that property.
+In this way, it is a kind of opposite of our definition of trees as
+“minimally connected”: connected with as few edges as possible, so that
+no more edges can be removed without losing that property.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="minimum-cost-spanning-trees">Minimum-cost spanning trees</h2>
+<p>At the beginning of a chapter, I asked you to imagine a
+transportation company which wants to find the cheapest set of routes to
+keep its network connected. Though I said that the transportation
+company wants to find a spanning tree of its network, that’s not the
+whole story. Not all spanning trees are equally cheap, because not all
+of the routes in the transportation network are equally cheap to run or
+to maintain. To keep track of this data, we need to consider more than
+just a graph.</p>
+<div class="defn">
+<p><strong>Definition 9.3</strong>. <em>A <strong>weighted
+graph</strong> is a graph <span class="math inline">\(G\)</span>
+together with a function <span class="math inline">\(c \colon E(G) \to
+[0,\infty)\)</span>. For an edge <span class="math inline">\(e \in
+E(G)\)</span>, the value <span class="math inline">\(c(e)\)</span> is
+called the <strong>cost</strong> or the weight of <span
+class="math inline">\(e\)</span>.</em></p>
+</div>
+<p><a class="booklink" href="#fig:weighted-example" data-reference-type="ref"
+data-reference="fig:weighted-example">Figure 9.4(a)</a> shows an example of a
+weighted graph: what the transportation network’s route map might look
+like. (To generate this simplified example, I placed the <span
+class="math inline">\(16\)</span> vertices at slightly random points,
+and computed the distance between the points to determine the cost of
+the edges.)</p>
+<figure class="bookfig" id="fig:weighed-graph-mcst-example">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:weighted-example">
+<img style="width: 32vw; max-width: 256px" src="../images/9-11.png">
+<figcaption>A weighted graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:mcst-example">
+<img style="width: 32vw; max-width: 256px" src="../images/9-12.png">
+<figcaption>A minimum-cost spanning tree</figcaption>
+</figure>
+</div>
+<figcaption>Finding the minimum-cost spanning tree in a weighted
+graph</figcaption>
+</figure>
+<p>When we measure the cost of a subgraph of a weighted graph, we
+compute the total cost of its edges, adding up their individual costs. A
+spanning tree <span class="math inline">\(T\)</span> is a weighted graph
+is called a <em>minimum-cost spanning tree</em>, or MCST for short, if
+it has the minimum total cost. <a class="booklink" href="#fig:mcst-example"
+data-reference-type="ref" data-reference="fig:mcst-example">Figure 9.4(b)</a>
+shows a minimum-cost spanning tree of the weighted graph in <a class="booklink"
+href="#fig:weighted-example" data-reference-type="ref"
+data-reference="fig:weighted-example">Figure 9.4(a)</a>.</p>
+<details class="qa">
+<summary>Should the MCST just use all the cheapest
+edges in the graph?</summary>
+<p>No: some of the cheap edges might create a
+cycle with even cheaper edges, making them redundant. On the other hand,
+some very expensive edges might be necessary to connect the MCST.</p>
+</details>
+<p>There are many algorithms that can be used for finding the
+minimum-cost spanning tree of a weighted graph. Famous ones include
+Prim’s algorithm and Kruskal’s algorithm. In this chapter, I will show
+you the <em>reverse-delete algorithm</em> (published by Joseph Kruskal
+in the same paper <span class="citation" data-cites="Kruskal56"><a href="../appendix/bibliography.html#ref-Kruskal56">[66]</a></span>
+as the algorithm that bears his name), because it bears the most
+resemblance to our proof of <a class="booklink" href="#thm:spanning-tree"
+data-reference-type="ref"
+data-reference="thm:spanning-tree">Theorem 9.1</a>.</p>
+<p>In that proof, we repeatedly deleted edges, one at a time, until we
+were left with a spanning tree; however, the proof did not specify which
+edge to choose at each step. The only requirement is that we must never
+delete a bridge.</p>
+<p>If we were to modify that strategy to find a minimum-cost spanning
+tree, which edges should we delete? The most natural guess is that of
+all the non-bridges, we should pick the most expensive: the one with the
+highest weight. This is a “greedy” strategy: it makes the best choice it
+sees in the moment, with no regard to how this affects future
+choices.</p>
+<details class="qa">
+<summary>How could a greedy strategy fail—what
+should we be concerned about?</summary>
+<p>It’s conceivable that if we delete a
+cheaper edge and keep a more expensive one early on, then later in the
+process this will let us delete several more expensive edges to make up
+for it. The greedy strategy is not obviously correct: this will take
+some proof.</p>
+</details>
+<p>Let us summarize the reverse-delete algorithm formally. This is a
+slight change from the strategy we used to prove <a class="booklink"
+href="#thm:spanning-tree" data-reference-type="ref"
+data-reference="thm:spanning-tree">Theorem 9.1</a>, because it only considers
+each edge once—however, there will be no point in returning to a
+previously-considered edge, because it will only be left alone if it is
+a bridge.</p>
+<ol>
+<li><p>Let <span class="math inline">\(e_1, e_2, \dots, e_m\)</span> be
+a list of the edges of <span class="math inline">\(G\)</span> in
+descending order of cost: from most expensive to cheapest. Also, let
+<span class="math inline">\(G_0 = G\)</span>; we will construct a
+sequence <span class="math inline">\(G_1, G_2, \dots, G_m\)</span> of
+graphs as we go.</p></li>
+<li><p>Starting at <span class="math inline">\(i=1\)</span>, look at
+edge <span class="math inline">\(e_i\)</span> and ask: is <span
+class="math inline">\(e_i\)</span> a bridge of <span
+class="math inline">\(G_{i-1}\)</span>?</p>
+<p>If <span class="math inline">\(e_i\)</span> is a bridge, set <span
+class="math inline">\(G_i = G_{i-1}\)</span>; if <span
+class="math inline">\(e_i\)</span> is not a bridge, set <span
+class="math inline">\(G_i = G_{i-1} - e_i\)</span>.</p></li>
+<li><p>Repeat step 2 for <span class="math inline">\(i=2, 3, \dots,
+m\)</span>, until all edges have been considered. Return <span
+class="math inline">\(G_m\)</span> as the minimum-cost spanning
+tree.</p></li>
+</ol>
+<p>We will assume that there are no ties between the costs of the edges.
+(One of the problems at the end of this chapter will ask you to
+generalize this result to allow for ties.)</p>
+<div id="thm:mcst" class="theorem">
+<p><strong>Theorem 9.5</strong>. <em>Let <span
+class="math inline">\(G\)</span> be a connected weighted graph in which
+all edges have distinct costs. Then the output of the reverse-delete
+algorithm for <span class="math inline">\(G\)</span> will be a
+minimum-cost spanning tree of <span
+class="math inline">\(G\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The algorithm always produces a connected graph,
+because it starts with a connected graph and never deletes a bridge.
+Also, the only edges that are kept are bridges. Specifically, if edge
+<span class="math inline">\(e_i\)</span> survives to the final graph
+<span class="math inline">\(G_m\)</span>, it must first survive to <span
+class="math inline">\(G_i\)</span>, which means it must have been a
+bridge of <span class="math inline">\(G_{i-1}\)</span>. Therefore there
+is no cycle in <span class="math inline">\(G_{i-1}\)</span> containing
+<span class="math inline">\(e_i\)</span>. To obtain <span
+class="math inline">\(G_m\)</span> from <span
+class="math inline">\(G_{i-1}\)</span>, we only delete edges; therefore
+<span class="math inline">\(G_m\)</span> also cannot have a cycle
+containing <span class="math inline">\(e_i\)</span>, making <span
+class="math inline">\(e_i\)</span> a bridge of <span
+class="math inline">\(G_m\)</span>. Since this is true for every edge
+<span class="math inline">\(e_i\)</span>, <span
+class="math inline">\(G_m\)</span> must be a tree. Let’s give <span
+class="math inline">\(G_m\)</span> another name: call it <span
+class="math inline">\(T\)</span>.</p>
+<p>To prove that the algorithm is optimal, we need to compare <span
+class="math inline">\(T\)</span> to an alternate spanning tree <span
+class="math inline">\(T&#39;\)</span>, and somehow argue that <span
+class="math inline">\(T\)</span> is better than <span
+class="math inline">\(T&#39;\)</span>. Specifically, what we’ll do is
+prove that if <span class="math inline">\(T&#39; \ne T\)</span>, then
+<span class="math inline">\(T&#39;\)</span> cannot be the MCST, because
+we can make a small improvement to it. This will prove the theorem,
+because it leaves <span class="math inline">\(T\)</span> as the only
+possible candidate for the MCST.</p>
+<p>How can we do this? Well, first of all, if <span
+class="math inline">\(T \ne T&#39;\)</span>, we can find an edge <span
+class="math inline">\(e\)</span> which is present in <span
+class="math inline">\(T\)</span>, but not <span
+class="math inline">\(T&#39;\)</span>. (If every edge of <span
+class="math inline">\(T\)</span> were present in <span
+class="math inline">\(T&#39;\)</span>, then either <span
+class="math inline">\(T&#39;\)</span> would be equal to <span
+class="math inline">\(T\)</span>, or <span
+class="math inline">\(T&#39;\)</span> would consist of <span
+class="math inline">\(T\)</span> plus some additional edges. In the
+latter case, <span class="math inline">\(T&#39;\)</span> would not be a
+tree, because it would not be minimally connected.)</p>
+<p>By <a class="booklink" href="#prop:tree-v3" data-reference-type="ref"
+data-reference="prop:tree-v3">Proposition 9.4</a>, the graph <span
+class="math inline">\(T&#39; + e\)</span> has a cycle. Let <span
+class="math inline">\(C\)</span> be that cycle, and let <span
+class="math inline">\(e&#39;\)</span> be the most expensive edge of
+<span class="math inline">\(C\)</span>.</p>
+<p>By looking at the reverse-delete algorithm, we can prove that <span
+class="math inline">\(e&#39;\)</span> cannot be part of <span
+class="math inline">\(T\)</span>, and in particular <span
+class="math inline">\(e&#39; \ne e\)</span>. Here’s why: suppose that
+<span class="math inline">\(e&#39; = e_i\)</span> in the list of edges
+by cost. In the graph <span class="math inline">\(G_{i-1}\)</span>
+produced by the algorithm, <span class="math inline">\(e_i\)</span> is
+still present, and so are all the other edges of <span
+class="math inline">\(C\)</span>, because we have not gotten to any of
+them yet. Therefore <span class="math inline">\(C\)</span> is a cycle of
+<span class="math inline">\(G_{i-1}\)</span> containing <span
+class="math inline">\(e_i\)</span>, meaning (by <a class="booklink"
+href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>) that <span
+class="math inline">\(e_i\)</span> is not a bridge of <span
+class="math inline">\(G_{i-1}\)</span>. We conclude that <span
+class="math inline">\(e_i\)</span> (that is, <span
+class="math inline">\(e&#39;\)</span>) is deleted and does not survive
+to <span class="math inline">\(T = G_m\)</span>.</p>
+<p>Therefore we can modify <span class="math inline">\(T&#39;\)</span>
+as follows: add <span class="math inline">\(e\)</span>, but then delete
+<span class="math inline">\(e&#39;\)</span>. This produces a cheaper
+connected graph!</p>
+<details class="qa">
+<summary>Why is it cheaper?</summary>
+<p>Because <span
+class="math inline">\(e&#39;\)</span> is the most expensive edge of
+<span class="math inline">\(C\)</span>, and <span
+class="math inline">\(e\)</span> is some other edge of <span
+class="math inline">\(C\)</span>: we deleted a more expensive edge than
+we added.</p>
+</details>
+<details class="qa">
+<summary>Why is it still connected?</summary>
+<p>Because we deleted an edge from a cycle of
+<span class="math inline">\(T&#39; + e\)</span>, which (by <a class="booklink"
+href="#lemma:bridge" data-reference-type="ref"
+data-reference="lemma:bridge">Lemma 9.2</a>) was not a bridge.</p>
+</details>
+<p>Actually, it is true that <span class="math inline">\((T&#39; + e) -
+e&#39;\)</span> is a tree itself, but proving that is inconvenient at
+the moment; it will be much easier once we can use <a class="booklink" href="../trees/properties.html#thm:trees">Theorem 10.2</a> from the next chapter.
+However, we do not need to know that it is a tree. Since <span
+class="math inline">\((T&#39; + e) - e&#39;\)</span> is connected, it
+certainly has a spanning tree by <a class="booklink" href="#thm:spanning-tree"
+data-reference-type="ref" data-reference="thm:spanning-tree">Theorem 9.1</a>.
+The total cost of that spanning tree is at most the total cost of <span
+class="math inline">\((T&#39; + e) - e&#39;\)</span>, which in turn is
+strictly less than the cost of <span
+class="math inline">\(T&#39;\)</span>. Therefore <span
+class="math inline">\(T&#39;\)</span> cannot be the minimum-cost
+spanning tree.</p>
+<p>Since this is true of any spanning tree other than <span
+class="math inline">\(T\)</span>, we conclude that <span
+class="math inline">\(T\)</span> is the unique spanning tree of <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>Will the tree <span
+class="math inline">\(T\)</span> produced by the reverse-delete
+algorithm ever contain the most expensive edge, <span
+class="math inline">\(e_1\)</span>?</summary>
+<p>It might, if <span
+class="math inline">\(e_1\)</span> is a bridge of <span
+class="math inline">\(G\)</span>. For example, if <span
+class="math inline">\(e_1\)</span> is the only edge incident to a
+vertex, then we are forced to use it no matter how expensive it is.</p>
+</details>
+<details class="qa">
+<summary>Will <span
+class="math inline">\(T\)</span> always contain the cheapest edge, <span
+class="math inline">\(e_m\)</span>?</summary>
+<p>It will, though this is not as
+obvious.</p>
+<p>To delete <span class="math inline">\(e_m\)</span>, it would need to
+be part of a cycle <span class="math inline">\(C\)</span> in <span
+class="math inline">\(G_{m-1}\)</span>. However, that cycle had other
+edges, which we considered before <span
+class="math inline">\(e_m\)</span>. Those edges were also part of <span
+class="math inline">\(C\)</span> when we considered them, so we would
+have deleted them, instead.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>In the diagram of the cube graph shown below, each diagonal edge
+has length <span class="math inline">\(1\)</span>, each vertical edge
+has length <span class="math inline">\(2\)</span>, and each horizontal
+edge has length <span class="math inline">\(4\)</span>.</p>
+<div class="minifig">
+<img style="width: 20vw; max-width: 160px" src="../images/9-13.png">
+</div>
+<p>Find a minimum-cost spanning tree of the cube graph, where the cost
+of each edge is taken to be its length in this diagram.</p></li>
+<li><p>Generalizing the previous problem, suppose we make the hypercube
+graph <span class="math inline">\(Q_n\)</span> into a weighted graph by
+giving an edge <span class="math inline">\(\{b_1b_2\dots b_n,
+c_1c_2\dots c_n\}\)</span> cost <span class="math inline">\(2^k\)</span>
+if <span class="math inline">\(b_k \ne c_k\)</span>. (By definition of
+the hypercube graph, there will be only one position <span
+class="math inline">\(k\)</span> where <span
+class="math inline">\(b_1b_2 \dots b_n\)</span> and <span
+class="math inline">\(c_1c_2 \dots c_n\)</span> disagree.) What will be
+the total cost of the minimum-cost spanning tree of this weighted
+graph?</p></li>
+<li><p>Find all <span class="math inline">\(8\)</span> spanning trees of
+the graph below.</p>
+<div class="minifig">
+<img style="width: 12vw; max-width: 96px" src="../images/9-14.png">
+</div></li>
+<li><p>Let <span class="math inline">\(G\)</span> be the graph shown
+below:</p>
+<div class="minifig">
+<img style="width: 36vw; max-width: 288px" src="../images/9-15.png">
+</div>
+<ol type="a">
+<li><p>Identify all the bridges in <span
+class="math inline">\(G\)</span>. (There should be <span
+class="math inline">\(5\)</span>.)</p></li>
+<li><p>Find all the possible spanning trees of <span
+class="math inline">\(G\)</span>.</p></li>
+</ol></li>
+<li><p>Prove that an <span class="math inline">\(n\)</span>-vertex graph
+with the degree sequence <span class="math inline">\(n-1, 1, 1, \dots,
+1, 1\)</span> must be a tree. What does such a graph look like?</p></li>
+<li><p>Find a <span class="math inline">\(3\)</span>-regular graph <span
+class="math inline">\(G\)</span> which has a bridge. (You’ll need at
+least <span class="math inline">\(10\)</span> vertices.)</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be the graph shown
+below:</p>
+<div class="minifig">
+<img style="width: 18vw; max-width: 144px" src="../images/9-16.png">
+</div>
+<ol type="a">
+<li><p>Find a spanning tree <span class="math inline">\(T\)</span> of
+<span class="math inline">\(G\)</span> whose <em>diameter</em> (the
+largest distance between any two vertices, as defined in <a class="booklink" href="../degrees/regular.html">Chapter 5</a>) is as large as
+possible.</p></li>
+<li><p>Is it possible to find two spanning trees of <span
+class="math inline">\(G\)</span> that have only <span
+class="math inline">\(3\)</span> edges in common? Give an example or
+explain why it is not possible.</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Let <span class="math inline">\(G\)</span> be a <span
+class="math inline">\(4\)</span>-regular graph in which edge <span
+class="math inline">\(xy\)</span> is a bridge. Then <span
+class="math inline">\(G-xy\)</span> should have a connected component
+containing <span class="math inline">\(x\)</span>, and a connected
+component containing <span class="math inline">\(y\)</span>. Describe
+the degree sequences of each component.</p></li>
+<li><p>Conclude that a <span class="math inline">\(4\)</span>-regular
+graph cannot have a bridge.</p></li>
+</ol></li>
+<li><p>Prove that <span class="math inline">\(T\)</span> is a tree if
+and only if, between any two vertices of <span
+class="math inline">\(G\)</span>, there is exactly one path. (This is
+another of the many characterizations of trees to accompany
+<a class="booklink" href="#prop:tree-v2" data-reference-type="ref"
+data-reference="prop:tree-v2">Proposition 9.3</a> and <a class="booklink"
+href="#prop:tree-v3" data-reference-type="ref"
+data-reference="prop:tree-v3">Proposition 9.4</a>.)</p></li>
+<li><p><a class="booklink" href="#thm:mcst" data-reference-type="ref"
+data-reference="thm:mcst">Theorem 9.5</a> assumes that all edges of the graph
+have distinct costs: there are no ties.</p>
+<ol type="a">
+<li><p>Prove that if there are ties between the costs of some edges,
+then we can still conclude one of two things in the proof: either we
+find a spanning tree cheaper than <span
+class="math inline">\(T&#39;\)</span> (so <span
+class="math inline">\(T&#39;\)</span> cannot be the MCST) or <span
+class="math inline">\((T&#39; + e) - e&#39;\)</span> is a spanning tree
+with the same cost as <span class="math inline">\(T&#39;\)</span>, but
+“closer” to <span class="math inline">\(T\)</span> in some
+sense.</p></li>
+<li><p>Explain why this is enough to still deduce that <span
+class="math inline">\(T\)</span> is an MCST (even if it might not be
+unique).</p></li>
+<li><p>Use this to prove that every spanning tree of the cube graph
+<span class="math inline">\(Q_3\)</span> must have <span
+class="math inline">\(7\)</span> edges. (Do not, of course, use my claim
+that every spanning tree of <span class="math inline">\(Q_3\)</span> is
+isomorphic to one of the six trees in <a class="booklink"
+href="#fig:six-spanning-trees" data-reference-type="ref"
+data-reference="fig:six-spanning-trees">Figure 9.2</a>.)</p></li>
+</ol></li>
+</ol>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part III</a></li>
+  <li>Chapter 9</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="index.html">&larr; Previous</a></li>
+  <li><a href="properties.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

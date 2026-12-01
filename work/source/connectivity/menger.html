@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Menger's Theorem - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 27;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Menger’s theorem</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 27</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="connectivity.html">&larr; Previous</a></li>
+  <li><a href="flows.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Menger’s theorem answers the questions posed at the end of the
+previous chapter, and it is the main reason why <span
+class="math inline">\(s-t\)</span> connectivity (<span
+class="math inline">\(\kappa_G(s,t)\)</span> and <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span> is studied): even if
+you want to know how hard it is to disconnect <span
+class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span> for practical purposes, Menger’s
+theorem goes a long way toward assuring you that <span
+class="math inline">\(s-t\)</span> connectivity is a useful model.
+Beyond that, it helps us understand <span
+class="math inline">\(\kappa(G)\)</span> (and <span
+class="math inline">\(\kappa&#39;(G)\)</span>) as well, often through
+Dirac’s fan lemma.</p>
+<p>In an introductory course on graph theory, it might be useful to have
+a plan for covering just one portion of this chapter, rather than the
+whole thing. I can think of two good ways to do this. One option is to
+make the proof of Menger’s theorem the final goal of the semester. It is
+suitably dramatic, since it is a result that generalizes previous ones
+about matchings, answers questions posed in the previous chapter, and is
+one of the most difficult proofs in this book, if covered in detail.</p>
+<p>Another option is to avoid proving Menger’s theorem, and instead
+focus on applications of it. I’ve chosen to include <a class="booklink"
+href="#thm:chvatal-erdos" data-reference-type="ref"
+data-reference="thm:chvatal-erdos">Theorem 27.9</a> (the Chvátal–Erdős theorem)
+as an example of this, for several reasons. It connects the vertex
+connectivity <span class="math inline">\(\kappa(G)\)</span> to two
+important topics from earlier chapters: Hamilton cycles and independent
+sets. Also, seeing the technique in the proof (illustrated in <a class="booklink"
+href="#fig:chvatal-erdos" data-reference-type="ref"
+data-reference="fig:chvatal-erdos">Figure 27.4</a>) is useful: it shows up over
+and over again in the study of Hamilton cycles. If taking this option,
+it would still be good to prove <a class="booklink" href="#lemma:konig-to-menger"
+data-reference-type="ref" data-reference="lemma:konig-to-menger">Lemma 27.2</a>
+if there’s time: the connection between Menger’s theorem and matchings
+is also an important application of Menger’s theorem!</p>
+<p>Keep in mind that this chapter relies heavily on many different
+concepts from previous parts of the book: Kőnig’s theorem from
+<a class="booklink" href="../matchings/konig.html">Chapter 14</a>, Hamilton cycles from
+<a class="booklink" href="../hard/hamilton.html">Chapter 17</a>, independent sets from
+<a class="booklink" href="../hard/cliques.html">Chapter 18</a>, and line graphs from
+<a class="booklink" href="../hard/line.html">Chapter 20</a>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="mengers-theorem">Menger’s theorem</h2>
+<p>We ended the previous chapter with a discussion of optimization
+duality, and two instances of it in particular:</p>
+<ul>
+<li><p>The duality between minimizing the number of vertices in an <span
+class="math inline">\(s-t\)</span> cut, and maximizing the size of a set
+of internally disjoint <span class="math inline">\(s-t\)</span>
+paths.</p></li>
+<li><p>The duality between minimizing the number of edges in an <span
+class="math inline">\(s-t\)</span> edge cut, and maximizing the size of
+a set of edge-disjoint <span class="math inline">\(s-t\)</span>
+paths.</p></li>
+</ul>
+<p>We proved in <a class="booklink" href="../connectivity/connectivity.html#prop:menger-weak">Proposition 26.5</a> and
+<a class="booklink" href="../connectivity/connectivity.html#prop:edge-menger-weak">Proposition 26.6</a> that
+at the very least, <em>weak duality</em> holds in both pairs: the
+largest set of paths is a lower bound on the number of vertices or edges
+in the cut.</p>
+<p>In 1927, Karl Menger proved <span class="citation" data-cites="Menger27"><a href="../appendix/bibliography.html#ref-Menger27">[73]</a></span> that <em>strong duality</em> holds in both
+pairs: the largest set of paths is equal to the number of vertices or
+edges in the cut.<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> We will begin with the vertex
+version of Menger’s theorem. I will state it in the following form,
+letting <a class="booklink" href="../connectivity/connectivity.html#prop:menger-weak">Proposition 26.5</a> (which we’ve
+already proved) provide the converse:</p>
+<div id="thm:menger" class="theorem">
+<p><strong>Theorem 27.1</strong> (Menger’s theorem). <em>If <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are any two non-adjacent vertices of a
+graph <span class="math inline">\(G\)</span>, then <span
+class="math inline">\(G\)</span> contains a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths.</em></p>
+</div>
+<p>The main goal of this chapter is to prove Menger’s theorem.</p>
+<p>Many proofs of Menger’s theorem are known, so let me summarize the
+origin of the proof presented here. The argument by minimal
+counterexample in <a class="booklink" href="#lemma:s-x-t-paths"
+data-reference-type="ref" data-reference="lemma:s-x-t-paths">Lemma 27.3</a>, <a class="booklink"
+href="#lemma:vertex-in-cut" data-reference-type="ref"
+data-reference="lemma:vertex-in-cut">Lemma 27.4</a>, and <a class="booklink"
+href="#lemma:a-or-b" data-reference-type="ref"
+data-reference="lemma:a-or-b">Lemma 27.5</a> is due to Dirac <span class="citation" data-cites="Dirac66"><a href="../appendix/bibliography.html#ref-Dirac66">[25]</a></span>. The remaining cases can
+be solved using Kőnig’s theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>),
+which is also how the proof is finished in West’s <em>Introduction to
+Graph Theory</em> <span class="citation" data-cites="West96"><a href="../appendix/bibliography.html#ref-West96">[105]</a></span>.</p>
+<p>I prefer to do things this way, because <a class="booklink"
+href="#lemma:konig-to-menger" data-reference-type="ref"
+data-reference="lemma:konig-to-menger">Lemma 27.2</a> can be used to go in
+either direction: it can also let us deduce Kőnig’s theorem from
+Menger’s theorem. However, we do not really need the full power of
+Kőnig’s theorem; Hall’s theorem would be enough, and in fact Dirac
+finished the proof without using any additional results.</p>
+<p>The relationship between Menger’s theorem and our earlier results
+about matchings extends to algorithms. If we have a complete algorithm
+for computing <span class="math inline">\(\kappa_G(s,t)\)</span>, which
+finds both an <span class="math inline">\(s-t\)</span> cut of <span
+class="math inline">\(\kappa_G(s,t)\)</span> vertices and a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths, then we can turn it into a
+matching algorithm. We do not yet have such an algorithm, and the proof
+of Menger’s theorem in this chapter is not suitable for finding one.
+However, in <a class="booklink" href="../connectivity/flows.html">Chapter 28</a>, we will look at the
+maximum flow problem, which can be used to solve both problems. The
+algorithm this gives is more or less the one in <a class="booklink" href="../matchings/konig.html">Chapter 14</a>, but it’s now a special case of
+a more general method.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="kőnig-type-graphs">Kőnig-type graphs</h2>
+<p>We will begin by understanding <span
+class="math inline">\(s-t\)</span> cuts in the special case of what I
+will temporarily call “Kőnig-type” graphs. This is not a standard term,
+just my name for the case of Menger’s theorem we will address using
+Kőnig’s theorem.</p>
+<p>We will say that a graph <span class="math inline">\(G\)</span> with
+two vertices designated <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> is <em>Kőnig-type</em> if the following
+is true:</p>
+<ol>
+<li><p>Vertices <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are not adjacent. (This is a
+prerequisite for <span class="math inline">\(\kappa_G(s,t)\)</span> to
+be an interesting problem in the first place: if <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are adjacent, then <span
+class="math inline">\(\kappa_G(s,t)=\infty\)</span>.)</p></li>
+<li><p>Every other vertex in the graph is adjacent to <span
+class="math inline">\(s\)</span> or to <span
+class="math inline">\(t\)</span>, but not both.</p></li>
+</ol>
+<p>An example of a Kőnig-type graph is given in <a class="booklink"
+href="#fig:konig-type-graph" data-reference-type="ref"
+data-reference="fig:konig-type-graph">Figure 27.1(a)</a>. Vertices <span
+class="math inline">\(1, 2, 3, 4\)</span> are adjacent to <span
+class="math inline">\(s\)</span>; vertices <span
+class="math inline">\(5, 6, 7, 8\)</span> are adjacent to <span
+class="math inline">\(t\)</span>.</p>
+<figure class="bookfig" id="fig:menger-to-konig">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:konig-type-graph">
+<img style="width: 20vw; max-width: 160px" src="../images/27-1.png">
+<figcaption>A Kőnig-type graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:konig-type-to-bipartite">
+<img style="width: 20vw; max-width: 160px" src="../images/27-2.png">
+<figcaption>The corresponding bipartite graph</figcaption>
+</figure>
+</div>
+<figcaption>The correspondence between Kőnig-type graphs and bipartite
+graphs</figcaption>
+</figure>
+<details class="qa">
+<summary>In <a class="booklink" href="#fig:konig-type-graph"
+data-reference-type="ref" data-reference="fig:konig-type-graph">Figure 27.1(a)</a>,
+the sets <span class="math inline">\(\{1,2,3,4\}\)</span> and <span
+class="math inline">\(\{5,6,7,8\}\)</span> are both <span
+class="math inline">\(s-t\)</span> cuts. Is there a smaller <span
+class="math inline">\(s-t\)</span> cut?</summary>
+<p>Yes: the <span
+class="math inline">\(3\)</span>-vertex set <span
+class="math inline">\(\{2, 6, 7\}\)</span> is the unique smallest <span
+class="math inline">\(s-t\)</span> cut.</p>
+</details>
+<details class="qa">
+<summary>Is there a set of <span
+class="math inline">\(3\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths to match it?</summary>
+<p>Yes, represented by the walks <span
+class="math inline">\((s,2,5,t)\)</span>, <span
+class="math inline">\((s,3,6,t)\)</span>, and <span
+class="math inline">\((s,4,7,t)\)</span>.</p>
+</details>
+<p>Given a Kőnig-type graph <span class="math inline">\(G\)</span>, let
+<span class="math inline">\(A\)</span> be the set of vertices adjacent
+to <span class="math inline">\(s\)</span>, and let <span
+class="math inline">\(B\)</span> be the set of vertices adjacent to
+<span class="math inline">\(t\)</span>. We construct a bipartite graph
+<span class="math inline">\(H\)</span> from <span
+class="math inline">\(G\)</span> by deleting vertices <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, as well as all edges not between <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>. <a class="booklink"
+href="#fig:konig-type-to-bipartite" data-reference-type="ref"
+data-reference="fig:konig-type-to-bipartite">Figure 27.1(b)</a> shows the result of
+applying this to the Kőnig-type graph in <a class="booklink"
+href="#fig:konig-type-graph" data-reference-type="ref"
+data-reference="fig:konig-type-graph">Figure 27.1(a)</a>. (The deletion of vertices
+<span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> is hard to miss, but edges <span
+class="math inline">\(24\)</span>, <span
+class="math inline">\(56\)</span>, and <span
+class="math inline">\(78\)</span> have also been deleted, which is more
+subtle.)</p>
+<p>Kőnig’s theorem says that <span
+class="math inline">\(\alpha&#39;(H)\)</span>, the largest number of
+edges in a matching in <span class="math inline">\(H\)</span>, is equal
+to <span class="math inline">\(\beta(H)\)</span>, the smallest number of
+vertices in a vertex cover of <span
+class="math inline">\(H\)</span>.</p>
+<details class="qa">
+<summary>In <a class="booklink"
+href="#fig:konig-type-to-bipartite" data-reference-type="ref"
+data-reference="fig:konig-type-to-bipartite">Figure 27.1(b)</a>, can you find a
+matching and a vertex cover of equal size?</summary>
+<p>Edges <span class="math inline">\(\{16,
+25, 37\}\)</span> form a matching, and vertices <span
+class="math inline">\(\{2, 6, 7\}\)</span> are a vertex cover of the
+same size: every edge is incident to at least one of these three
+vertices.</p>
+</details>
+<p>The vertex cover we found is the same set as the <span
+class="math inline">\(s-t\)</span> cut in <a class="booklink"
+href="#fig:konig-type-graph" data-reference-type="ref"
+data-reference="fig:konig-type-graph">Figure 27.1(a)</a>. This is not a
+coincidence! Since <span class="math inline">\(\{2,6,7\}\)</span> is a
+vertex cover of <span class="math inline">\(H\)</span>, deleting these
+three vertices from <span class="math inline">\(G\)</span> also
+eliminates all edges between <span class="math inline">\(A\)</span> and
+<span class="math inline">\(B\)</span>, which leaves no way to get from
+<span class="math inline">\(s\)</span> to <span
+class="math inline">\(t\)</span>.</p>
+<p>More precisely and more generally, let’s state an equivalence:</p>
+<div id="lemma:konig-to-menger" class="lemma">
+<p><strong>Lemma 27.2</strong>. <em>Menger’s theorem for a Kőnig-type
+graph <span class="math inline">\(G\)</span> is equivalent to Kőnig’s
+theorem for the associated bipartite graph <span
+class="math inline">\(H\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We’ve already seen a glimpse of the relationship
+between <span class="math inline">\(s-t\)</span> cuts in <span
+class="math inline">\(G\)</span> and vertex covers in <span
+class="math inline">\(H\)</span>, but it will be easier to prove it
+formally if we first understand the relationship between internally
+disjoint <span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span> and matchings in <span
+class="math inline">\(H\)</span>.</p>
+<p>A matching <span class="math inline">\(M\)</span> in <span
+class="math inline">\(H\)</span>, like the matching with <span
+class="math inline">\(E(M) = \{16, 25, 37\}\)</span> we found in
+<a class="booklink" href="#fig:konig-type-to-bipartite" data-reference-type="ref"
+data-reference="fig:konig-type-to-bipartite">Figure 27.1(b)</a>, can always be
+turned into a set of internally disjoint <span
+class="math inline">\(s-t\)</span> paths of the same size. For each edge
+<span class="math inline">\(xy \in E(M)\)</span>, take the path
+represented by <span class="math inline">\((s,x,y,t)\)</span>. The
+internal vertices of this path are precisely the endpoints of <span
+class="math inline">\(xy\)</span>, and by the definition of a matching,
+two edges in <span class="math inline">\(M\)</span> share no endpoints.
+This means that the paths we get in this way are always internally
+disjoint.</p>
+<p>Not all <span class="math inline">\(s-t\)</span> paths are like this;
+in <a class="booklink" href="#fig:konig-type-graph" data-reference-type="ref"
+data-reference="fig:konig-type-graph">Figure 27.1(a)</a>, there are very long paths
+like the one represented by <span
+class="math inline">\((s,2,4,7,3,6,5,t)\)</span>. However, each <span
+class="math inline">\(s-t\)</span> path must contain an edge <span
+class="math inline">\(xy\)</span>, where <span
+class="math inline">\(x\in A\)</span> and <span class="math inline">\(y
+\in B\)</span>, or else it will never reach <span
+class="math inline">\(t\)</span>. Given a set of internally disjoint
+<span class="math inline">\(s-t\)</span> paths, let <span
+class="math inline">\(M\)</span> be the subgraph of <span
+class="math inline">\(H\)</span> containing the first edge between <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> from each path. Because the paths were
+internally disjoint, these edges share no endpoints, so <span
+class="math inline">\(M\)</span> is a matching.</p>
+<p>This correspondence shows that the largest number of internally
+disjoint <span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span> is equal to the matching number <span
+class="math inline">\(\alpha&#39;(H)\)</span>. For <span
+class="math inline">\(s-t\)</span> cuts in <span
+class="math inline">\(G\)</span> and vertex covers in <span
+class="math inline">\(H\)</span>, the relationship appears to be much
+more simple: they are one and the same! But why is this?</p>
+<p>In both cases, we are looking for a set of vertices not including
+<span class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>; a subset <span class="math inline">\(U
+\subseteq V(H)\)</span>. The definition of a vertex cover is simpler to
+check than the definition of an <span class="math inline">\(s-t\)</span>
+cut: <span class="math inline">\(U\)</span> is a vertex cover in <span
+class="math inline">\(H\)</span> if and only if it contains an endpoint
+of every edge <span class="math inline">\(xy\)</span> with <span
+class="math inline">\(x \in A\)</span> and <span class="math inline">\(y
+\in B\)</span>. So let’s check that this also describes when <span
+class="math inline">\(U\)</span> is an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span>.</p>
+<details class="qa">
+<summary>If <span class="math inline">\(U\)</span>
+is an <span class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span>, why must it contain at least one
+endpoint of every edge <span class="math inline">\(xy\)</span> with
+<span class="math inline">\(x\in A\)</span> and <span
+class="math inline">\(y \in B\)</span>?</summary>
+<p>If not, then the walk <span
+class="math inline">\((s,x,y,t)\)</span> shows that <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are still in the same connected
+component of <span class="math inline">\(G-U\)</span>.</p>
+</details>
+<details class="qa">
+<summary>If <span class="math inline">\(U\)</span>
+contains at least one endpoint of every such edge, why is it an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span>?</summary>
+<p>In this case, <span
+class="math inline">\(G-U\)</span> has no edges between <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> (or what’s left of them) remaining, so
+there is no way to get from <span class="math inline">\(s\)</span> to
+<span class="math inline">\(t\)</span>.</p>
+</details>
+<p>This proves that <span class="math inline">\(s-t\)</span> cuts in
+<span class="math inline">\(G\)</span> are exactly the same as vertex
+covers in <span class="math inline">\(H\)</span>; in particular, <span
+class="math inline">\(\kappa&#39;_G(s,t) = \beta(H)\)</span>.</p>
+<p>We’re now ready to prove the equivalence claimed in the lemma. We
+have two pairs of equal quantities, one in <span
+class="math inline">\(G\)</span> and one in <span
+class="math inline">\(H\)</span>:</p>
+<ol>
+<li><p>The largest size of a set of internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span> is equal to the matching number <span
+class="math inline">\(\alpha&#39;(H)\)</span>.</p></li>
+<li><p>The <span class="math inline">\(s-t\)</span> connectivity <span
+class="math inline">\(\kappa_G(s,t)\)</span> is equal to the vertex
+cover number <span class="math inline">\(\beta(H)\)</span>.</p></li>
+</ol>
+<p>Both Menger’s theorem for <span class="math inline">\(G\)</span> and
+Kőnig’s theorem for <span class="math inline">\(H\)</span> say that the
+first pair is also equal to the second pair, so the claims made by the
+two theorems are equivalent. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="reducing-all-other-cases">Reducing all other cases</h2>
+<p>To obtain a proof of Menger’s theorem in general, we must now deal
+with graphs which are not Kőnig-type.</p>
+<p>We will use a proof by minimal counterexample: a sort of combination
+of a proof by induction and a proof by contradiction. Suppose for sake
+of contradiction that Menger’s theorem is false for some graphs. Then we
+may take <span class="math inline">\(G\)</span> to be a counterexample
+to Menger’s theorem which has as few vertices as possible: a minimal
+counterexample.</p>
+<p>Sometimes a minimal counterexample is also called a “minimal
+criminal”, but I don’t like this terminology, because it’s too much of a
+tongue-twister when I try to say it out loud while teaching class. I
+don’t mind writing it in a book, though.</p>
+<p>What do we do with a minimal counterexample? We try to deduce
+additional properties: for example, right now, in the case of Menger’s
+theorem, we know that a minimal counterexample is not Kőnig-type,
+because then it wouldn’t be a counterexample. The reason minimality is
+so important is that very often, we can say, “A minimal counterexample
+must have property <span class="math inline">\(X\)</span>, because
+otherwise, we could modify it in <span class="math inline">\(Y\)</span>
+way and obtain a smaller counterexample.”</p>
+<p>Proofs by minimal counterexample can often be turned into proofs by
+induction, but I want to include a proof of this type here, because
+they’re a very important exploration technique. When you don’t yet know
+whether a theorem is true, proving some properties of a minimal
+counterexample is useful in two ways: it is partial progress toward a
+proof of the theorem (if it’s true), but it can also help us find a
+counterexample (if it’s false).</p>
+<p>So let’s see how it works here. The following three lemmas all have
+the common hypothesis that a graph <span
+class="math inline">\(G\)</span>, with designated non-adjacent vertices
+<span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, is a minimal counterexample to
+Menger’s theorem. (I will not keep restating these assumptions about
+<span class="math inline">\(G\)</span> each time.) We will prove a few
+properties of <span class="math inline">\(G\)</span>, and then put them
+together to prove Menger’s theorem. I should warn you that (as in every
+book in which the hero has to accomplish three tasks) the third lemma is
+the trickiest.</p>
+<div id="lemma:s-x-t-paths" class="lemma">
+<p><strong>Lemma 27.3</strong>. <em><span
+class="math inline">\(G\)</span> cannot contain a vertex <span
+class="math inline">\(x\)</span> adjacent to both <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Suppose for the sake of contradiction that <span
+class="math inline">\(G\)</span> has such a vertex. Then <span
+class="math inline">\(x\)</span> must be part of every <span
+class="math inline">\(s-t\)</span> cut: if it is not deleted, there is
+an <span class="math inline">\(s-t\)</span> path <span
+class="math inline">\(P\)</span> represented by <span
+class="math inline">\((s,x,t)\)</span>. So every <span
+class="math inline">\(s-t\)</span> cut has the form <span
+class="math inline">\(U \cup \{x\}\)</span>, where <span
+class="math inline">\(U\)</span> is an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G-x\)</span>.</p>
+<p>Let <span class="math inline">\(H = G-x\)</span>. Because (as we’ve
+just proved) every <span class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span> consists of an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(H\)</span>, plus one extra vertex, we have <span
+class="math inline">\(\kappa_G(s,t) = \kappa_H(s,t) + 1\)</span>.</p>
+<p>But we know that <span class="math inline">\(H\)</span> is smaller
+than the minimal counterexample to Menger’s theorem! So by Menger’s
+theorem, <span class="math inline">\(H\)</span> contains a set of <span
+class="math inline">\(\kappa_H(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths.</p>
+<p>All these <span class="math inline">\(s-t\)</span> paths are also
+<span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>, and we can add one more path to the
+set: the path <span class="math inline">\(P\)</span> defined above.
+Therefore <span class="math inline">\(G\)</span> contains a set of <span
+class="math inline">\(\kappa_H(s,t)+1\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths. But this is exactly the number
+of paths Menger’s theorem promises, so we contradict our assumption that
+<span class="math inline">\(G\)</span> is a counterexample to Menger’s
+theorem. ◻</p>
+</div>
+<div id="lemma:vertex-in-cut" class="lemma">
+<p><strong>Lemma 27.4</strong>. <em>Every vertex in <span
+class="math inline">\(G\)</span>, other than <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, is part of some <span
+class="math inline">\(s-t\)</span> cut of size <span
+class="math inline">\(\kappa_G(s,t)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(x\)</span> be an
+arbitrary vertex of <span class="math inline">\(G\)</span>, and let
+<span class="math inline">\(H = G-x\)</span>. As in the previous lemma,
+<span class="math inline">\(H\)</span> is smaller than the minimal
+counterexample to Menger’s theorem, so <span
+class="math inline">\(H\)</span> contains a set of <span
+class="math inline">\(\kappa_H(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths.</p>
+<p>Therefore <span class="math inline">\(G\)</span> also contains a set
+of <span class="math inline">\(\kappa_H(s,t)\)</span> internally
+disjoint <span class="math inline">\(s-t\)</span> paths. Since <span
+class="math inline">\(G\)</span> is a counterexample to Menger’s
+theorem, these paths must not be enough: <span
+class="math inline">\(\kappa_G(s,t)\)</span> must be bigger than <span
+class="math inline">\(\kappa_H(s,t)\)</span>. In other words, <span
+class="math inline">\(\kappa_G(s,t) \ge \kappa_H(s,t)+1\)</span>.</p>
+<p>Let <span class="math inline">\(U\)</span> be an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(H\)</span> of size <span
+class="math inline">\(\kappa_H(s,t)\)</span>. Then <span
+class="math inline">\(U \cup \{x\}\)</span> is an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span> of size <span
+class="math inline">\(\kappa_H(s,t)+1\)</span>, because <span
+class="math inline">\(G - (U \cup \{x\})\)</span> is exactly the same
+graph as <span class="math inline">\(H - U\)</span>. This proves that
+<span class="math inline">\(\kappa_G(s,t) \le \kappa_H(s,t)+1\)</span>,
+and since we have the reverse inequality already, we know that <span
+class="math inline">\(\kappa_G(s,t)\)</span> and <span
+class="math inline">\(\kappa_H(s,t)+1\)</span> are equal.</p>
+<p>Therefore <span class="math inline">\(U \cup \{x\}\)</span> is the
+<span class="math inline">\(s-t\)</span> cut containing <span
+class="math inline">\(x\)</span> we wanted: it has size <span
+class="math inline">\(\kappa_H(s,t)+1 = \kappa_G(s,t)\)</span>. ◻</p>
+</div>
+<p>Let <span class="math inline">\(A\)</span> be the set of all vertices
+adjacent to <span class="math inline">\(s\)</span> in <span
+class="math inline">\(G\)</span>, and let <span
+class="math inline">\(B\)</span> be the set of all vertices adjacent to
+<span class="math inline">\(t\)</span>. From <a class="booklink"
+href="#lemma:s-x-t-paths" data-reference-type="ref"
+data-reference="lemma:s-x-t-paths">Lemma 27.3</a>, we know that <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are disjoint, but we do not (yet) know
+if they include every vertex other than <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>. Both <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are <span
+class="math inline">\(s-t\)</span> cuts, though they might have more
+than <span class="math inline">\(\kappa_G(s,t)\)</span> vertices.</p>
+<div id="lemma:a-or-b" class="lemma">
+<p><strong>Lemma 27.5</strong>. <em><span
+class="math inline">\(G\)</span> has no <span
+class="math inline">\(s-t\)</span> cuts of size <span
+class="math inline">\(\kappa_G(s,t)\)</span> not equal to either <span
+class="math inline">\(A\)</span> or <span
+class="math inline">\(B\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(U\)</span> be an
+<span class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span> with <span class="math inline">\(|U| =
+\kappa_G(s,t)\)</span>. If <span class="math inline">\(U\)</span>
+contains all of <span class="math inline">\(A\)</span>, then <span
+class="math inline">\(U\)</span> must be equal to <span
+class="math inline">\(A\)</span>, because otherwise <span
+class="math inline">\(A\)</span> would be a smaller <span
+class="math inline">\(s-t\)</span> cut. Similarly, if <span
+class="math inline">\(U\)</span> contains all of <span
+class="math inline">\(B\)</span>, then <span
+class="math inline">\(U\)</span> must be equal to <span
+class="math inline">\(B\)</span>. So assume, for the sake of
+contradiction, that <span class="math inline">\(U\)</span> does not
+contain all of either set: there is some <span class="math inline">\(x
+\in A\)</span> and some <span class="math inline">\(y \in B\)</span>
+such that <span class="math inline">\(U\)</span> does not contain either
+<span class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span>.</p>
+<figure class="bookfig" id="fig:nontrivial-cut">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:nontrivial-cut-G">
+<img style="width: 26vw; max-width: 208px" src="../images/27-3.png">
+<figcaption>The original graph <span
+class="math inline">\(G\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:subproblem-1">
+<img style="width: 20vw; max-width: 160px" src="../images/27-4.png">
+<figcaption>Subproblem 1 (<span
+class="math inline">\(L\)</span>)</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:subproblem-2">
+<img style="width: 20vw; max-width: 160px" src="../images/27-5.png">
+<figcaption>Subproblem 2 (<span
+class="math inline">\(R\)</span>)</figcaption>
+</figure>
+</div>
+<figcaption>The subproblems in <a class="booklink" href="#lemma:a-or-b"
+data-reference-type="ref"
+data-reference="lemma:a-or-b">Lemma 27.5</a></figcaption>
+</figure>
+<p>The vertices <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> will be important eventually, but for
+the moment, we simply use <span class="math inline">\(U\)</span> to
+split up the problem of finding internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span> into two smaller subproblems. This is
+shown by example in <a class="booklink" href="#fig:nontrivial-cut"
+data-reference-type="ref" data-reference="fig:nontrivial-cut">Figure 27.2</a>,
+which is worth a thousand words. Here are a few words to describe what
+we do in general:</p>
+<p><strong>Subproblem 1.</strong> Take the subgraph of <span
+class="math inline">\(G\)</span> induced by <span
+class="math inline">\(U\)</span> and all the vertices in the same
+connected component of <span class="math inline">\(G-U\)</span> as <span
+class="math inline">\(s\)</span>. This does not include <span
+class="math inline">\(t\)</span>, because in <span
+class="math inline">\(G-U\)</span>, vertices <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are in different components. But now,
+add <span class="math inline">\(t\)</span> back in, with edges from
+every vertex in <span class="math inline">\(U\)</span> directly to <span
+class="math inline">\(t\)</span>. Call the resulting graph <span
+class="math inline">\(L\)</span> (for “left”, since in our example, it
+retains the left half of <a class="booklink" href="#fig:recombining-cut"
+data-reference-type="ref"
+data-reference="fig:recombining-cut">Figure 27.3</a>).</p>
+<p><strong>Subproblem 2.</strong> Take the subgraph of <span
+class="math inline">\(G\)</span> induced by <span
+class="math inline">\(U\)</span> and all the vertices in a different
+connected component of <span class="math inline">\(G-U\)</span> from
+<span class="math inline">\(s\)</span>. (This includes <span
+class="math inline">\(t\)</span>, but not <span
+class="math inline">\(s\)</span>.) Add <span
+class="math inline">\(s\)</span> back in, with edges from <span
+class="math inline">\(s\)</span> directly to every vertex in <span
+class="math inline">\(U\)</span>. Call the resulting graph <span
+class="math inline">\(R\)</span> (for “right”).</p>
+<p>The vertices <span class="math inline">\(x\)</span> (in <span
+class="math inline">\(A\)</span>, but not in <span
+class="math inline">\(U\)</span>) and <span
+class="math inline">\(y\)</span> (in <span
+class="math inline">\(B\)</span>, but not in <span
+class="math inline">\(U\)</span>) guarantee that the two subproblems are
+strictly smaller than <span class="math inline">\(G\)</span>: in <span
+class="math inline">\(L\)</span>, there is no vertex <span
+class="math inline">\(y\)</span>, and in <span
+class="math inline">\(R\)</span>, there is no vertex <span
+class="math inline">\(x\)</span>. As in <a class="booklink"
+href="#lemma:s-x-t-paths" data-reference-type="ref"
+data-reference="lemma:s-x-t-paths">Lemma 27.3</a>, the natural next step is to
+apply Menger’s theorem to <span class="math inline">\(L\)</span> and
+<span class="math inline">\(R\)</span>. To do this, the first thing we
+need to know is <span class="math inline">\(\kappa_{L}(s,t)\)</span> and
+<span class="math inline">\(\kappa_{R}(s,t)\)</span>.</p>
+<details class="qa">
+<summary>In <a class="booklink" href="#fig:nontrivial-cut"
+data-reference-type="ref" data-reference="fig:nontrivial-cut">Figure 27.2</a>,
+how do <span class="math inline">\(\kappa_{L}(s,t)\)</span> and <span
+class="math inline">\(\kappa_{R}(s,t)\)</span> compare to <span
+class="math inline">\(\kappa_G(s,t)\)</span>?</summary>
+<p>All three <span
+class="math inline">\(s-t\)</span> connectivities are equal.</p>
+</details>
+<p>This is true in general. To find an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(L\)</span>, we must block all ways to get from
+<span class="math inline">\(s\)</span> to <span
+class="math inline">\(U\)</span> (since every vertex to <span
+class="math inline">\(U\)</span> is adjacent to <span
+class="math inline">\(t\)</span>). This also blocks all ways to get from
+<span class="math inline">\(s\)</span> to <span
+class="math inline">\(U\)</span> in <span
+class="math inline">\(G\)</span> (since before we pass through <span
+class="math inline">\(U\)</span>, we cannot reach a place where <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(L\)</span> disagree), so we get an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span> as well, proving <span
+class="math inline">\(\kappa_L(s,t) \ge \kappa_G(s,t)\)</span>.
+Similarly, <span class="math inline">\(\kappa_R(s,t) \ge
+\kappa_G(s,t)\)</span>, because an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(R\)</span> blocks all ways to get from <span
+class="math inline">\(U\)</span> to <span
+class="math inline">\(t\)</span>, which makes it an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span> as well.</p>
+<p>The reverse inequalities <span class="math inline">\(\kappa_L(s,t)
+\le \kappa_G(s,t)\)</span> and <span class="math inline">\(\kappa_R(s,t)
+\le \kappa_G(s,t)\)</span> hold because <span
+class="math inline">\(U\)</span> is a cut of size <span
+class="math inline">\(\kappa_G(s,t)\)</span> in all three graphs: <span
+class="math inline">\(G\)</span>, <span
+class="math inline">\(L\)</span>, and <span
+class="math inline">\(R\)</span>.</p>
+<p>Because <span class="math inline">\(L\)</span> is strictly smaller
+than <span class="math inline">\(G\)</span>, Menger’s theorem holds for
+<span class="math inline">\(L\)</span>, giving a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(L\)</span>. Since <span class="math inline">\(|U|
+= \kappa_G(s,t)\)</span> and every <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(L\)</span> must first pass through <span
+class="math inline">\(U\)</span>, this set of paths uses each vertex in
+<span class="math inline">\(U\)</span> exactly once. By removing the
+last step from each path, we get a set of internally disjoint paths from
+<span class="math inline">\(s\)</span> to every vertex of <span
+class="math inline">\(U\)</span>.</p>
+<p>Because <span class="math inline">\(R\)</span> is strictly smaller
+than <span class="math inline">\(G\)</span>, Menger’s theorem holds for
+<span class="math inline">\(R\)</span>, giving a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(R\)</span>. Since <span class="math inline">\(|U|
+= \kappa_G(s,t)\)</span> and every <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(R\)</span> must first pass through <span
+class="math inline">\(U\)</span>, this set of paths uses each vertex in
+<span class="math inline">\(U\)</span> exactly once. By removing the
+first step from each path, we get a set of internally disjoint paths
+from every vertex of <span class="math inline">\(U\)</span> to <span
+class="math inline">\(t\)</span>.</p>
+<figure class="bookfig" id="fig:recombining-cut">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:subproblem-1-paths">
+<img style="width: 20vw; max-width: 160px" src="../images/27-6.png">
+<figcaption><span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(L\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:subproblem-2-paths">
+<img style="width: 20vw; max-width: 160px" src="../images/27-7.png">
+<figcaption><span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(R\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:recombining-result">
+<img style="width: 26vw; max-width: 208px" src="../images/27-8.png">
+<figcaption><span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Recombining the subproblems in <a class="booklink" href="#lemma:a-or-b"
+data-reference-type="ref"
+data-reference="lemma:a-or-b">Lemma 27.5</a></figcaption>
+</figure>
+<p>For each vertex <span class="math inline">\(u \in U\)</span>, the
+union of an <span class="math inline">\(s-u\)</span> path from the first
+set and a <span class="math inline">\(u-t\)</span> path from the second
+set is an <span class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(G\)</span>. (This is shown for our example in
+<a class="booklink" href="#fig:recombining-cut" data-reference-type="ref"
+data-reference="fig:recombining-cut">Figure 27.3</a>.) All <span
+class="math inline">\(\kappa_G(s,t)\)</span> paths obtained in this way
+are internally disjoint: they cannot intersect in or before <span
+class="math inline">\(U\)</span>, because that would be an intersection
+in <span class="math inline">\(L\)</span>, and they cannot intersect
+after <span class="math inline">\(U\)</span>, because that would be an
+intersection in <span class="math inline">\(R\)</span>.</p>
+<p>But finding a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span> contradicts our choice of <span
+class="math inline">\(G\)</span>: that it was a minimal counterexample
+to Menger’s theorem. Therefore the <span
+class="math inline">\(s-t\)</span> cut <span
+class="math inline">\(U\)</span>, which we assumed to exist at the
+beginning of this proof, cannot exist in <span
+class="math inline">\(G\)</span>. ◻</p>
+</div>
+<p>Take a deep breath: <a class="booklink" href="#lemma:s-x-t-paths"
+data-reference-type="ref" data-reference="lemma:s-x-t-paths">Lemma 27.3</a> was
+quick to prove, and <a class="booklink" href="#lemma:vertex-in-cut"
+data-reference-type="ref" data-reference="lemma:vertex-in-cut">Lemma 27.4</a>
+was not bad either, but <a class="booklink" href="#lemma:a-or-b"
+data-reference-type="ref" data-reference="lemma:a-or-b">Lemma 27.5</a> might
+have been more than we bargained for. But now, we are ready to finish
+the proof of Menger’s theorem in just a few more steps!</p>
+<div class="proof">
+<p><em>Proof of Menger’s theorem (<a class="booklink" href="#thm:menger"
+data-reference-type="ref" data-reference="thm:menger">Theorem 27.1</a>).</em>
+Suppose for the sake of contradiction that a minimal counterexample to
+Menger’s theorem exists: a graph <span class="math inline">\(G\)</span>
+with designated not-adjacent vertices <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> which does not have a set of <span
+class="math inline">\(\kappa_G(s,t)\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths.</p>
+<p>By <a class="booklink" href="#lemma:konig-to-menger" data-reference-type="ref"
+data-reference="lemma:konig-to-menger">Lemma 27.2</a> and Kőnig’s theorem, we
+know that <span class="math inline">\(G\)</span> (a counterexample to
+Menger’s theorem) cannot be a Kőnig-type graph.</p>
+<details class="qa">
+<summary>Looking back at the definition of
+Kőnig-type graphs earlier in this chapter, what does it mean that <span
+class="math inline">\(G\)</span> is not one?</summary>
+<p>The condition for <span
+class="math inline">\(G\)</span> to be Kőnig-type is that every vertex
+other than <span class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span> is adjacent to <span
+class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>, but not both. So if <span
+class="math inline">\(G\)</span> is not Kőnig-type, it must have a
+vertex (other than <span class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>) which is either adjacent to both <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, or to neither.</p>
+</details>
+<p>Let <span class="math inline">\(x\)</span> be one such vertex. If
+<span class="math inline">\(x\)</span> is adjacent to both <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, this contradicts <a class="booklink"
+href="#lemma:s-x-t-paths" data-reference-type="ref"
+data-reference="lemma:s-x-t-paths">Lemma 27.3</a>. If <span
+class="math inline">\(x\)</span> is adjacent to neither <span
+class="math inline">\(s\)</span> nor <span
+class="math inline">\(t\)</span>, then we need to work harder. First,
+apply <a class="booklink" href="#lemma:vertex-in-cut" data-reference-type="ref"
+data-reference="lemma:vertex-in-cut">Lemma 27.4</a> to find a vertex cut <span
+class="math inline">\(U\)</span> of size <span
+class="math inline">\(\kappa_G(s,t)\)</span> with <span
+class="math inline">\(x \in U\)</span>.</p>
+<details class="qa">
+<summary>Why does this contradict <a class="booklink"
+href="#lemma:a-or-b" data-reference-type="ref"
+data-reference="lemma:a-or-b">Lemma 27.5</a>?</summary>
+<p><a class="booklink" href="#lemma:a-or-b"
+data-reference-type="ref" data-reference="lemma:a-or-b">Lemma 27.5</a> says
+that in this case, <span class="math inline">\(U=A\)</span> (the set of
+neighbors of <span class="math inline">\(s\)</span>) or <span
+class="math inline">\(U=B\)</span> (the set of neighbors of <span
+class="math inline">\(t\)</span>). But neither one is possible, because
+<span class="math inline">\(x \in U\)</span> and <span
+class="math inline">\(x\)</span> is not adjacent to <span
+class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>.</p>
+</details>
+<p>In all case, <span class="math inline">\(G\)</span> contradicts one
+of the lemmas we proved, so we conclude that a counterexample to
+Menger’s theorem does not exist. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="extensions">Extensions</h2>
+<p>Many variants of Menger’s theorem exist. To begin with, a version of
+the theorem for <span class="math inline">\(s-t\)</span> edge cuts also
+exists, which is the converse of <a class="booklink" href="../connectivity/connectivity.html#prop:edge-menger-weak">Proposition 26.6</a>.</p>
+<div id="thm:edge-menger" class="theorem">
+<p><strong>Theorem 27.6</strong> (Menger’s theorem, edge version). <em>If
+<span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are any two vertices of a graph <span
+class="math inline">\(G\)</span>, then <span
+class="math inline">\(G\)</span> contains a set of <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span> edge-disjoint <span
+class="math inline">\(s-t\)</span> paths.</em></p>
+</div>
+<p>It is very tempting (and almost works) to try to prove this version
+of Menger’s theorem by applying <a class="booklink" href="#thm:menger"
+data-reference-type="ref" data-reference="thm:menger">Theorem 27.1</a> to the
+line graph <span class="math inline">\(L(G)\)</span>.</p>
+<details class="qa">
+<summary>What is the main problem with trying to
+relate <span class="math inline">\(\kappa&#39;_G(s,t)\)</span> to <span
+class="math inline">\(\kappa_{L(G)}(s,t)\)</span>?</summary>
+<p>The line graph <span
+class="math inline">\(L(G)\)</span> doesn’t have vertices called <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>: its vertices are edges of the original
+graph!</p>
+</details>
+<p>To fix the problem, we must modify <span
+class="math inline">\(L(G)\)</span> a little.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:edge-menger"
+data-reference-type="ref" data-reference="thm:edge-menger">Theorem 27.6</a>.</em>
+Define a new graph <span class="math inline">\(H\)</span> in one of the
+following two equivalent ways:</p>
+<ul>
+<li><p>Construct <span class="math inline">\(G&#39;\)</span> from <span
+class="math inline">\(G\)</span> by adding two new vertices: one
+adjacent only to <span class="math inline">\(s\)</span> and one adjacent
+only to <span class="math inline">\(t\)</span>. Then, let <span
+class="math inline">\(H = L(G)\)</span>.</p></li>
+<li><p>Construct <span class="math inline">\(H\)</span> from <span
+class="math inline">\(L(G)\)</span> by adding two new vertices <span
+class="math inline">\(s^*\)</span> to <span
+class="math inline">\(t^*\)</span>. For every vertex of <span
+class="math inline">\(L(G)\)</span> which represents an edge incident to
+<span class="math inline">\(s\)</span>, make it adjacent to <span
+class="math inline">\(s^*\)</span> in <span
+class="math inline">\(H\)</span>; for every vertex of <span
+class="math inline">\(L(G)\)</span> which represents an edge incident to
+<span class="math inline">\(T\)</span>, make it adjacent to <span
+class="math inline">\(t^*\)</span> in <span
+class="math inline">\(H\)</span>.</p></li>
+</ul>
+<details class="qa">
+<summary>If we construct <span
+class="math inline">\(H\)</span> in the first way, what are the two
+vertices of <span class="math inline">\(H\)</span> that correspond to
+<span class="math inline">\(s^*\)</span> and <span
+class="math inline">\(t^*\)</span>?</summary>
+<p>They come from the edges of <span
+class="math inline">\(G&#39;\)</span> incident to the two newly-added
+vertices.</p>
+</details>
+<p>We must resolve an issue that will otherwise repeatedly bother us
+throughout this proof: the relationship between <span
+class="math inline">\(s^* - t^*\)</span> paths in <span
+class="math inline">\(H\)</span> and <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>. In one direction, things work out
+nicely. Given a walk <span class="math inline">\((x_0, x_1, \dots,
+x_l)\)</span> in <span class="math inline">\(G\)</span> where <span
+class="math inline">\(x_0 = s\)</span> and <span
+class="math inline">\(x_1 = t\)</span>, the sequence <span
+class="math inline">\((s^*, x_0x_1, x_1x_2, \dots, x_{\ell-1}x_\ell,
+t^*)\)</span> is an <span class="math inline">\(s^* - t^*\)</span> walk
+in <span class="math inline">\(H\)</span>, and if the first walk
+represents a path, so does the second. (Check this!)</p>
+<details class="qa">
+<summary>What about the other direction; is it true
+that every <span class="math inline">\(s^* - t^*\)</span> path in <span
+class="math inline">\(H\)</span> can be turned into an <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(G\)</span> by reversing this process?</summary>
+<p>No! If it’s been a while since you thought
+about paths in <span class="math inline">\(L(G)\)</span>, you should go
+back and re-read <a class="booklink" href="../hard/line.html">Chapter 20</a>, but walks in a line graph can do
+some things that walks in the original graph cannot: they can contain
+segments of the form <span class="math inline">\((\dots, xy, xz, xw,
+\dots)\)</span> with several edges all incident to the same vertex of
+<span class="math inline">\(G\)</span>.</p>
+</details>
+<p>However, given an <span class="math inline">\(s^* - t^*\)</span> path
+in <span class="math inline">\(H\)</span>, we can look at the subgraph
+of <span class="math inline">\(G\)</span> containing all the edges that
+were internal vertices of the <span class="math inline">\(s^* -
+t^*\)</span> path, and all their endpoints. This is a connected subgraph
+of <span class="math inline">\(G\)</span> containing <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, so within it we can find an <span
+class="math inline">\(s-t\)</span> path.</p>
+<p>By applying Menger’s theorem to <span
+class="math inline">\(H\)</span>, we get a set of <span
+class="math inline">\(\kappa_H(s^*, t^*)\)</span> internally disjoint
+<span class="math inline">\(s^* - t^*\)</span> paths. We know how to
+turn each of them into an <span class="math inline">\(s-t\)</span> path
+in <span class="math inline">\(G\)</span>, but we want to know that
+we’ll get a set of edge-disjoint paths when we do so.</p>
+<details class="qa">
+<summary>Suppose <span
+class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span> are two internally disjoint <span
+class="math inline">\(s^* - t^*\)</span> paths in <span
+class="math inline">\(H\)</span>. When we use them to find two <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>, why are those paths
+edge-disjoint?</summary>
+<p>Our first steps with <span
+class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span> are to go to connected subgraphs of
+<span class="math inline">\(G\)</span> whose edges correspond to
+internal vertices of <span class="math inline">\(P\)</span> and of <span
+class="math inline">\(Q\)</span>. So even those connected subgraphs have
+no edges in common! Therefore the paths we find in them are also
+edge-disjoint.</p>
+</details>
+<p>We’ve found a set of <span class="math inline">\(\kappa_H(s^*,
+t^*)\)</span> edge-disjoint <span class="math inline">\(s-t\)</span>
+paths in <span class="math inline">\(G\)</span>, but that’s not enough.
+We need <span class="math inline">\(\kappa&#39;_G(s,t)\)</span>
+edge-disjoint <span class="math inline">\(s-t\)</span> paths, so we must
+show that we have at least as many as we need: that <span
+class="math inline">\(\kappa_H(s^*, t^*) \ge
+\kappa&#39;_G(s,t)\)</span>. (The two should be equal, but proving that
+is more than we need.)</p>
+<p>In other words, we need to show that every <span
+class="math inline">\(s^*-t^*\)</span> cut <span
+class="math inline">\(U\)</span> in <span
+class="math inline">\(H\)</span> is an <span
+class="math inline">\(s-t\)</span> edge cut in <span
+class="math inline">\(G\)</span>. By definition of an <span
+class="math inline">\(s^* - t^*\)</span> cut, every <span
+class="math inline">\(s^* - t^*\)</span> path in <span
+class="math inline">\(H\)</span> passes through some element of <span
+class="math inline">\(U\)</span>. We’ve already seen that every <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(G\)</span> corresponds to an <span
+class="math inline">\(s^* - t^*\)</span> path in <span
+class="math inline">\(H\)</span>: so every <span
+class="math inline">\(s-t\)</span> path in <span
+class="math inline">\(G\)</span> uses an edge of <span
+class="math inline">\(U\)</span>. That’s exactly what it means for <span
+class="math inline">\(U\)</span> to be an <span
+class="math inline">\(s-t\)</span> edge cut!</p>
+<p>Therefore applying Menger’s theorem to <span
+class="math inline">\(H\)</span> and turning the paths we get back into
+paths in <span class="math inline">\(G\)</span>, we get a set of at
+least <span class="math inline">\(\kappa&#39;_G(s,t)\)</span>
+edge-disjoint <span class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>, proving the theorem. ◻</p>
+</div>
+<p>Both versions of Menger’s theorem work for multigraphs and for
+directed graphs. In the case of multigraphs, <a class="booklink"
+href="#thm:menger" data-reference-type="ref"
+data-reference="thm:menger">Theorem 27.1</a> is not at all interesting: loops and
+parallel edges don’t help us get more internally disjoint paths, and
+don’t affect vertex cuts. However, <a class="booklink" href="#thm:edge-menger"
+data-reference-type="ref" data-reference="thm:edge-menger">Theorem 27.6</a> can
+be usefully applied to multigraphs: for example, if we have <span
+class="math inline">\(17\)</span> parallel edges incident to <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, that lets us have <span
+class="math inline">\(17\)</span> edge-disjoint paths all taking a step
+from <span class="math inline">\(x\)</span> to <span
+class="math inline">\(y\)</span>. The proof we gave of <a class="booklink"
+href="#thm:edge-menger" data-reference-type="ref"
+data-reference="thm:edge-menger">Theorem 27.6</a> works just fine in this
+case.</p>
+<details class="qa">
+<summary>In the case of directed graphs, the notion
+of connected components is much less clear, so how should we define
+<span class="math inline">\(s-t\)</span> cuts?</summary>
+<p>Removing an <span
+class="math inline">\(s-t\)</span> cut (either a vertex cut, or an “arc
+cut”) from a directed graph should destroy all directed paths from <span
+class="math inline">\(s\)</span> to <span
+class="math inline">\(t\)</span>.</p>
+</details>
+<p>Using Menger’s theorem for directed graphs can be useful for both
+vertex and edge cuts, but it takes some work to obtain. In principle,
+the proof strategy we used for Menger’s theorem still works for directed
+graphs. However, some statements need to be more precise: for example, a
+vertex <span class="math inline">\(x\)</span> should be considered
+“adjacent to <span class="math inline">\(s\)</span>” if there is an arc
+from <span class="math inline">\(s\)</span> to <span
+class="math inline">\(x\)</span>, but it should be considered “adjacent
+to <span class="math inline">\(t\)</span>” if there is an arc from <span
+class="math inline">\(x\)</span> to <span
+class="math inline">\(t\)</span>. The sets <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are defined accordingly.</p>
+<details class="qa">
+<summary>How should we modify the construction of
+the associated bipartite graph <span class="math inline">\(H\)</span> of
+a Kőnig-type graph <span class="math inline">\(G\)</span> when <span
+class="math inline">\(G\)</span> is a directed graph?</summary>
+<p>The graph <span
+class="math inline">\(H\)</span> should remain undirected; however, it
+should only have an edge <span class="math inline">\(xy\)</span> with
+<span class="math inline">\(x \in A\)</span> and <span
+class="math inline">\(y \in B\)</span> if the directed graph <span
+class="math inline">\(G\)</span> has an arc from <span
+class="math inline">\(x\)</span> to <span
+class="math inline">\(y\)</span>.</p>
+</details>
+<p>That’s it for the various versions of Menger’s theorem, but there’s a
+bit more to be said about its extensions.</p>
+<p>First of all, you may feel a bit uncomfortable about the way we’ve
+completely forgotten about the global parameters <span
+class="math inline">\(\kappa(G)\)</span> and <span
+class="math inline">\(\kappa&#39;(G)\)</span>, choosing to focus on
+<span class="math inline">\(\kappa_G(s,t)\)</span> and <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span>. Well, we can now
+return to the global parameters, because for all vertices <span
+class="math inline">\(s,t \in V(G)\)</span>, we have <span
+class="math inline">\(\kappa_G(s,t) \ge \kappa(G)\)</span> and <span
+class="math inline">\(\kappa&#39;_G(s,t) \ge \kappa&#39;(G)\)</span>.
+For instance, we can immediately get the following corollary:</p>
+<div id="cor:global-menger" class="corollary">
+<p><strong>Corollary 27.7</strong>. <em>If <span
+class="math inline">\(G\)</span> is a <span
+class="math inline">\(k\)</span>-connected graph and <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are any two non-adjacent vertices
+in <span class="math inline">\(G\)</span>, then <span
+class="math inline">\(G\)</span> contains a set of <span
+class="math inline">\(k\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths.</em></p>
+</div>
+<p>Given a graph <span class="math inline">\(G\)</span>, a vertex <span
+class="math inline">\(s \in V(G)\)</span>, and a subset <span
+class="math inline">\(T \subseteq V(G)\)</span> with <span
+class="math inline">\(s \notin T\)</span>, we define an <em><span
+class="math inline">\(s-T\)</span> fan</em> in <span
+class="math inline">\(G\)</span> to be a set of paths from <span
+class="math inline">\(s\)</span> to vertices in <span
+class="math inline">\(T\)</span> that share no vertices except <span
+class="math inline">\(s\)</span>. (In particular, their ends in <span
+class="math inline">\(T\)</span> must be distinct.) To be clear, the
+size of an <span class="math inline">\(s-T\)</span> fan is the number of
+paths in the fan.</p>
+<p>The notion of <span class="math inline">\(s-T\)</span> fans was
+introduced by Dirac <span class="citation" data-cites="Dirac52"><a href="../appendix/bibliography.html#ref-Dirac52">[24]</a></span>.
+I suspect that the idea later helped Dirac arrive at the proof of
+Menger’s theorem in this chapter, because <a class="booklink" href="#lemma:a-or-b"
+data-reference-type="ref" data-reference="lemma:a-or-b">Lemma 27.5</a> is all
+about combining an <span class="math inline">\(s-U\)</span> fan and a
+<span class="math inline">\(t-U\)</span> fan to get a set of internally
+disjoint <span class="math inline">\(s-t\)</span> paths. But even before
+that, Dirac proved the following lemma as a consequence of Menger’s
+theorem.</p>
+<div id="lemma:fan" class="lemma">
+<p><strong>Lemma 27.8</strong> (Dirac’s fan lemma). <em>If <span
+class="math inline">\(G\)</span> is a <span
+class="math inline">\(k\)</span>-connected graph, <span
+class="math inline">\(T \subseteq V(G)\)</span>, and <span
+class="math inline">\(s\)</span> is a vertex not in <span
+class="math inline">\(T\)</span>, then <span
+class="math inline">\(G\)</span> contains an <span
+class="math inline">\(s-T\)</span> fan of size <span
+class="math inline">\(\min\{|T|, k\}\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> First, let’s deal with the case <span
+class="math inline">\(|T| \ge k\)</span>, in which case we want to find
+an <span class="math inline">\(s-T\)</span> fan of size <span
+class="math inline">\(k\)</span>. Define a new graph <span
+class="math inline">\(H\)</span> from <span
+class="math inline">\(G\)</span> by adding a new vertex <span
+class="math inline">\(t\)</span> adjacent to every element of <span
+class="math inline">\(T\)</span>.</p>
+<p>First, we prove that <span class="math inline">\(\kappa_H(s,t) \ge
+k\)</span>. Suppose not: suppose that <span
+class="math inline">\(U\)</span> is an <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(H\)</span> with <span class="math inline">\(|U|
+\le k-1\)</span>. Then <span class="math inline">\(|U| &lt;
+|T|\)</span>, so in <span class="math inline">\(H-U\)</span>, there must
+be at least some vertices of <span class="math inline">\(T\)</span>
+left, which are in the same connected component as <span
+class="math inline">\(T\)</span>, and therefore in a different connected
+component from <span class="math inline">\(s\)</span>. This means that
+in <span class="math inline">\(G-U\)</span>, those vertices of <span
+class="math inline">\(T\)</span> are still in a different component from
+<span class="math inline">\(s\)</span>, which makes <span
+class="math inline">\(U\)</span> a vertex cut in <span
+class="math inline">\(G\)</span>. But this contradicts our assumption
+that <span class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-connected.</p>
+<p>By applying Menger’s theorem to <span
+class="math inline">\(H\)</span>, we obtain a set of at least <span
+class="math inline">\(k\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(H\)</span>. By removing vertex <span
+class="math inline">\(t\)</span> from <span
+class="math inline">\(k\)</span> of these paths, what we get is exactly
+an <span class="math inline">\(s-T\)</span> fan in <span
+class="math inline">\(G\)</span> of size <span
+class="math inline">\(k\)</span>.</p>
+<p>If <span class="math inline">\(|T| &lt; k\)</span>, then we first
+replace <span class="math inline">\(T\)</span> by a set <span
+class="math inline">\(T&#39;\)</span> containing <span
+class="math inline">\(T\)</span> of size exactly <span
+class="math inline">\(k\)</span>. (A <span
+class="math inline">\(k\)</span>-connected graph must have at least
+<span class="math inline">\(k+1\)</span> vertices, so this is always
+possible.) If we find an <span class="math inline">\(s-T&#39;\)</span>
+fan in <span class="math inline">\(G\)</span> of size <span
+class="math inline">\(k\)</span>, then it contains a path from <span
+class="math inline">\(s\)</span> to every vertex of <span
+class="math inline">\(T&#39;\)</span>; in particular, to every vertex of
+<span class="math inline">\(T\)</span>. By taking only the paths that go
+to <span class="math inline">\(T\)</span>, we get an <span
+class="math inline">\(s-T\)</span> fan of size <span
+class="math inline">\(|T|\)</span>. ◻</p>
+</div>
+<p>By the way, Dirac’s fan lemma is so commonly used that among graph
+theorists familiar with it, it is often just called the fan lemma. But I
+wanted to disambiguate because I’ve seen this confuse mathematicians
+outside this specific subfield of graph theory: there is also a result
+in combinatorial topology called the Ky Fan lemma. (Here, Fan is a last
+name.)</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="cuts-and-long-cycles">Cuts and long cycles</h2>
+<p>Let’s end this chapter by seeing an application of connectivity and
+of Dirac’s fan lemma to some topics covered earlier in this book. The
+following theorem was proved in 1972 by V<span>á</span>clav
+Chv<span>á</span>tal and Pál Erdős <span class="citation" data-cites="Chvatal72"><a href="../appendix/bibliography.html#ref-Chvatal72">[18]</a></span>, both of whom we’ve met before:</p>
+<div id="thm:chvatal-erdos" class="theorem">
+<p><strong>Theorem 27.9</strong>. <em>If <span
+class="math inline">\(G\)</span> is a graph with at least <span
+class="math inline">\(3\)</span> vertices such that the connectivity
+<span class="math inline">\(\kappa(G)\)</span> is at least the
+independence number <span class="math inline">\(\alpha(G)\)</span>, then
+<span class="math inline">\(G\)</span> is Hamiltonian.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> If <span class="math inline">\(\alpha(G)=1\)</span>,
+then <span class="math inline">\(G\)</span> can’t be missing even a
+single edge between its vertices, in which case it’s definitely
+Hamiltonian; so we will assume <span class="math inline">\(\alpha(G) \ge
+2\)</span> and <span class="math inline">\(\kappa(G) \ge 2\)</span>.
+It’s a good sign that <span class="math inline">\(G\)</span> is <span
+class="math inline">\(2\)</span>-connected; this means that at least it
+has some cycles, by any of the results in <a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a>. This proof will
+proceed by finding longer and longer cycles, until finally getting a
+Hamilton cycle.</p>
+<p>Let <span class="math inline">\(C\)</span> be the longest cycle we’ve
+found so far. If we’re not done with the proof yet, we assume that it is
+not a Hamilton cycle: there is some vertex <span class="math inline">\(y
+\notin V(C)\)</span>. Our goal will be to find a longer cycle in <span
+class="math inline">\(G\)</span>, and to make sure it’s longer, we will
+find a cycle that passes through every vertex in <span
+class="math inline">\(V(C)\)</span> and also passes through <span
+class="math inline">\(y\)</span>.</p>
+<figure class="bookfig" id="fig:chvatal-erdos">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:y-C-fan">
+<img style="width: 24vw; max-width: 192px" src="../images/27-9.png">
+<figcaption>A cycle and a fan</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:vertices-after-fan">
+<img style="width: 25vw; max-width: 200px" src="../images/27-10.png">
+<figcaption>Vertices <span class="math inline">\(x_{i+1}\)</span>, where
+<span class="math inline">\(i\in I\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:fan-to-cycle">
+<img style="width: 25vw; max-width: 200px" src="../images/27-11.png">
+<figcaption>A longer cycle is found</figcaption>
+</figure>
+</div>
+<figcaption>Extending the cycle in <a class="booklink" href="#thm:chvatal-erdos"
+data-reference-type="ref"
+data-reference="thm:chvatal-erdos">Theorem 27.9</a></figcaption>
+</figure>
+<p>Take a <span class="math inline">\(y-V(C)\)</span> fan in <span
+class="math inline">\(G\)</span> with as many paths in it as possible;
+by Dirac’s fan lemma, it has size at least <span
+class="math inline">\(\min\{|C|, \kappa(G)\}\)</span>, but if we’re
+lucky, it might be larger. An example is shown in <a class="booklink"
+href="#fig:y-C-fan" data-reference-type="ref"
+data-reference="fig:y-C-fan">Figure 27.4(a)</a> (with <span
+class="math inline">\(y\)</span> in the center). The definition of a fan
+does not guarantee that the paths it contains do not share any internal
+vertices with <span class="math inline">\(C\)</span>, though I’ve drawn
+the fan in this way. However, we can assume that this is true anyway, by
+stopping every path in the fan as soon as it reaches a vertex of <span
+class="math inline">\(C\)</span>.</p>
+<p>Let <span class="math inline">\((x_0, x_1, \dots, x_{l-1},
+x_0)\)</span> be a walk representing <span
+class="math inline">\(C\)</span>. Choosing this walk representation also
+gives us a direction to follow along <span
+class="math inline">\(C\)</span>. If all we have is the cycle, all we
+can say is that every vertex on the cycle has two neighbors. With the
+walk, we can say that every vertex <span class="math inline">\(x_i \in
+V(C)\)</span> has a vertex <span class="math inline">\(x_{i+1}\)</span>
+that comes after it (taking <span class="math inline">\(x_l =
+x_0\)</span>) and a vertex <span class="math inline">\(x_{i-1}\)</span>
+that comes before it (taking <span class="math inline">\(x_{-1} =
+x_{l-1}\)</span>).</p>
+<p>This is important, because I want to define a set of vertices in an
+usual way. First, let <span class="math inline">\(I \subseteq
+\{0,1,\dots,l-1\}\)</span> be the set of positions in the cycle where
+some path in the <span class="math inline">\(y-V(C)\)</span> fan ends:
+that is, the fan contains a <span class="math inline">\(y - x_i\)</span>
+path whenever <span class="math inline">\(i \in I\)</span>, and not
+otherwise. Now, instead of looking at the vertices in the fan, look at
+the vertices immediately following them on the path: the set <span
+class="math inline">\(\{x_{i+1} : i \in I\}\)</span>. These are marked
+in <a class="booklink" href="#fig:vertices-after-fan" data-reference-type="ref"
+data-reference="fig:vertices-after-fan">Figure 27.4(b)</a>.</p>
+<p>Looking at this set of vertices appears unmotivated at first, but
+it’s a common trick in results about Hamilton cycles, so I want to
+explain it a bit. We will soon be trying to find a cycle that mostly
+consists of the edges shown in <a class="booklink" href="#fig:y-C-fan"
+data-reference-type="ref" data-reference="fig:y-C-fan">Figure 27.4(a)</a>;
+although <span class="math inline">\(G\)</span> has many other edges not
+shown in the diagram, we don’t know much about those edges. In this
+figure, each vertex <span class="math inline">\(x_i\)</span> with <span
+class="math inline">\(i \in I\)</span> has degree <span
+class="math inline">\(3\)</span>, so a cycle through them will use two
+of their neighbors and neglect the third. Sometimes, <span
+class="math inline">\(x_{i-1}\)</span> or <span
+class="math inline">\(x_{i+1}\)</span> might be that neglected neighbor,
+and so we look at it more closely to find some other edge it might
+have!</p>
+<p>In fact, to get a cycle through <span
+class="math inline">\(y\)</span> and every vertex of <span
+class="math inline">\(C\)</span>, it’s enough to find a single edge
+<span class="math inline">\(x_{i+1} x_{j+1}\)</span> where <span
+class="math inline">\(i,j \in I\)</span>. An example of such a cycle is
+shown in <a class="booklink" href="#fig:fan-to-cycle" data-reference-type="ref"
+data-reference="fig:fan-to-cycle">Figure 27.4(c)</a>. More formally, the cycle is
+obtained as follows:</p>
+<ol>
+<li><p>By deleting edges <span class="math inline">\(x_i
+x_{i+1}\)</span> and <span class="math inline">\(x_j x_{j+1}\)</span>
+from <span class="math inline">\(C\)</span>, we break it into two
+pieces: an <span class="math inline">\(x_{i+1} - x_j\)</span> path <span
+class="math inline">\(P\)</span> and an <span class="math inline">\(x_i
+- x_{j+1}\)</span> path <span class="math inline">\(Q\)</span>.
+Together, <span class="math inline">\(V(P) \cup V(Q) =
+V(C)\)</span>.</p></li>
+<li><p>By combining the <span class="math inline">\(y-x_i\)</span> and
+<span class="math inline">\(y-x_j\)</span> paths in the fan, we get an
+<span class="math inline">\(x_i - x_j\)</span> path <span
+class="math inline">\(R\)</span> that passes through <span
+class="math inline">\(y\)</span> and shares none of its internal
+vertices with <span class="math inline">\(P\)</span> or <span
+class="math inline">\(Q\)</span>.</p></li>
+<li><p>The union <span class="math inline">\(P \cup Q \cup R\)</span>
+combines an <span class="math inline">\(x_{i+1} - x_j\)</span> path, an
+<span class="math inline">\(x_j - x_i\)</span> path, and an <span
+class="math inline">\(x_i - x_{j+1}\)</span> path; these paths share no
+vertices apart from <span class="math inline">\(x_i\)</span> and <span
+class="math inline">\(x_j\)</span>. Therefore <span
+class="math inline">\(P \cup Q \cup R\)</span> is an <span
+class="math inline">\(x_{i+1} - x_{j+1}\)</span> path. Adding the edge
+<span class="math inline">\(x_{j+1}x_{i+1}\)</span> gives us the cycle
+we wanted!</p></li>
+</ol>
+<details class="qa">
+<summary>One special case of this might be
+confusing: the case where <span class="math inline">\(j=i+1\)</span>, so
+that the edge <span class="math inline">\(x_{i+1}x_{j+1}\)</span> is
+actually the edge <span class="math inline">\(x_{i+1}x_{j+2}\)</span>
+which is part of the cycle we started with. What do we do in this
+case?</summary>
+<p>In this case, the path <span
+class="math inline">\(R\)</span> we defined is an <span
+class="math inline">\(x_i - x_{i+1}\)</span> path passing through <span
+class="math inline">\(y\)</span> which is internally disjoint from <span
+class="math inline">\(C\)</span>, so it can be inserted into the middle
+of the cycle between <span class="math inline">\(x_i\)</span> and <span
+class="math inline">\(x_{i+1}\)</span> to get a longer cycle. The same
+works if <span class="math inline">\(i=l-1\)</span> and <span
+class="math inline">\(j=0\)</span>.</p>
+</details>
+<p>We’ve almost finished the proof, except for one detail: how do we
+guarantee that an edge <span
+class="math inline">\(x_{i+1}x_{j+1}\)</span> exists? I have to wonder
+if Chvátal and Erdős came up with the proof up until now, and only then
+asked themselves this question, and that’s how they came up with the
+hypotheses of this theorem. After all, we’ve barely used the assumption
+about the independence number of <span class="math inline">\(G\)</span>,
+so far!</p>
+<p>There are two cases. If <span class="math inline">\(|V(C)| \le
+\kappa(G)\)</span>, then Dirac’s fan lemma guarantees a fan of size
+<span class="math inline">\(|V(C)|\)</span>, which includes a path to
+every vertex of <span class="math inline">\(C\)</span>. Therefore every
+edge of the cycle is an edge of the type we’re looking for! For example,
+the edge <span class="math inline">\(x_1x_2\)</span> will work, for
+<span class="math inline">\(i=0\)</span> and <span
+class="math inline">\(j=1\)</span>, because our fan includes an <span
+class="math inline">\(y-x_0\)</span> path and a <span
+class="math inline">\(y-x_1\)</span> path.</p>
+<p>If <span class="math inline">\(|C| &gt; \kappa(G)\)</span>, then
+Dirac’s fan lemma only guarantees a fan of size <span
+class="math inline">\(\kappa(G)\)</span>. At this point, we remember
+that <span class="math inline">\(\kappa(G) \ge \alpha(G)\)</span>. If
+only we had <span class="math inline">\(\kappa(G) &gt;
+\alpha(G)\)</span>, instead! Then we’d know that the set <span
+class="math inline">\(\{x_{i+1} : i \in I\}\)</span> cannot be
+independent, because it has size <span
+class="math inline">\(\kappa(G)\)</span>: it’s bigger than the largest
+independent set.</p>
+<p>But a theorem with <span class="math inline">\(\kappa(G) &gt;
+\alpha(G)\)</span> as a hypothesis would not be the best theorem Chvátal
+and Erdős could prove. We can still finish the proof with the hypothesis
+<span class="math inline">\(\kappa(G) \ge \alpha(G)\)</span>. For this,
+consider the set <span class="math inline">\(\{x_{i+1} : i \in I\} \cup
+\{y\}\)</span>, which has at least <span
+class="math inline">\(\kappa(G)+1\)</span> vertices, and therefore isn’t
+independent. We either get an edge <span
+class="math inline">\(x_{i+1}x_{j+1}\)</span> with <span
+class="math inline">\(i,j \in I\)</span>, which is what we wanted, or an
+edge <span class="math inline">\(x_{i+1}y\)</span> with <span
+class="math inline">\(i \in I\)</span>, which… isn’t what we wanted.</p>
+<details class="qa">
+<summary>Can you think of what to do with the edge
+<span class="math inline">\(x_{i+1}y\)</span>?</summary>
+<p>By combining it with the <span
+class="math inline">\(y - x_i\)</span> path in the fan, we get an <span
+class="math inline">\(x_i - x_{i+1}\)</span> path through <span
+class="math inline">\(y\)</span>, internally disjoint to <span
+class="math inline">\(C\)</span>. This can be inserted into the cycle in
+place of going from <span class="math inline">\(x_i\)</span> to <span
+class="math inline">\(x_{i+1}\)</span>, obtaining a longer cycle.</p>
+</details>
+<p>To sum it up: we started with an arbitrary cycle which was not a
+Hamilton cycle, and were able to make it longer, by incorporating at
+least one additional vertex. We can repeat this to grow the new cycle,
+too, as many times as necessary. The only way this process can end is by
+finding us a Hamilton cycle, proving that <span
+class="math inline">\(G\)</span> is Hamiltonian. ◻</p>
+</div>
+<p>You might wonder if the difference between the hypothesis “<span
+class="math inline">\(\kappa(G) \ge \alpha(G)\)</span>” in <a class="booklink"
+href="#thm:chvatal-erdos" data-reference-type="ref"
+data-reference="thm:chvatal-erdos">Theorem 27.9</a>, and the hypothesis “<span
+class="math inline">\(\kappa(G) &gt; \alpha(G)\)</span>” with which we
+could have ended the proof early, is really all that big. Of course, a
+theorem with the hypothesis <span class="math inline">\(\kappa(G) \ge
+\alpha(G)\)</span> is better, because it applies to more graphs, but is
+it a lot better?</p>
+<p>One point in favor of the slightly-better result is that it’s the
+best result possible: the theorem could not be improved even further, to
+work with the hypothesis <span class="math inline">\(\kappa(G) \ge
+\alpha(G)-1\)</span>. One example showing that this is impossible is the
+Petersen graph: it is <span class="math inline">\(3\)</span>-connected
+(by a practice problem in <a class="booklink" href="../connectivity/connectivity.html">Chapter 26</a>) and has
+independence number <span class="math inline">\(4\)</span> (in the usual
+diagram with two <span class="math inline">\(5\)</span>-cycles, an
+independent set can contain at most two vertices from each cycle).
+However, the Petersen graph is not Hamiltonian (by <a class="booklink" href="../hard/hamilton.html#prop:petersen-not-ham">Proposition 17.1</a>). So
+the hypothesis <span class="math inline">\(\kappa(G) \ge
+\alpha(G)-1\)</span> is not always strong enough to guarantee a Hamilton
+cycle!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>There are <span class="math inline">\(16\)</span> computers in a
+network with the IDs <span class="math display">\[10, 12, 13, 14, 20,
+21, 23, 24, 30, 31, 32, 34, 40, 41, 42, 43\]</span> consisting of <span
+class="math inline">\(2\)</span>-digit numbers with digits <span
+class="math inline">\(0\)</span> through <span
+class="math inline">\(4\)</span>, not both the same. Two computers whose
+IDs have the same first digit are directly connected. Additionally, two
+computers whose IDs have the same two digits in a different order (such
+as <span class="math inline">\(24\)</span> and <span
+class="math inline">\(42\)</span>) have two direct connections between
+them, one serving as a backup in case the other fails.</p>
+<p>Computers with no direct connection can still communicate by relaying
+messages through a sequence of directly connected computers.</p>
+<ol type="a">
+<li><p>You are at computer <span class="math inline">\(12\)</span> and
+your friend is at computer <span class="math inline">\(34\)</span>. How
+many intermediate computers, at minimum, need to fail (and stop relaying
+messages) before you can no longer communicate with your
+friend?</p></li>
+<li><p>How many connections between computers would need to fail before
+you can no longer communicate with your friend?</p></li>
+</ol>
+<p>Justify both answers by an example, as well as a set of paths
+demonstrating that the example is the minimum possible.</p></li>
+<li><p>Prove that the skeleton graph of the icosahedron (shown below) is <span class="math inline">\(5\)</span>-connected by finding a set of <span class="math inline">\(5\)</span> internally disjoint <span class="math inline">\(s-t\)</span> paths in two cases: (a) when the distance <span class="math inline">\(d(s,t)\)</span> is <span class="math inline">\(2\)</span>, and (b) when the distance <span class="math inline">\(d(s,t)\)</span> is <span class="math inline">\(3\)</span>.</p>
+<div class="minifig">
+<img style="width: 16vw; max-width: 128px" src="../images/27-12.png">
+</div>
+<p>Why is the graph not <span
+class="math inline">\(6\)</span>-connected?</p></li>
+<li><p>Prove that the hypothesis of <a class="booklink" href="#thm:chvatal-erdos"
+data-reference-type="ref" data-reference="thm:chvatal-erdos">Theorem 27.9</a> is
+the best possible hypothesis for all values of <span
+class="math inline">\(\kappa(G)\)</span>. That is, for all <span
+class="math inline">\(k\ge 1\)</span>, find a graph <span
+class="math inline">\(G\)</span> with <span
+class="math inline">\(\kappa(G) = k\)</span> and <span
+class="math inline">\(\alpha(G) = k+1\)</span> which is not
+Hamiltonian.</p></li>
+<li><p>Prove Menger’s theorem using <a class="booklink" href="#lemma:s-x-t-paths"
+data-reference-type="ref" data-reference="lemma:s-x-t-paths">Lemma 27.3</a>,
+<a class="booklink" href="#lemma:vertex-in-cut" data-reference-type="ref"
+data-reference="lemma:vertex-in-cut">Lemma 27.4</a>, and <a class="booklink"
+href="#lemma:a-or-b" data-reference-type="ref"
+data-reference="lemma:a-or-b">Lemma 27.5</a>, and Hall’s theorem (<a class="booklink" href="../matchings/hall.html#thm:hall">Theorem 15.1</a>), but without using Kőnig’s
+theorem.</p></li>
+<li><p>Many of the results about <span
+class="math inline">\(2\)</span>-connected graphs in <a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a> can now be
+obtained much more easily using the results in this chapter.</p>
+<ol type="a">
+<li><p>Prove <a class="booklink" href="../connectivity/cut-vertices.html#thm:common-cycle">Theorem 25.1</a> that any two
+vertices in a <span class="math inline">\(2\)</span>-connected graph lie
+on a common cycle, by using <a class="booklink" href="#cor:global-menger"
+data-reference-type="ref"
+data-reference="cor:global-menger">Corollary 27.7</a>.</p></li>
+<li><p>Prove <a class="booklink" href="../connectivity/cut-vertices.html#lemma:path-through-x">Lemma 25.7</a> that
+for any three vertices <span class="math inline">\(u,v,x\)</span> in a
+<span class="math inline">\(2\)</span>-connected graph, there is a <span
+class="math inline">\(u-v\)</span> path that passes through <span
+class="math inline">\(x\)</span>, by using Dirac’s fan lemma.</p></li>
+</ol></li>
+<li><p>Prove that if <span class="math inline">\(G\)</span> is <span
+class="math inline">\(3\)</span>-connected, then for any three vertices,
+<span class="math inline">\(G\)</span> contains a cycle that passes
+through all of them.</p>
+<p>More generally, it is true that if <span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-connected, then for any <span
+class="math inline">\(k\)</span> vertices, <span
+class="math inline">\(G\)</span> contains a cycle through all <span
+class="math inline">\(k\)</span> of them (in some order); this was the
+theorem that Dirac invented his fan lemma to prove. If you’re brave, try
+proving this by induction on <span
+class="math inline">\(k\)</span>.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>In the vertex version, we must assume that the vertices
+<span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are not adjacent, or else there is no
+<span class="math inline">\(s-t\)</span> cut at all. This will be a
+recurring assumption for a large part of this chapter.<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 27</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="connectivity.html">&larr; Previous</a></li>
+  <li><a href="flows.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

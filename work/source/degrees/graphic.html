@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Graphic Sequences - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 6;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Graphic Sequences</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part II</a></li>
+  <li>Chapter 6</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="regular.html">&larr; Previous</a></li>
+  <li><a href="multigraphs.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Most graph theory textbooks present the graphic sequence algorithm
+differently, by working with numerical sequences rather than directly
+with graphs. In my opinion, that makes the problem harder as well as
+more boring. This leaves much less class time for discussing edge swaps
+and the ideas in the proof of the Havel–Hakimi theorem (<a class="booklink"
+href="#thm:havel-hakimi" data-reference-type="ref"
+data-reference="thm:havel-hakimi">Theorem 6.2</a>).</p>
+<p>I think that <a class="booklink" href="#problem:100-person-party"
+data-reference-type="ref"
+data-reference="problem:100-person-party">Problem 6.1</a> and its solution for
+<span class="math inline">\(8\)</span> people is a good way to motivate
+the graphic sequence algorithm. The proof of <a class="booklink"
+href="#prop:n-person-party" data-reference-type="ref"
+data-reference="prop:n-person-party">Proposition 6.1</a> could be skipped in a graph
+theory course covering this material, but I felt that I had to include
+it to avoid leaving the problem without a solution.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="an-unusual-party">An unusual party</h2>
+<p>Let me tell you a story.<a href="#fn1" class="footnote-ref"
+id="fnref1" role="doc-noteref"><sup>1</sup></a> One time, I was at a
+very large party—there were <span class="math inline">\(100\)</span>
+people there! Not everybody knew each other, of course. In fact, each
+person at the party knew a different number of people. In addition,
+I—</p>
+<p>“—That can’t be right!” you interrupt. “You’re saying that the graph
+which represents who knew each other at the party had the degree
+sequence <span class="math inline">\(99, 98, 97, \dots, 2, 1,
+0\)</span>? But that’s not a graphic sequence!”</p>
+<details class="qa">
+<summary>Why isn’t this sequence graphic?</summary>
+<p>The vertex of degree <span
+class="math inline">\(99\)</span> is adjacent to every other vertex, but
+the vertex of degree <span class="math inline">\(0\)</span> is adjacent
+to none of the other vertices, and these facts contradict each
+other.</p>
+</details>
+<p>Oh, sorry. My mistake. Let me try again.</p>
+<div id="problem:100-person-party" class="problem">
+<p><strong>Problem 6.1</strong>. <em>One time, I was at a very large
+party—there were <span class="math inline">\(100\)</span> people there!
+Not everybody knew each other, of course. In fact, each person at the
+party knew a different number of people, with one exception: I
+personally knew the same number of people as another guest, named Masha.
+In addition, I can promise you that everyone at this party knew at least
+one other person.</em></p>
+<p><em>Now, given this information, can you tell me how many people I
+knew at the party? Also, can you tell me whether Masha and I knew each
+other?</em></p>
+</div>
+<p>Before we solve this problem, let’s consider a smaller case: an <span
+class="math inline">\(8\)</span>-person party and its graph of who knows
+whom. In this graph, the vertex degrees are <span
+class="math inline">\(7, 6, 5, 4, 3, 2, 1\)</span>, but with one of
+these duplicated. We can’t duplicate an odd number, because then the sum
+of degrees would be odd, in violation of <a class="booklink" href="../beginning/degrees.html#cor:odd-vertices">Corollary 4.2</a> to the
+handshake lemma. So we must duplicate the <span
+class="math inline">\(6\)</span>, the <span
+class="math inline">\(4\)</span>, or the <span
+class="math inline">\(2\)</span>. I can tell you the correct option:
+duplicating the <span class="math inline">\(4\)</span> is the only
+choice that will work.</p>
+<p>If the degree sequence is <span class="math inline">\(7, 6, 5, 4, 4,
+3, 2, 1\)</span>, can we reconstruct the graph? Let me show you a way to
+think about it with the aid of a diagram. In <a class="booklink"
+href="#fig:party-start" data-reference-type="ref"
+data-reference="fig:party-start">Figure 6.1(a)</a>, I have drawn vertices <span
+class="math inline">\(1\)</span> through <span
+class="math inline">\(8\)</span>, each with an extra label: the degree
+that the vertex wants to have. As we work on filling in the graph, we
+will update these labels to show the remaining number of incident edges
+that the vertex wants, but doesn’t have yet.</p>
+<figure class="bookfig" id="fig:party-graph">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:party-start">
+<img style="width: 20vw; max-width: 160px" src="../images/6-1.png">
+<figcaption>The initial problem</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:party-step-1">
+<img style="width: 20vw; max-width: 160px" src="../images/6-2.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:party-step-2">
+<img style="width: 20vw; max-width: 160px" src="../images/6-3.png">
+<figcaption>Step 2</figcaption>
+</figure>
+</div>
+<div class="subfigures">
+<figure class="booksubfig" id="fig:party-step-3">
+<img style="width: 20vw; max-width: 160px" src="../images/6-4.png">
+<figcaption>Step 3</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:party-end">
+<img style="width: 20vw; max-width: 160px" src="../images/6-5.png">
+<figcaption>Step 4</figcaption>
+</figure>
+</div>
+<figcaption>Reconstructing the <span
+class="math inline">\(8\)</span>-person party</figcaption>
+</figure>
+<p>For one of these vertices, we can immediately assign the neighbors.
+Vertex 1 needs to be adjacent to every other vertex, so we can draw all
+of those edges, as shown in <a class="booklink" href="#fig:party-step-1"
+data-reference-type="ref" data-reference="fig:party-step-1">Figure 6.1(b)</a>.
+This reduces the label on vertex 1 by <span
+class="math inline">\(7\)</span> (we’ve given it <span
+class="math inline">\(7\)</span> more incident edges), and the label on
+each other vertex by <span class="math inline">\(1\)</span> (we’ve given
+each of them <span class="math inline">\(1\)</span> incident edge). It’s
+important to point out that vertex <span
+class="math inline">\(1\)</span> and <span
+class="math inline">\(8\)</span> now want <span
+class="math inline">\(0\)</span> more edges, so they will not be used
+again.</p>
+<p>We can continue. Vertex 2 needs <span
+class="math inline">\(5\)</span> more edges, and there are only <span
+class="math inline">\(5\)</span> other vertices that can accept edges,
+so it must be adjacent to all of them! We add all of those edges in
+<a class="booklink" href="#fig:party-step-2" data-reference-type="ref"
+data-reference="fig:party-step-2">Figure 6.1(c)</a>. Updating the label on each
+vertex, we see that vertices 2 and 7 are also satisfied.</p>
+<p>Two more steps solve the problem entirely. When we process vertex
+<span class="math inline">\(3\)</span> in <a class="booklink"
+href="#fig:party-step-2" data-reference-type="ref"
+data-reference="fig:party-step-2">Figure 6.1(c)</a>, we arrive at the diagram in
+<a class="booklink" href="#fig:party-step-3" data-reference-type="ref"
+data-reference="fig:party-step-3">Figure 6.1(d)</a>. At that point, we only have
+two vertices left to deal with: vertices <span
+class="math inline">\(4\)</span> and <span
+class="math inline">\(5\)</span>. Each one wants <span
+class="math inline">\(1\)</span> more neighbor, so we make them
+adjacent, arriving at the diagram in <a class="booklink" href="#fig:party-end"
+data-reference-type="ref" data-reference="fig:party-end">Figure 6.1(e)</a>. Now we
+know all the edges of the graph.</p>
+<p>We will return to the ideas in this solution very soon. For now, let
+me make one more observation. In <a class="booklink" href="#fig:party-step-1"
+data-reference-type="ref" data-reference="fig:party-step-1">Figure 6.1(b)</a>,
+there are <span class="math inline">\(6\)</span> vertices left to deal
+with (vertices <span class="math inline">\(2\)</span> through <span
+class="math inline">\(7\)</span>), and they demand <span
+class="math inline">\(5, 4, 3, 3, 2, 1\)</span> additional edges
+respectively. This is a <span class="math inline">\(6\)</span>-vertex
+version of the same problem, which suggests a solution to <a class="booklink"
+href="#problem:100-person-party" data-reference-type="ref"
+data-reference="problem:100-person-party">Problem 6.1</a> by induction.</p>
+<div id="prop:n-person-party" class="prop">
+<p><strong>Proposition 6.1</strong>. <em>For all <span
+class="math inline">\(n\ge 1\)</span>, up to isomorphism, there is a
+unique <span class="math inline">\(2n\)</span>-vertex graph which
+contains a vertex of every degree <span class="math inline">\(1, 2,
+\dots, 2n-1\)</span>. In that graph, there are two vertices of
+degree <span class="math inline">\(n\)</span>, and they are
+adjacent.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We induct on <span class="math inline">\(n\)</span>.
+When <span class="math inline">\(n=1\)</span>, the graph we are looking
+for is a graph with <span class="math inline">\(2\)</span> vertices, at
+least one of which has degree <span class="math inline">\(1\)</span>.
+There must be an edge between the <span class="math inline">\(2\)</span>
+vertices, and this already describes the graph uniquely. In this graph,
+there are two vertices of degree <span class="math inline">\(1\)</span>,
+and they are adjacent, completing the base case.</p>
+<p>Next, for some <span class="math inline">\(n&gt;1\)</span>, assume
+that the previous case of the proposition holds. That is, there is a
+unique <span class="math inline">\(2(n-1)\)</span>-vertex graph <span
+class="math inline">\(G\)</span> which contains a vertex of degree <span
+class="math inline">\(1, 2, \dots, 2n-3\)</span>. In <span
+class="math inline">\(G\)</span>, there are two vertices of degree <span
+class="math inline">\(n-1\)</span>, and they are adjacent.</p>
+<p>Mimicking the way in which the <span
+class="math inline">\(6\)</span>-person party sits inside the <span
+class="math inline">\(8\)</span>-person party in <a class="booklink"
+href="#fig:party-step-1" data-reference-type="ref"
+data-reference="fig:party-step-1">Figure 6.1(b)</a>, we extend <span
+class="math inline">\(G\)</span> to a <span
+class="math inline">\(2n\)</span>-vertex graph <span
+class="math inline">\(H\)</span> by adding two vertices <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>; we make <span
+class="math inline">\(x\)</span> adjacent to <span
+class="math inline">\(y\)</span> and to all vertices of <span
+class="math inline">\(G\)</span>, and we make <span
+class="math inline">\(y\)</span> adjacent only <span
+class="math inline">\(x\)</span>. Here, <span
+class="math inline">\(\deg_{H}(x) = 2n-1\)</span> and <span
+class="math inline">\(\deg_{H}(y)=1\)</span>; for all vertices <span
+class="math inline">\(z \in V(G)\)</span>, we have <span
+class="math inline">\(\deg_H(z) = \deg_G(z) + 1\)</span> (because we
+added the edge <span class="math inline">\(xz\)</span>) and so the
+vertices of <span class="math inline">\(G\)</span> fill in the degrees
+<span class="math inline">\(2, 3, \dots, 2n-2\)</span>. The two vertices
+of degree <span class="math inline">\(n-1\)</span> in <span
+class="math inline">\(G\)</span> become vertices of degree <span
+class="math inline">\(n\)</span> in <span
+class="math inline">\(H\)</span>, and they are adjacent.</p>
+<p>This proves that the situation in <a class="booklink"
+href="#prop:n-person-party" data-reference-type="ref"
+data-reference="prop:n-person-party">Proposition 6.1</a> is possible, but not that
+it is unique. To prove it is unique, let <span
+class="math inline">\(H&#39;\)</span> be any <span
+class="math inline">\(2n\)</span>-vertex graph that satisfies the
+conditions. Let <span class="math inline">\(x\)</span> be a vertex of
+degree <span class="math inline">\(2n-1\)</span> in <span
+class="math inline">\(H&#39;\)</span>, and let <span
+class="math inline">\(y\)</span> be a vertex of degree <span
+class="math inline">\(1\)</span> in <span
+class="math inline">\(H&#39;\)</span>. Then <span
+class="math inline">\(x\)</span> must be adjacent to all other vertices
+(including <span class="math inline">\(y\)</span>), which means <span
+class="math inline">\(y\)</span> is only adjacent to <span
+class="math inline">\(x\)</span>. Let <span class="math inline">\(G&#39;
+= H&#39; - x - y\)</span>; then in <span
+class="math inline">\(G&#39;\)</span>, every degree <span
+class="math inline">\(k\)</span> between <span
+class="math inline">\(1\)</span> and <span
+class="math inline">\(2n-3\)</span> is present, because degree <span
+class="math inline">\(k+1\)</span> is present in <span
+class="math inline">\(H\)</span> on a vertex that’s neither <span
+class="math inline">\(x\)</span> nor <span
+class="math inline">\(y\)</span>. Since <span
+class="math inline">\(G&#39;\)</span> satisfies the conditions in the
+proposition, it must be isomorphic to the graph <span
+class="math inline">\(G\)</span> in the previous paragraph, which forces
+<span class="math inline">\(H&#39;\)</span> to be isomorphic to the
+graph <span class="math inline">\(H\)</span> in the previous
+paragraph.</p>
+<details class="qa">
+<summary>How do we know every isomorphism between
+<span class="math inline">\(G\)</span> and <span
+class="math inline">\(G&#39;\)</span> extends to an isomorphism between
+<span class="math inline">\(H\)</span> and <span
+class="math inline">\(H&#39;\)</span>?</summary>
+<p>To extend an isomorphism <span
+class="math inline">\(\varphi\colon V(G) \to V(G&#39;)\)</span>, just
+define <span class="math inline">\(\varphi(x)=x\)</span> and <span
+class="math inline">\(\varphi(y)=y\)</span>. Since in both <span
+class="math inline">\(H\)</span> and <span
+class="math inline">\(H&#39;\)</span>, <span
+class="math inline">\(x\)</span> is adjacent to every vertex and <span
+class="math inline">\(y\)</span> is adjacent only to <span
+class="math inline">\(x\)</span>, the extended <span
+class="math inline">\(\varphi\)</span> is guaranteed to preserve the
+edges out of <span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>.</p>
+</details>
+<p>This proves uniqueness, which completes the induction step; by
+induction, the graph exists and is unique up to isomorphism for all
+<span class="math inline">\(n\)</span>. ◻</p>
+</div>
+<p>In particular, the answer to <a class="booklink"
+href="#problem:100-person-party" data-reference-type="ref"
+data-reference="problem:100-person-party">Problem 6.1</a> (the <span
+class="math inline">\(n=50\)</span> case of <a class="booklink"
+href="#prop:n-person-party" data-reference-type="ref"
+data-reference="prop:n-person-party">Proposition 6.1</a>) is that Masha and I both
+knew <span class="math inline">\(50\)</span> people at the party, and we
+did know each other.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="a-graphic-sequence-algorithm">A graphic sequence algorithm</h2>
+<p>The reconstruction in <a class="booklink" href="#fig:party-graph"
+data-reference-type="ref" data-reference="fig:party-graph">Figure 6.1</a> is
+only possible for very special degree sequences. Our decision at each
+step was forced, and the reason it was forced is the uniqueness result
+in <a class="booklink" href="#prop:n-person-party" data-reference-type="ref"
+data-reference="prop:n-person-party">Proposition 6.1</a>. Most degree sequences do
+not have a corresponding uniqueness result, in which case, life is more
+complicated.</p>
+<p>What do we do if we’re faced with a diagram like one of the ones in
+<a class="booklink" href="#fig:party-graph" data-reference-type="ref"
+data-reference="fig:party-graph">Figure 6.1</a>, but there are no forced
+deductions to make? It turns out that there’s still something we can do.
+It will feel like making a lucky guess. Later in this chapter, in
+<a class="booklink" href="#thm:havel-hakimi" data-reference-type="ref"
+data-reference="thm:havel-hakimi">Theorem 6.2</a>, we will prove that the guess
+is always justified, at least in one sense. Before we do that, though,
+let me explain the guess and why it is at least reasonable.</p>
+<p>My reasoning is this: in <a class="booklink" href="#fig:party-graph"
+data-reference-type="ref" data-reference="fig:party-graph">Figure 6.1</a>, we
+were always living life on the edge. The highest-degree vertex always
+just barely had enough edges we could place, and that’s why the result
+was unique. We would like our graphs to be as little like that,
+actually: we want to avoid having vertices which need many edges. We
+also want to avoid creating too many inactive vertices (which don’t need
+any more edges) too quickly.</p>
+<p>Putting these together, which vertex should we deal with next, at
+each step? It should be the vertex which is most in danger: the vertex
+with the highest remaining degree. Which neighbors should we give it, if
+we have the choice? It should be the other vertices with the highest
+remaining degree—this ensures those vertices need fewer edges later, and
+also avoids creating inactive vertices too early.</p>
+<p>Now, let me present an algorithm which makes all these ideas formal
+and precise.</p>
+<p>Given a sequence of nonnegative integers <span
+class="math inline">\(d_1, d_2, \dots, d_n\)</span>, our goal is to test
+if the sequence is graphic, and if it is, to construct a graph whose
+degree sequence is <span class="math inline">\(d_1, d_2, \dots,
+d_n\)</span>. We begin our construction with a graph <span
+class="math inline">\(G\)</span> that has vertex set <span
+class="math inline">\(V(G) = \{1, 2, \dots, n\}\)</span> and edge set
+<span class="math inline">\(E(G) = \varnothing\)</span>: no edges to
+start with. We will add edges to <span class="math inline">\(G\)</span>
+as we go.</p>
+<p>For all <span class="math inline">\(i=1, \dots, n\)</span>, we intend
+for vertex <span class="math inline">\(i\)</span> to have degree <span
+class="math inline">\(d_i\)</span> at the end. We give vertex <span
+class="math inline">\(i\)</span> a <em>demand</em> representing how many
+more edges it needs to meet this goal. Initially, we set its demand
+equal to <span class="math inline">\(d_i\)</span>, but we will update
+the demand of <span class="math inline">\(i\)</span> over the course of
+the algorithm. We will call a vertex <em>active</em> if its demand is
+positive, and <em>inactive</em> if its demand is <span
+class="math inline">\(0\)</span>. In diagrams, I will give each vertex
+an extra label showing its demand.</p>
+<p>We repeat the algorithm below for as long as any active vertices
+remain. In each iteration, we perform the following steps:</p>
+<ol>
+<li><p>Pick a vertex <span class="math inline">\(x\)</span> with the
+highest possible demand, breaking ties arbitrarily; let <span
+class="math inline">\(k\)</span> be the demand of <span
+class="math inline">\(x\)</span>.</p></li>
+<li><p>If there are fewer than <span class="math inline">\(k\)</span>
+active vertices other than <span class="math inline">\(x\)</span>, stop
+and declare that the sequence is not graphic: we have failed to
+construct a graph with this sequence.</p></li>
+<li><p>Otherwise, let <span class="math inline">\(S\)</span> be a set of
+<span class="math inline">\(k\)</span> active vertices, other than <span
+class="math inline">\(x\)</span>, whose demand is as high as possible
+(again, breaking ties arbitrarily).</p></li>
+<li><p>Add the <span class="math inline">\(k\)</span> edges <span
+class="math inline">\(xy\)</span> for all <span class="math inline">\(y
+\in S\)</span> to the graph <span class="math inline">\(G\)</span>. Set
+the demand of <span class="math inline">\(x\)</span> to <span
+class="math inline">\(0\)</span> (making it inactive) and decrease the
+demand of each vertex <span class="math inline">\(y \in S\)</span> by
+<span class="math inline">\(1\)</span>.</p></li>
+</ol>
+<p>Once no more active vertices remain, we stop.</p>
+<details class="qa">
+<summary>What is the maximum number of iterations
+we will need?</summary>
+<p>Since at least one vertex becomes inactive
+at each step, we can be be certain to stop after <span
+class="math inline">\(n\)</span> iterations (in an <span
+class="math inline">\(n\)</span>-vertex graph), though we may stop
+sooner.</p>
+</details>
+<details class="qa">
+<summary>How do we know that when we construct a
+graph at the end, it has the right degree sequence?</summary>
+<p>At each step, the degree of each vertex
+increases by the same amount that its demand decreases. Since the demand
+of vertex <span class="math inline">\(i\)</span> decreases from <span
+class="math inline">\(d_i\)</span> to <span
+class="math inline">\(0\)</span> by the end, its degree must have
+increased from <span class="math inline">\(0\)</span> to <span
+class="math inline">\(d_i\)</span>: the value we wanted.</p>
+</details>
+<p>Let me show you two examples of this algorithm in action. After those
+examples, it will be more clear what we do and do not need to prove in
+order to be certain that the algorithm works.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="two-examples">Two examples</h2>
+<p>First, let’s use the algorithm in the previous section to find a
+graph with the degree sequence <span class="math inline">\(4, 4, 3, 3,
+2, 1, 1, 0\)</span>. (If you have a good memory, you can be certain that
+at least one such graph exists, because we saw such a graph in
+<a class="booklink" href="../beginning/degrees.html">Chapter 4</a>.)</p>
+<figure class="bookfig" id="fig:havel-hakimi-example-1">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hh-example-1-start">
+<img style="width: 20vw; max-width: 160px" src="../images/6-6.png">
+<figcaption>The initial problem</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hh-example-1-step-1">
+<img style="width: 20vw; max-width: 160px" src="../images/6-7.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hh-example-1-step-2">
+<img style="width: 20vw; max-width: 160px" src="../images/6-8.png">
+<figcaption>Step 2</figcaption>
+</figure>
+</div>
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hh-example-1-step-3">
+<img style="width: 20vw; max-width: 160px" src="../images/6-9.png">
+<figcaption>Step 3</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hh-example-1-end">
+<img style="width: 20vw; max-width: 160px" src="../images/6-10.png">
+<figcaption>Step 4</figcaption>
+</figure>
+</div>
+<figcaption>Finding a graph with degree sequence <span
+class="math inline">\(4, 4, 3, 3, 2, 1, 1, 0\)</span></figcaption>
+</figure>
+<p>We begin with a graph with no edges in which the demand of each
+vertex is equal to the degree we want it to have, as shown in <a class="booklink"
+href="#fig:hh-example-1-start" data-reference-type="ref"
+data-reference="fig:hh-example-1-start">Figure 6.2(a)</a>. (Vertex <span
+class="math inline">\(8\)</span> starts out inactive; it does not affect
+the problem in any way.)</p>
+<p>We begin one of the vertices with demand <span
+class="math inline">\(4\)</span> (I choose <span
+class="math inline">\(1\)</span>, though it is also possible to choose
+<span class="math inline">\(2\)</span>) and add edges to the <span
+class="math inline">\(4\)</span> other vertices with the highest demands
+(vertices <span class="math inline">\(2\)</span>, <span
+class="math inline">\(3\)</span>, <span
+class="math inline">\(4\)</span>, and <span
+class="math inline">\(5\)</span>). The result is <a class="booklink"
+href="#fig:hh-example-1-step-1" data-reference-type="ref"
+data-reference="fig:hh-example-1-step-1">Figure 6.2(b)</a>, with one fewer active
+vertex.</p>
+<p>Our next choice is unique: vertex <span
+class="math inline">\(2\)</span>, with demand <span
+class="math inline">\(3\)</span>. The vertices that will become its
+remaining neighbors must include vertices <span
+class="math inline">\(3\)</span> and <span
+class="math inline">\(4\)</span> (with demand <span
+class="math inline">\(2\)</span>), as well as one of the vertices with
+demand <span class="math inline">\(1\)</span>; we arbitrarily choose it
+to be vertex <span class="math inline">\(5\)</span>. Adding the edges
+between these vertices and decreasing demand accordingly, we obtain
+<a class="booklink" href="#fig:hh-example-1-step-2" data-reference-type="ref"
+data-reference="fig:hh-example-1-step-2">Figure 6.2(c)</a>.</p>
+<p>Here, all four remaining vertices are tied for highest demand: their
+demands are all <span class="math inline">\(1\)</span>. Our next step
+will be to draw an edge between two of its vertices, and any of the ways
+to do that are fine. In <a class="booklink" href="#fig:hh-example-1-step-3"
+data-reference-type="ref"
+data-reference="fig:hh-example-1-step-3">Figure 6.2(d)</a>, we add edge <span
+class="math inline">\(36\)</span>, leaving only two active vertices, and
+in <a class="booklink" href="#fig:hh-example-1-end" data-reference-type="ref"
+data-reference="fig:hh-example-1-end">Figure 6.2(e)</a>, we add edge <span
+class="math inline">\(47\)</span> and finish the problem. We can check
+our answer by checking that the label on each vertex in <a class="booklink"
+href="#fig:hh-example-1-start" data-reference-type="ref"
+data-reference="fig:hh-example-1-start">Figure 6.2(a)</a> is equal to the degree
+it has in <a class="booklink" href="#fig:hh-example-1-end"
+data-reference-type="ref"
+data-reference="fig:hh-example-1-end">Figure 6.2(e)</a>.</p>
+<p>In this example, the sequence we started with was graphic; let’s
+consider an example where the sequence we start with is not graphic. I
+will use the sequence <span class="math inline">\(5, 5, 5, 2, 2, 1, 1,
+1\)</span>.</p>
+<figure class="bookfig" id="fig:havel-hakimi-example-2">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hh-example-2-start">
+<img style="width: 20vw; max-width: 160px" src="../images/6-11.png">
+<figcaption>The initial problem</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hh-example-2-step-1">
+<img style="width: 20vw; max-width: 160px" src="../images/6-12.png">
+<figcaption>Step 1</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hh-example-2-step-2">
+<img style="width: 20vw; max-width: 160px" src="../images/6-13.png">
+<figcaption>Step 2</figcaption>
+</figure>
+</div>
+<figcaption>Trying to find a graph with degree sequence <span
+class="math inline">\(5, 5, 5, 2, 2, 1, 1, 1\)</span></figcaption>
+</figure>
+<p>The first step, going from <a class="booklink" href="#fig:hh-example-2-start"
+data-reference-type="ref"
+data-reference="fig:hh-example-2-start">Figure 6.3(a)</a> to <a class="booklink"
+href="#fig:hh-example-2-step-1" data-reference-type="ref"
+data-reference="fig:hh-example-2-step-1">Figure 6.3(b)</a>, is completely normal.
+We pick vertex <span class="math inline">\(1\)</span> (we could also
+have picked vertex <span class="math inline">\(2\)</span> or <span
+class="math inline">\(3\)</span>, since all of them have demand <span
+class="math inline">\(5\)</span>) and join it to vertices <span
+class="math inline">\(2\)</span> through <span
+class="math inline">\(6\)</span> (the <span
+class="math inline">\(5\)</span> vertices with the highest demands).
+Vertices <span class="math inline">\(1\)</span> and <span
+class="math inline">\(6\)</span> become inactive at this step.</p>
+<p>Next, we pick one of the vertices with demand <span
+class="math inline">\(4\)</span>: say, vertex <span
+class="math inline">\(2\)</span>. We draw <span
+class="math inline">\(4\)</span> edges, one of which must go to <span
+class="math inline">\(3\)</span>, and the rest must go to vertices with
+demand <span class="math inline">\(1\)</span>. There are several ways to
+draw the edges, but all of them have a similar result to what is shown
+in <a class="booklink" href="#fig:hh-example-2-step-2" data-reference-type="ref"
+data-reference="fig:hh-example-2-step-2">Figure 6.3(c)</a>. Almost all of the
+vertices have become inactive.</p>
+<p>We can no longer proceed! In <a class="booklink"
+href="#fig:hh-example-2-step-2" data-reference-type="ref"
+data-reference="fig:hh-example-2-step-2">Figure 6.3(c)</a>, vertex <span
+class="math inline">\(3\)</span> has demand <span
+class="math inline">\(3\)</span>, but we do not have <span
+class="math inline">\(3\)</span> other active vertices to connect to. So
+we declare that the sequence <span class="math inline">\(5, 5, 5, 2, 2,
+1, 1, 1\)</span> is not graphic, and give up.</p>
+<p>Now, where in this process do we need additional proof?</p>
+<p>Nothing more is needed with the first example. In principle, once we
+have a graph with the right degree sequence, we don’t care if we got it
+by a valid algorithm, or an invalid algorithm, or if it came to us in a
+dream: we have the answer, and we can check it! But we are in even
+better shape than that: we’ve already shown that if the graphic sequence
+algorithm produces a graph, then the graph it produces is guaranteed to
+have the right degree sequence.</p>
+<p>The second example is iffier. A critic might complain that what we’re
+doing is similar to taking a crossword, writing in a few random words
+without looking at the clues, then pointing to one of the crossing
+entries and saying, “There’s no word with the letters Q, X, blank, O. So
+there must be a mistake in the crossword.” Sure, there could be a
+mistake. But maybe we just made the wrong guesses?</p>
+<p>For the specific degree sequence <span class="math inline">\(5, 5, 5,
+2, 2, 1, 1, 1\)</span>, we could backtrack and see that if we had made
+different choices, we’d be equally stuck. However, we don’t want a
+backtracking algorithm; for a longer degree sequence, that would be too
+tedious. What we want is an argument that justifies the specific choices
+our algorithm makes.</p>
+<p>But what is it that we want? We don’t need to prove that a graph with
+such a degree sequence must have the edges that we guessed. There could
+be multiple solutions, after all! What we need to prove is that whenever
+solutions exist, our guess doesn’t eliminate them all: that at least one
+of the solutions has the structure that the graphic sequence algorithm
+expects.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="the-havelhakimi-theorem">The Havel–Hakimi theorem</h2>
+<p>The result we need to prove is known as the Havel–Hakimi theorem:
+named after Václav Havel, who proved it in 1955 <span class="citation" data-cites="Havel55"><a href="../appendix/bibliography.html#ref-Havel55">[53]</a></span>, and S. L. Hakimi, who rediscovered the
+corresponding algorithm for testing if a sequence is graphic
+in 1962 <span class="citation" data-cites="Hakimi62"><a href="../appendix/bibliography.html#ref-Hakimi62">[47]</a></span>. Before we
+prove it, we will restate it in a different way, closer to how it was
+presented by Havel.</p>
+<div id="thm:havel-hakimi" class="theorem">
+<p><strong>Theorem 6.2</strong> (Havel–Hakimi theorem). <em>Let <span
+class="math inline">\(G\)</span> be a graph with vertex set <span
+class="math inline">\(V(G) = \{1, 2, \dots, n\}\)</span> such that <span
+class="math inline">\(\deg(1) \ge \deg(2) \ge \dots \ge
+\deg(n)\)</span>. Let <span class="math inline">\(k = \deg(1)\)</span>
+and let <span class="math inline">\(S = \{2, 3, \dots,
+k+1\}\)</span>.</em></p>
+<p><em>Then there is a graph <span class="math inline">\(H\)</span> with
+<span class="math inline">\(V(G) = V(H)\)</span> and with <span
+class="math inline">\(\deg_G(x) = \deg_H(x)\)</span> for all <span
+class="math inline">\(x\)</span> such that the neighbors of vertex <span
+class="math inline">\(1\)</span> in <span
+class="math inline">\(H\)</span> are precisely the vertices of <span
+class="math inline">\(S\)</span>.</em></p>
+</div>
+<details class="qa">
+<summary>How does the Havel–Hakimi theorem justify
+the correctness of our algorithm?</summary>
+<p>In the first step, vertex <span
+class="math inline">\(1\)</span> (up to tiebreaks) is exactly the vertex
+we will process, and the edges from <span
+class="math inline">\(1\)</span> to <span
+class="math inline">\(S\)</span> are exactly the edges we add. The
+Havel–Hakimi theorem tells us that if there are any graphs <span
+class="math inline">\(G\)</span> with the degree sequence we want, then
+in particular there is a graph <span class="math inline">\(H\)</span> in
+which the choices we made are correct.</p>
+</details>
+<details class="qa">
+<summary>That only applies to the first step—what
+about future steps?</summary>
+<p>In our algorithm, there are never any
+edges between two active vertices. So if we only consider the subgraph
+induced by the active vertices (with the leftover demands), then every
+step is exactly like the first.</p>
+</details>
+<p>The advantage of stating the Havel–Hakimi theorem the way we did is
+that it describes a transformation: we want to take graph <span
+class="math inline">\(G\)</span> and transform it into another graph
+<span class="math inline">\(H\)</span>, without changing the vertices or
+their degrees, so that <span class="math inline">\(H\)</span> has the
+edges we want. We’ll do the transformation step by step, so we need a
+way to make a minor change to a graph without changing its degree
+sequence.</p>
+<p>This minor change is an operation called an <em>edge swap</em>. To
+perform one in a graph <span class="math inline">\(G\)</span>, we first
+find four vertices <span class="math inline">\(vw\)</span> and <span
+class="math inline">\(xy\)</span> such that <span
+class="math inline">\(vw\)</span> and <span
+class="math inline">\(xy\)</span> are edges of <span
+class="math inline">\(G\)</span>, but <span
+class="math inline">\(vx\)</span> and <span
+class="math inline">\(wy\)</span> are not. Then, we delete the edges
+<span class="math inline">\(vw\)</span> and <span
+class="math inline">\(xy\)</span> that did exist, and replace them by
+the edges <span class="math inline">\(vx\)</span> and <span
+class="math inline">\(wy\)</span> that previously did not exist.
+<a class="booklink" href="#fig:edge-swap" data-reference-type="ref"
+data-reference="fig:edge-swap">Figure 6.4</a> shows an example of an edge
+swap. You can see how the affected vertices <span
+class="math inline">\(v\)</span>, <span
+class="math inline">\(w\)</span>, <span
+class="math inline">\(x\)</span>, and <span
+class="math inline">\(y\)</span> each lose an edge and gain another
+edge; thus, the overall degree sequence does not change.</p>
+<figure class="bookfig" id="fig:edge-swap">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:edge-swap-start">
+<img style="width: 20vw; max-width: 160px" src="../images/6-14.png">
+<figcaption>The initial graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:edge-swap-middle">
+<img style="width: 20vw; max-width: 160px" src="../images/6-15.png">
+<figcaption>Swap edges <span class="math inline">\(12\)</span> and
+<span class="math inline">\(54\)</span>…</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:edge-swap-end">
+<img style="width: 20vw; max-width: 160px" src="../images/6-16.png">
+<figcaption>…for edges <span class="math inline">\(15\)</span> and <span
+class="math inline">\(24\)</span>.</figcaption>
+</figure>
+</div>
+<figcaption>An example of an edge swap</figcaption>
+</figure>
+<p>We begin by proving a lemma that essentially says, “we can always use
+edge swaps to make progress toward what we want.” (I have sneakily
+reduced the number of hypotheses, eliminating ones we don’t really need.
+vertex <span class="math inline">\(x\)</span> in <a class="booklink"
+href="#lemma:switch" data-reference-type="ref"
+data-reference="lemma:switch">Lemma 6.3</a> is vertex <span
+class="math inline">\(1\)</span> in the Havel–Hakimi theorem, which has
+the highest degree in <span class="math inline">\(G\)</span>, but we
+will not to assume this.)</p>
+<div id="lemma:switch" class="lemma">
+<p><strong>Lemma 6.3</strong>. <em>Let <span
+class="math inline">\(x\)</span> be a vertex in a graph <span
+class="math inline">\(G\)</span> and let <span
+class="math inline">\(S\)</span> be a set of at most <span
+class="math inline">\(\deg(x)\)</span> vertices in <span
+class="math inline">\(G\)</span> not equal to <span
+class="math inline">\(x\)</span> with the highest degrees, breaking ties
+arbitrarily.</em></p>
+<p><em>If not all vertices of <span class="math inline">\(S\)</span> are
+adjacent to <span class="math inline">\(x\)</span>, then we can perform
+an edge swap in <span class="math inline">\(G\)</span> to increase the
+number of vertices in <span class="math inline">\(S\)</span> adjacent to
+<span class="math inline">\(x\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Let <span class="math inline">\(y \in S\)</span> be a
+vertex not adjacent to <span class="math inline">\(x\)</span>. Since
+<span class="math inline">\(\deg(x) \ge |S|\)</span>, but <span
+class="math inline">\(x\)</span> is not adjacent to every vertex in
+<span class="math inline">\(S\)</span>, it must also have neighbors
+outside <span class="math inline">\(S\)</span>; call one such neighbor
+<span class="math inline">\(z\)</span>. To summarize, <span
+class="math inline">\(xy\)</span> is not an edge of <span
+class="math inline">\(G\)</span>, but we wish it were; <span
+class="math inline">\(xz\)</span> is an edge of <span
+class="math inline">\(G\)</span>, but we don’t want it.</p>
+<p>We want to fix this state of affairs with an edge swap, but that
+needs a fourth vertex.</p>
+<details class="qa">
+<summary>What kind of fourth vertex <span
+class="math inline">\(w\)</span> lets us perform an edge swap that
+delete edge <span class="math inline">\(xz\)</span> and add edge <span
+class="math inline">\(xy\)</span>?</summary>
+<p>At the same time, we must also delete edge
+<span class="math inline">\(yw\)</span> and add edge <span
+class="math inline">\(zw\)</span>. So <span
+class="math inline">\(w\)</span> must be adjacent to <span
+class="math inline">\(y\)</span>, but not to <span
+class="math inline">\(z\)</span>.</p>
+</details>
+<p>(It does not matter whether <span class="math inline">\(w \in
+S\)</span> or not, and it does not matter whether <span
+class="math inline">\(w\)</span> is adjacent to <span
+class="math inline">\(x\)</span> or not.)</p>
+<p>This is where our choice of <span class="math inline">\(S\)</span>
+becomes important. We chose the vertices of <span
+class="math inline">\(S\)</span> to have the highest degrees. Even if we
+broke some ties to do it, we know that the degree of every vertex
+in <span class="math inline">\(S\)</span> is greater than or equal to
+the degree of every vertex not in <span
+class="math inline">\(S\)</span>, other than <span
+class="math inline">\(x\)</span>. In particular, <span
+class="math inline">\(\deg(y) \ge \deg(z)\)</span>.</p>
+<p>On the other hand, we already have an example of a vertex adjacent to
+<span class="math inline">\(z\)</span>, but not <span
+class="math inline">\(y\)</span>: vertex <span
+class="math inline">\(x\)</span>. Before we look at any other vertices,
+<span class="math inline">\(z\)</span> is in the lead. To reach <span
+class="math inline">\(\deg(y) \ge \deg(z)\)</span>, <span
+class="math inline">\(y\)</span> must counter that lead at some point:
+it must have a neighbor <span class="math inline">\(z\)</span> does not.
+Such a neighbor is exactly the vertex <span
+class="math inline">\(w\)</span> we wanted.</p>
+<p>By performing the edge swap which deletes edges <span
+class="math inline">\(xz\)</span> and <span
+class="math inline">\(yw\)</span> and adds edges <span
+class="math inline">\(xy\)</span> and <span
+class="math inline">\(zw\)</span>, We achieve the result we want: <span
+class="math inline">\(x\)</span> is adjacent to one more vertex of <span
+class="math inline">\(S\)</span>. ◻</p>
+</div>
+<figure class="bookfig" id="fig:switching-steps">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:1-edge-to-S">
+<img style="width: 20vw; max-width: 160px" src="../images/6-17.png">
+<figcaption><span class="math inline">\(x\)</span> has one edge to <span
+class="math inline">\(S\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:lemma-swap-1">
+<img style="width: 20vw; max-width: 160px" src="../images/6-18.png">
+<figcaption>First edge swap</figcaption>
+</figure>
+</div>
+<div class="subfigures">
+<figure class="booksubfig" id="fig:lemma-swap-2">
+<img style="width: 20vw; max-width: 160px" src="../images/6-19.png">
+<figcaption>Second edge swap</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:3-edges-to-S">
+<img style="width: 20vw; max-width: 160px" src="../images/6-20.png">
+<figcaption>Final result</figcaption>
+</figure>
+</div>
+<figcaption>Two iterations of <a class="booklink" href="#lemma:switch"
+data-reference-type="ref" data-reference="lemma:switch">Lemma 6.3</a> in an
+example; <span class="math inline">\(x=1\)</span> and <span
+class="math inline">\(S = \{2,3,4\}\)</span></figcaption>
+</figure>
+<p><a class="booklink" href="#fig:switching-steps" data-reference-type="ref"
+data-reference="fig:switching-steps">Figure 6.5</a> shows two examples of
+using the edge swap given by <a class="booklink" href="#lemma:switch"
+data-reference-type="ref" data-reference="lemma:switch">Lemma 6.3</a>.
+Throughout, we want vertex <span class="math inline">\(x=1\)</span> to
+become adjacent to all three vertices of <span class="math inline">\(S =
+\{2,3,4\}\)</span>. (In fact, <span
+class="math inline">\(\deg(x)=4\)</span>, which is bigger than <span
+class="math inline">\(|S|\)</span>. In the proof of the Havel–Hakimi
+theorem, we apply <a class="booklink" href="#lemma:switch"
+data-reference-type="ref" data-reference="lemma:switch">Lemma 6.3</a> to a
+case where <span class="math inline">\(\deg(x) = |S|\)</span>, but only
+the inequality <span class="math inline">\(\deg(x) \ge |S|\)</span> is
+necessary.)</p>
+<ol>
+<li><p>In <a class="booklink" href="#fig:1-edge-to-S" data-reference-type="ref"
+data-reference="fig:1-edge-to-S">Figure 6.5(a)</a>, <span
+class="math inline">\(x\)</span> has only one neighbor in <span
+class="math inline">\(S\)</span>: vertex <span
+class="math inline">\(2\)</span>. We take <span
+class="math inline">\(y=3\)</span> (a neighbor <span
+class="math inline">\(x\)</span> wants to have in <span
+class="math inline">\(S\)</span>, but doesn’t) and <span
+class="math inline">\(z = 7\)</span> (a neighbor <span
+class="math inline">\(x\)</span> has, but doesn’t want). We look for a
+third vertex adjacent to <span class="math inline">\(y\)</span>, but not
+<span class="math inline">\(z\)</span>, and find vertex <span
+class="math inline">\(w=4\)</span> (vertex <span
+class="math inline">\(2\)</span> would also have worked). Then, we swap
+edges <span class="math inline">\(17\)</span> and <span
+class="math inline">\(34\)</span> for edges <span
+class="math inline">\(13\)</span> and <span
+class="math inline">\(47\)</span>, as shown in <a class="booklink"
+href="#fig:lemma-swap-1" data-reference-type="ref"
+data-reference="fig:lemma-swap-1">Figure 6.5(b)</a>.</p></li>
+<li><p>After we do this, <span class="math inline">\(x\)</span> only has
+two neighbors in <span class="math inline">\(S\)</span>: vertices <span
+class="math inline">\(2\)</span> and <span
+class="math inline">\(3\)</span>. It is still not adjacent to vertex
+<span class="math inline">\(4\)</span>, so we take <span
+class="math inline">\(y=4\)</span>; we take <span
+class="math inline">\(z=5\)</span> to be the neighbor that <span
+class="math inline">\(x\)</span> is going to lose. The two vertices
+adjacent to <span class="math inline">\(y=4\)</span> but not <span
+class="math inline">\(z=5\)</span> are <span
+class="math inline">\(2\)</span> and <span
+class="math inline">\(7\)</span>; let’s take <span
+class="math inline">\(w=7\)</span>. Then, we swap edges <span
+class="math inline">\(15\)</span> and <span
+class="math inline">\(47\)</span> for edges <span
+class="math inline">\(14\)</span> and <span
+class="math inline">\(57\)</span>, as shown in <a class="booklink"
+href="#fig:lemma-swap-2" data-reference-type="ref"
+data-reference="fig:lemma-swap-2">Figure 6.5(c)</a>.</p></li>
+<li><p>In the final result, shown in <a class="booklink" href="#fig:3-edges-to-S"
+data-reference-type="ref" data-reference="fig:3-edges-to-S">Figure 6.5(d)</a>,
+<span class="math inline">\(x\)</span> is adjacent to every vertex of
+<span class="math inline">\(S\)</span>.</p></li>
+</ol>
+<p>I put <a class="booklink" href="#lemma:switch" data-reference-type="ref"
+data-reference="lemma:switch">Lemma 6.3</a> first because from here, the proof
+of the Havel–Hakimi theorem is essentially just an application of the
+lemma, together with the extremal principle. It is a good exercise to
+try to do this yourself before reading ahead.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:havel-hakimi"
+data-reference-type="ref"
+data-reference="thm:havel-hakimi">Theorem 6.2</a>.</em> Of all graphs with the
+same vertex set and vertex degrees as <span
+class="math inline">\(G\)</span>, let <span
+class="math inline">\(H\)</span> be chosen to maximize the number of
+neighbors of <span class="math inline">\(1\)</span> in <span
+class="math inline">\(S\)</span>.</p>
+<p>Then actually, all vertices of <span class="math inline">\(S\)</span>
+must be adjacent to <span class="math inline">\(1\)</span>. If not, we
+could use <a class="booklink" href="#lemma:switch" data-reference-type="ref"
+data-reference="lemma:switch">Lemma 6.3</a> (taking <span
+class="math inline">\(x=1\)</span>) to increase the number of neighbors
+of <span class="math inline">\(1\)</span> in <span
+class="math inline">\(S\)</span>. But <span
+class="math inline">\(H\)</span> was chosen to have the largest possible
+number of such neighbors, so this can’t happen.</p>
+<p>Therefore <span class="math inline">\(H\)</span> is exactly the graph
+needed to prove the theorem. ◻</p>
+</div>
+<p>I should say that the graphic sequence algorithm we’ve described is
+also known as the Havel–Hakimi algorithm, but it is commonly described
+in a different way that I consider less intuitive. Instead of putting
+the demands on the vertices and drawing edges, we can think of the
+algorithm as modifying a sequence <span class="math inline">\(d_1 \ge
+d_2 \ge \dots \ge d_n\)</span> of the intended degrees. If <span
+class="math inline">\(k = d_1\)</span>, the highest degree, then the
+algorithm places edges from the first vertex to the <span
+class="math inline">\(k\)</span> vertices after it. This corresponds to
+an operation on sequences, turning <span class="math inline">\(d_1, d_2,
+\dots, d_n\)</span> into <span class="math display">\[\underbrace{d_2-1,
+d_3 -1, \dots, d_{k+1}-1}_{k \text{ terms}}, d_{k+2}, \dots,
+d_n.\]</span> Repeating this operation eventually produces a sequence of
+all <span class="math inline">\(0\)</span>’s (in which case the original
+sequence is graphic) or a sequence which is clearly not graphic (for
+example, because it contains negative numbers).</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="more-on-degree-sequences">More on degree sequences</h2>
+<p>We only used edge swaps in the proof of the Havel–Hakimi theorem, but
+they have other applications. To begin with, we can show the following
+theorem:</p>
+<div id="thm:swaps" class="theorem">
+<p><strong>Theorem 6.4</strong>. <em>If two graphs <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> have the same vertex set <span
+class="math inline">\(V\)</span>, and <span
+class="math inline">\(\deg_G(x) = \deg_H(x)\)</span> for all <span
+class="math inline">\(x \in V\)</span>, then we can turn <span
+class="math inline">\(G\)</span> into <span
+class="math inline">\(H\)</span> by doing edge swaps.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We prove this by induction on the size of <span
+class="math inline">\(V\)</span> (the common vertex set of <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span>).</p>
+<p>When <span class="math inline">\(|V|=1\)</span>, there is nothing to
+show: there is only one possible graph on <span
+class="math inline">\(1\)</span> vertex.</p>
+<p>Assume this is possible for all pairs of <span
+class="math inline">\((n-1)\)</span>-vertex graphs, and let <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> both have <span
+class="math inline">\(n\)</span> vertices. Let <span
+class="math inline">\(x\)</span> be a vertex with the highest degree (in
+both <span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span>) and let <span
+class="math inline">\(S\)</span> be the <span
+class="math inline">\(\deg(x)\)</span> vertices with the highest degrees
+after <span class="math inline">\(x\)</span>.</p>
+<p>By applying <a class="booklink" href="#lemma:switch" data-reference-type="ref"
+data-reference="lemma:switch">Lemma 6.3</a> repeatedly, we can perform edge
+swaps on <span class="math inline">\(G\)</span> to get a graph <span
+class="math inline">\(G&#39;\)</span> in which <span
+class="math inline">\(x\)</span>’s neighbors are the vertices in <span
+class="math inline">\(S\)</span>. We can do the same to <span
+class="math inline">\(H\)</span>, getting a graph <span
+class="math inline">\(H&#39;\)</span> (and so there is also a sequence
+of edge swaps that turn <span class="math inline">\(H&#39;\)</span> into
+<span class="math inline">\(H\)</span>, by reversing those edge
+swaps).</p>
+<p>By induction, there is a sequence of edge swaps that turns <span
+class="math inline">\(G&#39; - x\)</span> into <span
+class="math inline">\(H&#39; - x\)</span> (both <span
+class="math inline">\((n-1)\)</span>-vertex graphs on the same vertex
+set). We can perform these edge swaps on <span
+class="math inline">\(G&#39;\)</span> instead, and they will work
+equally well, turning <span class="math inline">\(G&#39;\)</span> into
+<span class="math inline">\(H&#39;\)</span>. Finally, we know that we
+can turn <span class="math inline">\(H&#39;\)</span> into <span
+class="math inline">\(H\)</span>.</p>
+<p>This shows that we can turn <span class="math inline">\(G\)</span>
+into <span class="math inline">\(H\)</span>, and so by induction, this
+works when <span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> have any number of vertices. ◻</p>
+</div>
+<p>Why is this theorem useful? Well, we know how to answer two possible
+questions about potential degree sequences…</p>
+<ol>
+<li><p>Is this sequence graphic? (Is it the degree sequence of a
+graph?)</p></li>
+<li><p>How is this sequence graphic? (Find a graph with this degree
+sequence.)</p></li>
+</ol>
+<p>…but there is a third, harder question we can ask:</p>
+<ol start="3">
+<li><p>What is a typical graph with this degree sequence?</p></li>
+</ol>
+<p>That’s deliberately vague. However, <a class="booklink" href="#thm:swaps"
+data-reference-type="ref" data-reference="thm:swaps">Theorem 6.4</a> is the
+beginning of a possible answer to the last question.</p>
+<p>What we can do is start with an arbitrary graph which has that degree
+sequence, then perform many edge swaps at random, getting a random graph
+with this degree sequence.<a href="#fn2" class="footnote-ref"
+id="fnref2" role="doc-noteref"><sup>2</sup></a> We can approximately
+answer questions like “are most graphs with this degree sequence
+connected” or “what is the average diameter of a graph with this degree
+sequence” by sampling many random graphs and analyzing the set of
+results.</p>
+<p>We can even approximately answer questions like “how many different
+graphs have this degree sequence?” To do this, just sample lots of
+graphs, then count how many repeats you get. Compare this to how many
+repeats you’d expect, if there were <span
+class="math inline">\(N\)</span> possible graphs total. This should let
+you estimate the most likely value of <span
+class="math inline">\(N\)</span>.</p>
+<p>There is one difficulty to the procedure I’m outlining to you so
+cheerfully and optimistically, and that is the requirement of performing
+“many” edge swaps. Obviously, just one or two random edge swaps are not
+enough: the result is guaranteed to be very similar to our non-random
+starting graph. As the number of edge swaps grows, the dependence on the
+starting graph slowly decreases. However, it’s still not known in
+general how many edge swaps are necessary to make that dependence
+negligible. Without that knowledge, the random sampling algorithm cannot
+be considered reliable.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Using the degree sequence algorithm, or in some other way,
+determine which of the sequences below are graphic:</p>
+<ol type="a">
+<li><p><span class="math inline">\(7, 6, 5, 4, 3, 2,
+1\)</span>.</p></li>
+<li><p><span class="math inline">\(4, 4, 3, 3, 3, 2,
+2\)</span>.</p></li>
+<li><p><span class="math inline">\(6, 6, 5, 3, 2, 2, 1,
+1\)</span>.</p></li>
+<li><p><span class="math inline">\(n, n, n, \underbrace{3, 3, \dots,
+3}_{n \text{ times}}\)</span> (for any <span
+class="math inline">\(n\)</span>).</p></li>
+<li><p><span class="math inline">\(n-1, n-1, n-1, n-1, \underbrace{3,3,
+\dots, 3}_{n-4 \text{ times}}\)</span> (for any <span
+class="math inline">\(n\)</span>).</p></li>
+</ol>
+<p>For the sequences that are graphic, construct graphs with those
+degree sequences.</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be the graph on the
+left in the diagram below, and let <span
+class="math inline">\(H\)</span> be the graph on the right.
+Corresponding vertices have the same degrees, and the two graphs are
+isomorphic, but they are not the same graph: they have different edges.
+<span class="math inline">\(G\)</span> has all edges between <span
+class="math inline">\(\{1,2,3,4\}\)</span> and <span
+class="math inline">\(\{5,6,7,8\}\)</span>, while <span
+class="math inline">\(H\)</span> has all edges between <span
+class="math inline">\(\{1,2,5,6\}\)</span> and <span
+class="math inline">\(\{3,4,7,8\}\)</span>.</p>
+<div class="minifig">
+<img style="width: 19vw; max-width: 152px" src="../images/6-21.png"> <img style="width: 19vw; max-width: 152px" src="../images/6-22.png">
+</div>
+<p>Find a sequence of edge swaps to turn <span
+class="math inline">\(G\)</span> into <span
+class="math inline">\(H\)</span>. (Four edge swaps are enough.)</p></li>
+<li><p>Let me tell you another story.</p>
+<p>The other day, I was at another very large party. Once again, each
+person at the party knew a different number of people, with one
+exception: I personally knew the same number of people as another guest,
+named Pasha. In addition, I can promise you that everyone at this party
+knew at least one other person.</p>
+<p>The surprising thing is this: I did not know Pasha! How could this
+happen, and why does this not contradict <a class="booklink"
+href="#prop:n-person-party" data-reference-type="ref"
+data-reference="prop:n-person-party">Proposition 6.1</a>?</p></li>
+<li><p>In <a class="booklink" href="#problem:100-person-party"
+data-reference-type="ref"
+data-reference="problem:100-person-party">Problem 6.1</a>, I included the
+condition that everyone at the party knew at least one other person. If
+this condition is dropped, then there is another possible graph: how can
+we find it? (What should its degree sequence be?)</p></li>
+<li><p>There are <span class="math inline">\(7\)</span> possible graphs
+with the vertex set <span class="math inline">\(\{1, 2, 3, 4,
+5\}\)</span> such that <span class="math inline">\(\deg(1) = \deg(2) =
+3\)</span> and <span class="math inline">\(\deg(3) = \deg(4) = \deg(5) =
+2\)</span>. Find all of them, and demonstrate directly that we can turn
+any one of them into any other via edge swaps.</p></li>
+<li><p>There is another proof of <a class="booklink" href="#thm:swaps"
+data-reference-type="ref" data-reference="thm:swaps">Theorem 6.4</a> that is
+closer to our argument for the Havel–Hakimi theorem.</p>
+<p>Specifically, if <span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> have the same vertex set, and every
+vertex has the same degree in <span class="math inline">\(G\)</span> and
+in <span class="math inline">\(H\)</span>, then we can measure “how far
+away” <span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> are from each other by asking: how many
+edges does <span class="math inline">\(G\)</span> have that are not also
+edges of <span class="math inline">\(H\)</span>? Now we can do the
+following:</p>
+<ol type="a">
+<li><p>Prove that if <span class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> are not literally the same graph, then
+there is an edge swap we can perform on <span
+class="math inline">\(G\)</span> to reduce “how far away” it is from
+<span class="math inline">\(H\)</span>.</p></li>
+<li><p>Prove <a class="booklink" href="#thm:swaps" data-reference-type="ref"
+data-reference="thm:swaps">Theorem 6.4</a> using part (a).</p></li>
+</ol></li>
+<li><p>Under what conditions on <span class="math inline">\(a\)</span>,
+<span class="math inline">\(b\)</span>, and <span
+class="math inline">\(n\)</span> is a sequence of the form <span
+class="math display">\[\underbrace{a, a, \dots, a}_n, \underbrace{b, b,
+\dots, b}_n\]</span> a graphic sequence?</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be an <span
+class="math inline">\(n\)</span>-vertex graph whose vertices <span
+class="math inline">\(1, 2, \dots, n\)</span> have degrees <span
+class="math inline">\(d_1, d_2, \dots, d_n\)</span> respectively, sorted
+in descending order: <span class="math display">\[d_1 \ge d_2 \ge \dots
+\ge d_n.\]</span> Then <span class="math inline">\(d_1\)</span> (the
+maximum degree of <span class="math inline">\(G\)</span>) can be at most
+<span class="math inline">\(n-1\)</span>; in fact, it can be at most the
+number of nonzero degrees among <span class="math inline">\(d_2, \dots,
+d_n\)</span>.</p>
+<ol type="a">
+<li><p>Explain why this is equivalent to the following inequality: <span
+class="math display">\[d_1 \le \sum_{i=2}^n \min\{d_i, 1\}.\]</span>
+Here, <span class="math inline">\(\min\{a,b\}\)</span> is simply the
+smaller of the two numbers <span class="math inline">\(a\)</span> and
+<span class="math inline">\(b\)</span>.</p></li>
+<li><p>Prove the following inequality, which is a <span
+class="math inline">\(2\)</span>-vertex generalization of the previous
+one: <span class="math display">\[d_1 + d_2 \le 2 + \sum_{i=3}^n
+\min\{d_i, 2\}.\]</span> (Consider the number of edges between vertices
+<span class="math inline">\(1\)</span> and <span
+class="math inline">\(2\)</span> and the rest of the graph. Why is the
+“<span class="math inline">\(2+\)</span>” there?)</p></li>
+<li><p>In general, we have an inequality of the form <span
+class="math display">\[\sum_{i=1}^k d_i \le f(k) + \sum_{j=k+1}^n
+\min\{d_j, k\}\]</span> for each <span class="math inline">\(k \in
+\{1,\dots,n\}\)</span>. What is the best possible function <span
+class="math inline">\(f(k)\)</span> that makes this inequality true? (I
+ask for “best possible” because some incredibly big function like <span
+class="math inline">\(f(k) = 2^{2^{2^k}}\)</span> will also work, but
+will not be as useful as the smallest possible number you could put
+there.)</p></li>
+</ol>
+<p>More is true: a theorem of Pál Erdős and Tibor Gallai <span class="citation" data-cites="Erdos60"><a href="../appendix/bibliography.html#ref-Erdos60">[31]</a></span> states that if a sequence
+<span class="math inline">\(d_1, d_2, \dots, d_n\)</span> satisfies the
+inequality in part (c) for every <span class="math inline">\(k\)</span>,
+and the sum <span class="math inline">\(d_1 + d_2 + \dots + d_n\)</span>
+is even, then the sequence is graphic. This is an alternative way to
+check whether a sequence is graphic.</p></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>This appears to be a very common story to tell. In
+West’s <em>Introduction to Graph Theory</em> <span class="citation" data-cites="West96"><a href="../appendix/bibliography.html#ref-West96">[105]</a></span>, a version of it appears as “The Handshake
+Problem”, and another version was a problem in the 1985 British
+Mathematical Olympiad.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Fine print: this does not sample a graph uniformly at
+random. Essentially, it samples a graph with probability proportional to
+how many edge swaps are possible to do in it. But that’s a known bias we
+can account for.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part II</a></li>
+  <li>Chapter 6</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="regular.html">&larr; Previous</a></li>
+  <li><a href="multigraphs.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

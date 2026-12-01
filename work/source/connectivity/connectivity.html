@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Connectivity - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 26;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Connectivity</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 26</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="cut-vertices.html">&larr; Previous</a></li>
+  <li><a href="menger.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>I’m hoping that the idea behind the definitions in this chapter feels
+intuitive: that to measure the resilience of a graph, it makes sense to
+see how much you have to remove from the graph to disconnect it. There
+is a lot more to these definitions, and they turn out to have
+connections to all parts of graph theory. However, it’s going to take a
+bit of time to get there, and the content of this chapter is mostly
+setup.</p>
+<p>When I’ve taught this material in the past, I’ve sometimes focused
+only on vertex connectivity and not on edge connectivity, for reasons of
+time. If you do have the time, I think it is nice to look at both,
+because the contrast helps you understand the logic of each case. For
+example, if it’s hard at first to see why internally disjoint paths are
+what we need for lower bounds on <span
+class="math inline">\(\kappa(s,t)\)</span>, then edge-disjoint paths and
+their lower bounds on <span
+class="math inline">\(\kappa&#39;(s,t)\)</span> provide a second example
+of the same idea for comparison.</p>
+<p>The final section on duality is a topic I could have discussed
+earlier in the book, but now we have lots of examples to look back to. I
+should note that in graph theory, duality is a relationship between
+optimization problems that just sometimes appears; we will occasionally
+prove it appears, but not explain why. Using linear programming, we
+could obtain more of an explanation, and even deduce what the correct
+duals of some optimization problems should be without seeing them
+before. That would take us too far afield, though.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="vertex-and-edge-cuts">Vertex and edge cuts</h2>
+<p>In the previous chapter, we defined cut vertices and <span
+class="math inline">\(2\)</span>-connected graphs; much earlier in the
+book, we defined bridges. In this chapter, we will discuss
+generalizations of all three definitions.</p>
+<p>We begin with the definition of a <strong>vertex cut</strong> in a
+graph <span class="math inline">\(G\)</span>. This is subset <span
+class="math inline">\(U \subseteq V(G)\)</span> such that when all
+vertices in <span class="math inline">\(U\)</span> are deleted, the
+remaining graph <span class="math inline">\(G-U\)</span> is not
+connected.</p>
+<p>Don’t confuse “vertex cut” and “cut vertex”, though they have the
+same words in a different order! A cut vertex is a vertex, with “cut” as
+the adjective: it is a vertex which cuts. A vertex cut is a cut (as in,
+“I sliced the cake in half with a single cut”), with “vertex” as the
+adjective: it is a cut made up of vertices.</p>
+<p>The two terms are related, though. If <span
+class="math inline">\(G\)</span> is a connected graph, a vertex <span
+class="math inline">\(x\)</span> is a cut vertex of <span
+class="math inline">\(G\)</span> if and only if the set <span
+class="math inline">\(\{x\}\)</span> is a vertex cut of <span
+class="math inline">\(G\)</span>.</p>
+<details class="qa">
+<summary>What if <span
+class="math inline">\(G\)</span> is not connected?</summary>
+<p>In this case, cut vertices are those that
+increase the number of connected components. Meanwhile, <span
+class="math inline">\(\{x\}\)</span> is almost always a vertex cut; the
+exception is when <span class="math inline">\(x\)</span> is an isolated
+vertex and the rest of the graph is connected.</p>
+</details>
+<p>Usually, this will not matter, because we will be looking for the
+smallest vertex cuts we can. If <span class="math inline">\(G\)</span>
+is not connected, we will simply say that <span
+class="math inline">\(\varnothing\)</span> (the empty set) is a vertex
+cut.</p>
+<p>Making vertex cuts an optimization problem in this way makes sense,
+because it is not surprising when we disconnect a graph by deleting many
+vertices. We ask: what is the least number of vertices whose deletion
+disconnects the graph? Unfortunately, before we make that into a
+definition, we have to tackle an awkward obstacle.</p>
+<details class="qa">
+<summary>Is it always possible to disconnect a
+graph by deleting enough vertices?</summary>
+<p>Almost always, except for complete
+graphs!</p>
+<p>In <span class="math inline">\(K_n\)</span>, any two vertices are
+adjacent, and will remain adjacent no matter how many other vertices we
+remove. This means that (aside from the question of what happens if we
+delete every single vertex) we can’t disconnect <span
+class="math inline">\(K_n\)</span> by deleting some of its vertices:
+<span class="math inline">\(K_n\)</span> has no vertex cuts.</p>
+</details>
+<p>This is related to what happened with <span
+class="math inline">\(2\)</span>-connected graphs in the previous
+chapter: we didn’t want <span class="math inline">\(K_2\)</span> to be
+<span class="math inline">\(2\)</span>-connected, because most of the
+theorems about <span class="math inline">\(2\)</span>-connected graphs
+do not apply to it, so we specifically excluded it from the
+definition.</p>
+<p>Accordingly, we define the <strong>connectivity</strong> (or
+<strong>vertex connectivity</strong>) <span
+class="math inline">\(\kappa(G)\)</span> of a graph <span
+class="math inline">\(G\)</span> to be the smallest number of vertices
+in a vertex cut of <span class="math inline">\(G\)</span>, if such a
+vertex cut exists. If not, then <span class="math inline">\(G\)</span>
+is isomorphic to <span class="math inline">\(K_n\)</span> for some <span
+class="math inline">\(n\)</span>, and we “artificially” define <span
+class="math inline">\(\kappa(K_n) = n-1\)</span>.</p>
+<p>We also say that a graph <span class="math inline">\(G\)</span> is
+<strong><span class="math inline">\(k\)</span>-connected</strong> if
+<span class="math inline">\(\kappa(G) \ge k\)</span>. This is in line
+with our previous definitions. For graphs with at least <span
+class="math inline">\(2\)</span> vertices, “<span
+class="math inline">\(1\)</span>-connected” and “connected” are
+synonyms; meanwhile, <span class="math inline">\(2\)</span>-connected
+graphs (as defined in <a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a>) still have the
+same definition if we set <span class="math inline">\(k=2\)</span> in
+the definition of <span class="math inline">\(k\)</span>-connected
+graph.</p>
+<details class="qa">
+<summary>Why does the definition of <span
+class="math inline">\(k\)</span>-connected graphs have an inequality:
+<span class="math inline">\(\kappa(G) \ge k\)</span>, rather than <span
+class="math inline">\(\kappa(G)=k\)</span>?</summary>
+<p>We say “<span
+class="math inline">\(G\)</span> is <span
+class="math inline">\(k\)</span>-connected” when we want to say that
+<span class="math inline">\(G\)</span> is connected enough for something
+to work. For example, all <span
+class="math inline">\(2\)</span>-connected graphs have ear
+decompositions, even if they are also <span
+class="math inline">\(3\)</span>-connected or <span
+class="math inline">\(100\)</span>-connected.</p>
+<p>This is similar to the way we defined <span
+class="math inline">\(k\)</span>-colorable graphs: they are the graphs
+with <span class="math inline">\(\chi(G) \le k\)</span>.</p>
+</details>
+<p>We must specify “vertex cut” and we often specify “vertex
+connectivity” because all of these definitions have an equivalent for
+deleting edges, rather than vertices, of a graph. The story is almost
+the same for edges, so I will just present all the definitions at
+once.</p>
+<p>An <strong>edge cut</strong> in a graph <span
+class="math inline">\(G\)</span> is a subset <span
+class="math inline">\(X \subseteq E(G)\)</span> such that when all edges
+in <span class="math inline">\(X\)</span> are deleted, the remaining
+graph <span class="math inline">\(G-X\)</span> is not connected.</p>
+<p>The <strong>edge connectivity</strong> of <span
+class="math inline">\(G\)</span>, denoted <span
+class="math inline">\(\kappa&#39;(G)\)</span>, is the smallest number of
+edges in an edge cut of <span class="math inline">\(G\)</span>, if <span
+class="math inline">\(G\)</span> has at least two vertices. If <span
+class="math inline">\(G\)</span> has only one vertex, then we set <span
+class="math inline">\(\kappa&#39;(G)=0\)</span>.</p>
+<p>Finally, a graph <span class="math inline">\(G\)</span> is
+<strong><span class="math inline">\(k\)</span>-edge-connected</strong>
+if <span class="math inline">\(\kappa&#39;(G) \ge k\)</span>.</p>
+<details class="qa">
+<summary>Do we need to take any special care when
+<span class="math inline">\(G = K_n\)</span>?</summary>
+<p>Not unless <span
+class="math inline">\(n=1\)</span> (which the definition addresses).
+When <span class="math inline">\(G\)</span> at least <span
+class="math inline">\(2\)</span> vertices, it is always possible to
+disconnect <span class="math inline">\(G\)</span> by deleting some
+edges: in particular, deleting all edges would be enough.</p>
+</details>
+<p>In <a class="booklink" href="../hard/line.html">Chapter 20</a>, we discussed the correspondence
+between “vertex versions” and “edge versions” of a problem, and used the
+same notation: for example, <span
+class="math inline">\(\alpha&#39;(G)\)</span> and <span
+class="math inline">\(\chi&#39;(G)\)</span> are the edge versions of
+<span class="math inline">\(\alpha(G)\)</span> and <span
+class="math inline">\(\chi(G)\)</span>. I will use the same notation
+here. In other sources, <span class="math inline">\(\lambda(G)\)</span>
+is also a common notation for edge connectivity, but I’d rather not make
+you memorize even more Greek letters.</p>
+<details class="qa">
+<summary>Often the edge version of a problem is
+just the vertex version, but applied to the line graph <span
+class="math inline">\(L(G)\)</span> rather than <span
+class="math inline">\(G\)</span>. Is that true here—is <span
+class="math inline">\(\kappa&#39;(G) = \kappa(L(G))\)</span>?</summary>
+<p>Not quite. I leave the details to practice
+problem, but a relationship exists only in one direction: <span
+class="math inline">\(\kappa&#39;(G) \le \kappa(L(G))\)</span>.</p>
+</details>
+<p>Let <span class="math inline">\(X\)</span> be an edge cut in <span
+class="math inline">\(G\)</span>, and let <span
+class="math inline">\(S\)</span> be the set of vertices in one connected
+component of <span class="math inline">\(G-X\)</span>. Then <span
+class="math inline">\(X\)</span> must contain all edges of <span
+class="math inline">\(G\)</span> with one endpoint in <span
+class="math inline">\(S\)</span> and one endpoint in <span
+class="math inline">\(V(G)-S\)</span>. Though <span
+class="math inline">\(X\)</span> could contain other edges, this is
+wasteful: just deleting all the edges between <span
+class="math inline">\(S\)</span> and <span
+class="math inline">\(V(G)-S\)</span> is enough to disconnect <span
+class="math inline">\(G\)</span>.</p>
+<p>Accordingly, for <span class="math inline">\(S \subseteq
+V(G)\)</span>, we define the <strong>edge boundary</strong> of <span
+class="math inline">\(S\)</span> to be the set of all edges of <span
+class="math inline">\(G\)</span> with exactly one endpoint in <span
+class="math inline">\(S\)</span>. We denote it <span
+class="math inline">\(\partial_G(S)\)</span> or just <span
+class="math inline">\(\partial(S)\)</span> when the graph <span
+class="math inline">\(G\)</span> does not need to be specified.</p>
+<p>Suppose <span class="math inline">\(X\)</span> is a minimum edge cut,
+or even a <em>minimal</em> one (by the distinction described in
+<a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>): we cannot remove any
+edges from <span class="math inline">\(X\)</span> and still have an edge
+cut. In that case, <span class="math inline">\(X = \partial(S)\)</span>
+for some <span class="math inline">\(S\)</span>. Another way to phrase
+this is the following proposition:</p>
+<div id="prop:edge-boundary" class="prop">
+<p><strong>Proposition 26.1</strong>. <em>Every edge cut <span
+class="math inline">\(X\)</span> in a connected graph contains an edge
+boundary <span class="math inline">\(\partial_G(S)\)</span> for some set
+of vertices <span class="math inline">\(S\)</span> that is neither <span
+class="math inline">\(\varnothing\)</span> nor all of <span
+class="math inline">\(V(G)\)</span>. In particular, <span
+class="math inline">\(\kappa&#39;(G)\)</span> can be computed as the
+minimum size <span class="math inline">\(|\partial_G(S)|\)</span> of all
+such edge boundaries.</em></p>
+</div>
+<p>We do not consider <span class="math inline">\(S =
+\varnothing\)</span> or <span class="math inline">\(S = V(G)\)</span>
+because these are the two cases that can never be a connected component
+of <span class="math inline">\(G-X\)</span>, when <span
+class="math inline">\(X\)</span> is an edge cut.</p>
+<details class="qa">
+<summary>Is every set of the form <span
+class="math inline">\(\partial(S)\)</span> a minimal edge cut?</summary>
+<p>No: it’s possible that <span
+class="math inline">\(\partial(S)\)</span> contains a smaller edge cut
+of the form <span class="math inline">\(\partial(T)\)</span> for a
+different set <span class="math inline">\(T\)</span>. For an extreme
+example, consider a bipartite graph with bipartition <span
+class="math inline">\((A,B)\)</span>. Then the edges <span
+class="math inline">\(\partial(A)\)</span> we need to separate <span
+class="math inline">\(A\)</span> from <span
+class="math inline">\(B\)</span> are all the edges of <span
+class="math inline">\(G\)</span>; the set <span
+class="math inline">\(\partial(\{x\})\)</span> for a single vertex <span
+class="math inline">\(x\)</span> can be much smaller.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="some-examples">Some examples</h2>
+<p>In <a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a>, we saw that the
+cube graph <span class="math inline">\(Q_3\)</span> is <span
+class="math inline">\(2\)</span>-connected. In fact, we can go one step
+further.</p>
+<div id="prop:cube-3-connected" class="prop">
+<p><strong>Proposition 26.2</strong>. <em><span
+class="math inline">\(\kappa(Q_3) = 3\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Ear decompositions are a nice way to prove that
+graphs are <span class="math inline">\(2\)</span>-connected, but we
+don’t yet have an equally nice way to show that graphs are <span
+class="math inline">\(3\)</span>-connected. We will find one later in
+this chapter, but for now, let’s resort to trickery.</p>
+<p>We know <span class="math inline">\(Q_3\)</span> has no cut vertex;
+does it have a cut <span class="math inline">\(\{x,y\}\)</span> of size
+<span class="math inline">\(2\)</span>? If it did, then in <span
+class="math inline">\(Q_3 - x\)</span>, vertex <span
+class="math inline">\(y\)</span> would be a cut vertex: deleting it
+would bring us to <span class="math inline">\(Q_3 - \{x,y\}\)</span>,
+which by assumption is not connected. So we can check for this
+possibility by checking whether <span class="math inline">\(Q_3 -
+x\)</span> is <span class="math inline">\(2\)</span>-connected.</p>
+<p>Normally, we’d have to do this by checking <span
+class="math inline">\(8\)</span> possibilities for <span
+class="math inline">\(x\)</span>. In the case of the cube graph, there
+are enough symmetries (automorphisms of the cube graph) that it’s enough
+to check one vertex: all <span class="math inline">\(8\)</span> cases
+will be identical.</p>
+<figure class="bookfig" id="fig:Q3-connectivity">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:Q3-x-ear-decomposition">
+<img style="width: 11vw; max-width: 88px" src="../images/26-1.png"> <img style="width: 11vw; max-width: 88px" src="../images/26-2.png"> <img style="width: 11vw; max-width: 88px" src="../images/26-3.png">
+<figcaption>An ear decomposition of <span class="math inline">\(Q_3 -
+x\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:Q3-vertex-cut">
+<img style="width: 13vw; max-width: 104px" src="../images/26-4.png">
+<figcaption>A vertex cut in <span
+class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Determining the connectivity of the cube graph</figcaption>
+</figure>
+<p><a class="booklink" href="#fig:Q3-x-ear-decomposition"
+data-reference-type="ref"
+data-reference="fig:Q3-x-ear-decomposition">Figure 26.1(a)</a> shows an ear
+decomposition of <span class="math inline">\(Q_3 - x\)</span> for an
+arbitrary vertex <span class="math inline">\(x\)</span>. (Well, it’s
+only arbitrary mathematically; I deleted the vertex “in the back” of the
+cube to make the diagram look nicer.) This shows that <span
+class="math inline">\(Q_3 - x\)</span> is <span
+class="math inline">\(2\)</span>-connected, so <span
+class="math inline">\(Q_3\)</span> is <span
+class="math inline">\(3\)</span>-connected.</p>
+<p>Can it be <span class="math inline">\(4\)</span>-connected? No,
+because <span class="math inline">\(Q_3\)</span> has a <span
+class="math inline">\(3\)</span>-vertex cut, shown in <a class="booklink"
+href="#fig:Q3-vertex-cut" data-reference-type="ref"
+data-reference="fig:Q3-vertex-cut">Figure 26.1(b)</a>. Therefore <span
+class="math inline">\(\kappa(Q_3)\)</span> is exactly <span
+class="math inline">\(3\)</span>. ◻</p>
+</div>
+<p>The vertex cut we chose in <a class="booklink" href="#fig:Q3-vertex-cut"
+data-reference-type="ref" data-reference="fig:Q3-vertex-cut">Figure 26.1(b)</a> is
+rather boring; we’ve disconnected a single vertex from the rest of the
+graph. Such a vertex cut is possible in every graph <span
+class="math inline">\(G\)</span>, except in the unfortunate case of (you
+guessed it) complete graphs. By deleting all edges incident to a vertex
+<span class="math inline">\(x\)</span>, we also disconnect <span
+class="math inline">\(x\)</span> from the rest of <span
+class="math inline">\(G\)</span>, so there is an edge cut of this type
+as well. To make the cuts as small as possible, we want to choose a
+vertex <span class="math inline">\(x\)</span> of degree <span
+class="math inline">\(\delta(G)\)</span>: the minimum degree of <span
+class="math inline">\(G\)</span>.</p>
+<p>This is not universal; we wouldn’t study connectivity if it always
+turned out to be equal to the minimum degree. However, the following
+relationship (also proved by Whitney, like most of the results in
+<a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a>) always
+holds:</p>
+<div id="thm:kappa-delta" class="theorem">
+<p><strong>Theorem 26.3</strong>. <em>For any graph <span
+class="math inline">\(G\)</span>, <span class="math inline">\(\kappa(G)
+\le \kappa&#39;(G) \le \delta(G)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The second inequality, <span
+class="math inline">\(\kappa&#39;(G) \le \delta(G)\)</span>, follows
+from our discussion just before the theorem: if <span
+class="math inline">\(x\)</span> is a vertex of degree <span
+class="math inline">\(\delta(G)\)</span>, then deleting all <span
+class="math inline">\(\delta(G)\)</span> edges incident to <span
+class="math inline">\(x\)</span> will disconnect <span
+class="math inline">\(x\)</span> from the rest of the graph, so it is
+always an edge cut. (As usual with optimization problems, finding a
+particular solution gives us an inequality, because there might be
+better solutions.)</p>
+<p>The more difficult inequality is the first. To prove that <span
+class="math inline">\(\kappa(G) \le \kappa&#39;(G)\)</span>, we need to
+do the following: given an edge cut <span
+class="math inline">\(X\)</span> of size <span
+class="math inline">\(\kappa&#39;(G)\)</span>, find a vertex cut <span
+class="math inline">\(U\)</span> with <span class="math inline">\(|U|
+\le |X|\)</span>. By <a class="booklink" href="#prop:edge-boundary"
+data-reference-type="ref" data-reference="prop:edge-boundary">Proposition 26.1</a>,
+we can assume that <span class="math inline">\(X =
+\partial_G(S)\)</span> for some set <span
+class="math inline">\(S\)</span> such that <span
+class="math inline">\(\varnothing \ne S \subsetneq V(G)\)</span>.</p>
+<p>I like the proof of this inequality because it is an excellent
+exercise in attempting an argument, identifying the holes in it, and
+then patching the holes. A few rounds of this, and we will have a
+complete proof.</p>
+<p>Let’s begin with the following strategy: to find <span
+class="math inline">\(U\)</span>, go through the edges in <span
+class="math inline">\(\partial(S)\)</span>, and for each <span
+class="math inline">\(xy \in \partial(S)\)</span>, add either <span
+class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span> to <span
+class="math inline">\(U\)</span>. Deleting an endpoint of <span
+class="math inline">\(xy\)</span> also deletes the edge <span
+class="math inline">\(xy\)</span>, so after these deletions, <span
+class="math inline">\(S\)</span> (or what’s left of it) is disconnected
+from the rest of the graph.</p>
+<details class="qa">
+<summary>What could go wrong?</summary>
+<p>It’s possible that in deleting these
+endpoints, we’ve actually deleted every vertex in <span
+class="math inline">\(S\)</span>, or every vertex not in <span
+class="math inline">\(S\)</span>, so the remaining graph is still
+connected.</p>
+</details>
+<p>Okay, so let’s make sure that we avoid this. Begin by picking a
+vertex <span class="math inline">\(s \in S\)</span> and a vertex <span
+class="math inline">\(t \notin S\)</span>. For every edge <span
+class="math inline">\(xy \in \partial(S)\)</span>, add either <span
+class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span> to <span
+class="math inline">\(U\)</span>, but with a restriction: if <span
+class="math inline">\(x=s\)</span>, add <span
+class="math inline">\(y\)</span> to <span
+class="math inline">\(U\)</span>, and if <span
+class="math inline">\(y=t\)</span>, add <span
+class="math inline">\(x\)</span> to <span
+class="math inline">\(U\)</span>. Then in <span
+class="math inline">\(G-U\)</span>, there is no way to get from <span
+class="math inline">\(s\)</span> to <span
+class="math inline">\(t\)</span>, because <span class="math inline">\(s
+\in S\)</span>, <span class="math inline">\(t\notin S\)</span>, and we
+have destroyed all edges leaving <span
+class="math inline">\(S\)</span>.</p>
+<details class="qa">
+<summary>What could go wrong?</summary>
+<p>The restriction we’ve added doesn’t leave
+us an option to choose if one of the edges in <span
+class="math inline">\(\partial(S)\)</span> is the edge <span
+class="math inline">\(st\)</span>.</p>
+</details>
+<p>Okay, fair enough; let’s make sure that we pick a vertex <span
+class="math inline">\(s \in S\)</span> and a vertex <span
+class="math inline">\(t \notin S\)</span> that are not adjacent.</p>
+<details class="qa">
+<summary>What could go wrong?</summary>
+<p>Maybe every vertex in <span
+class="math inline">\(S\)</span> is adjacent to every vertex not in
+<span class="math inline">\(S\)</span>, so that no such <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> can be picked.</p>
+</details>
+<p>This is a surprising situation to be in! Let <span
+class="math inline">\(G\)</span> have <span
+class="math inline">\(n\)</span> vertices, and let <span
+class="math inline">\(|S|=k\)</span>. Then <span
+class="math inline">\(\partial(S)\)</span> contains all edges between
+the <span class="math inline">\(k\)</span> vertices in <span
+class="math inline">\(S\)</span> and the <span
+class="math inline">\(n-k\)</span> vertices not in <span
+class="math inline">\(S\)</span>: this is a lot: <span
+class="math inline">\(|\partial(S)| = k(n-k)\)</span>. We have assumed
+that <span class="math inline">\(\kappa&#39;(G) = |\partial(S)| =
+k(n-k)\)</span>, but in fact, <span class="math inline">\(k(n-k) &gt;
+n-1\)</span> except when <span class="math inline">\(k=1\)</span> or
+<span class="math inline">\(k=n-1\)</span>.</p>
+<p>Since we already know that <span class="math inline">\(\kappa&#39;(G)
+\le \delta(G)\)</span>, and in every <span
+class="math inline">\(n\)</span>-vertex graph, <span
+class="math inline">\(\delta(G) \le n-1\)</span>, only one possibility
+remains: <span class="math inline">\(\kappa&#39;(G) = n-1 =
+\delta(G)\)</span>.</p>
+<details class="qa">
+<summary>What graph must <span
+class="math inline">\(G\)</span> be?</summary>
+<p><span class="math inline">\(G\)</span>
+must be isomorphic to <span class="math inline">\(K_n\)</span>; this is
+the only <span class="math inline">\(n\)</span>-vertex graph with
+minimum degree <span class="math inline">\(n-1\)</span>.</p>
+</details>
+<p>When <span class="math inline">\(G\)</span> is isomorphic to <span
+class="math inline">\(K_n\)</span>, <span
+class="math inline">\(\kappa&#39;(G)=\delta(G)=n-1\)</span>, we’ve
+defined <span class="math inline">\(\kappa(G)=n-1\)</span> artificially
+(and this theorem is part of the reason why). So the inequality <span
+class="math inline">\(\kappa(G) \le \kappa&#39;(G)\)</span> is
+satisfied.</p>
+<p>Now we just have to carry out our argument assuming <span
+class="math inline">\(G\)</span> is not a copy of <span
+class="math inline">\(K_n\)</span>. This means that <span
+class="math inline">\(\delta(G) &lt; n-1\)</span>, so <span
+class="math inline">\(\kappa&#39;(G) &lt; n-1\)</span>, so <span
+class="math inline">\(|\partial(S)| &lt; n-1\)</span>. This means that
+not all <span class="math inline">\(k(n-k)\)</span> of the possible
+edges with one endpoint in <span class="math inline">\(S\)</span> are
+actually present. Therefore we can choose <span class="math inline">\(s
+\in S\)</span> and <span class="math inline">\(t \notin S\)</span> which
+are not adjacent, and construct <span class="math inline">\(U\)</span>
+by the following rule: for each edge <span class="math inline">\(xy \in
+\partial(S)\)</span>, add either <span class="math inline">\(x\)</span>
+or <span class="math inline">\(y\)</span> to <span
+class="math inline">\(U\)</span>, taking care not to add either <span
+class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>. As we’ve already shown, this is a
+vertex cut of size at most <span
+class="math inline">\(|\partial(S)|\)</span>, proving that <span
+class="math inline">\(\kappa(G) \le \kappa&#39;(G)\)</span>. ◻</p>
+</div>
+<p>Since this is a section called “Examples”, let me reassure you by
+means of an example that apart from the constraint <span
+class="math inline">\(\kappa(G) \le \kappa&#39;(G) \le
+\delta(G)\)</span>, almost all triples <span
+class="math inline">\((\kappa(G), \kappa&#39;(G), \delta(G))\)</span>
+are possible. There is only one other constraint on such triples: if
+<span class="math inline">\(\kappa(G)=0\)</span>, it is because <span
+class="math inline">\(G\)</span> is not connected, so <span
+class="math inline">\(\kappa&#39;(G)=0\)</span> as well.</p>
+<p>Let <span class="math inline">\(1 \le a \le b \le c\)</span>. To find
+a graph where <span class="math inline">\(\kappa(G) = a\)</span>, <span
+class="math inline">\(\kappa&#39;(G) = b\)</span>, and <span
+class="math inline">\(\delta(G) = c\)</span>, begin with two copies of
+<span class="math inline">\(K_{c+1}\)</span>. Let <span
+class="math inline">\(A\)</span> be a set of <span
+class="math inline">\(a\)</span> vertices in the first copy and let
+<span class="math inline">\(B\)</span> be a set of <span
+class="math inline">\(b\)</span> vertices in the second copy; add <span
+class="math inline">\(b\)</span> edges between <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span>, making sure to use each vertex in
+<span class="math inline">\(A\)</span> at least once and each vertex in
+<span class="math inline">\(B\)</span> exactly once. Call the result
+<span class="math inline">\(G_{a,b,c,d}\)</span>. An example of this
+construction with <span class="math inline">\(a=2\)</span>, <span
+class="math inline">\(b=4\)</span>, and <span
+class="math inline">\(c=8\)</span> is shown in <a class="booklink"
+href="#fig:kappa-delta" data-reference-type="ref"
+data-reference="fig:kappa-delta">Figure 26.2</a>.</p>
+<figure class="bookfig" id="fig:kappa-delta">
+<div class="subfigures">
+<img style="width: 45vw; max-width: 360px" src="../images/26-5.png">
+</div>
+<figcaption>A graph with <span
+class="math inline">\(\kappa(G)=2\)</span>, <span
+class="math inline">\(\kappa&#39;(G)=4\)</span>, and <span
+class="math inline">\(\delta(G)=8\)</span></figcaption>
+</figure>
+<details class="qa">
+<summary>Why is <span
+class="math inline">\(\kappa(G_{a,b,c,d})=a\)</span>?</summary>
+<p>The vertices in <span
+class="math inline">\(A\)</span> are an <span
+class="math inline">\(a\)</span>-vertex cut. If we delete fewer
+than <span class="math inline">\(a\)</span> vertices, we can find
+vertices <span class="math inline">\(x \in A\)</span> and <span
+class="math inline">\(y \in B\)</span> that are adjacent, and have not
+been deleted; since every vertex of <span
+class="math inline">\(G_{a,b,c,d}\)</span> is adjacent to either <span
+class="math inline">\(x\)</span> or <span
+class="math inline">\(y\)</span>, the graph will still be
+connected.</p>
+</details>
+<details class="qa">
+<summary>Why is <span
+class="math inline">\(\kappa&#39;(G_{a,b,c,d})=b\)</span>?</summary>
+<p>The edges between <span
+class="math inline">\(A\)</span> and <span
+class="math inline">\(B\)</span> are a <span
+class="math inline">\(b\)</span>-edge cut. If we delete fewer than <span
+class="math inline">\(b\)</span> edges, then in particular (because
+<span class="math inline">\(b \le c\)</span>, and <span
+class="math inline">\(\kappa&#39;(K_{c+1}) = c\)</span>) each copy of
+<span class="math inline">\(K_{c+1}\)</span> is connected; also, at
+least one edge between the two copies of <span
+class="math inline">\(K_{c+1}\)</span> remains, connecting them
+together.</p>
+</details>
+<details class="qa">
+<summary>Why is <span
+class="math inline">\(\delta(G_{a,b,c,d})=c\)</span>?</summary>
+<p>We started with two copies of <span
+class="math inline">\(K_{c+1}\)</span>, in which every vertex has
+degree <span class="math inline">\(c\)</span>. We added edges to <span
+class="math inline">\(a+b\)</span> vertices, which is at most <span
+class="math inline">\(2c\)</span>; therefore at least two vertices still
+have degree <span class="math inline">\(c\)</span>.</p>
+</details>
+<details class="qa">
+<summary>Why is there even a <span
+class="math inline">\(d\)</span> in <span
+class="math inline">\(G_{a,b,c,d}\)</span>?</summary>
+<p>No reason; I’m just messing with you.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="local-connectivity">Local connectivity</h2>
+<p>We often want to solve a problem which is similar to finding a vertex
+cut or edge cut in a graph, but more specialized.</p>
+<p>As I’m writing this chapter, it is November, and in the United
+States, Thanksgiving is coming up. Many people travel long distances to
+celebrate Thanksgiving with their family, but it’s also almost winter,
+so if you take a plane across the US, you might have to deal with
+cancellations due to snow and other winter weather. Some flights might
+be canceled, deleting an edge in the graph of possible airplane trips.
+In extreme circumstances, an entire airport might shut down and divert
+all flights, deleting a vertex.</p>
+<p>How many of these events must happen for you to be entirely unable to
+get to your destination? This is a bit like the question of computing
+edge connectivity (in the case of flight cancellations) or vertex
+connectivity (in the case of closed airports).</p>
+<p>In practice, vertex and edge connectivity of this graph are low. I
+can speak to this from personal experience: I have spent three years
+living in Urbana, Illinois. The local airport has flights to only two
+other airports: Chicago O’Hare and Dallas–Fort Worth. It was not a very
+reliable means of travel, especially in the winter!</p>
+<p>Suppose, however, that you live in New York City and your family
+lives in Los Angeles. You do not care if a few cancellations are enough
+to disconnect you from Urbana, because you’re not going to Urbana. In
+your case, the number of cancellations that would have to occur for all
+routes you could take to be blocked off is truly implausible.</p>
+<p>To model situations like this, we need a more specialized definition.
+Here, let <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> be two vertices in a graph <span
+class="math inline">\(G\)</span>; we will specifically consider what it
+takes to separate <span class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>.</p>
+<ul>
+<li><p>An <strong><span class="math inline">\(s-t\)</span> vertex
+cut</strong> (or just <strong><span class="math inline">\(s-t\)</span>
+cut</strong>) in <span class="math inline">\(G\)</span> is a vertex cut
+<span class="math inline">\(U\)</span> that separates <span
+class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>: vertices <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are in different connected components
+of <span class="math inline">\(G-U\)</span>. (In particular, <span
+class="math inline">\(U\)</span> must not contain either <span
+class="math inline">\(s\)</span> or <span
+class="math inline">\(t\)</span>.)</p>
+<p>The <strong><span class="math inline">\(s-t\)</span> connectivity in
+<span class="math inline">\(G\)</span></strong>, denoted <span
+class="math inline">\(\kappa_G(s,t)\)</span> or just <span
+class="math inline">\(\kappa(s,t)\)</span> if there is no need to
+specify the graph, is the smallest number of vertices in an <span
+class="math inline">\(s-t\)</span> cut.</p></li>
+<li><p>An <strong><span class="math inline">\(s-t\)</span> edge
+cut</strong> in <span class="math inline">\(G\)</span> is an edge cut
+<span class="math inline">\(X\)</span> that separates <span
+class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>: vertices <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are in different connected components
+of <span class="math inline">\(G-X\)</span>.</p>
+<p>The <strong><span class="math inline">\(s-t\)</span> edge
+connectivity in <span class="math inline">\(G\)</span></strong>, denoted
+<span class="math inline">\(\kappa&#39;_G(s,t)\)</span> or just <span
+class="math inline">\(\kappa(s,t)\)</span>, is the smallest number of
+edges in an <span class="math inline">\(s-t\)</span> edge cut.</p></li>
+</ul>
+<details class="qa">
+<summary>What happens to <span
+class="math inline">\(\kappa(s,t)\)</span> if <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are adjacent?</summary>
+<p>In this case, there is no vertex cut that
+separates <span class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>; we either disregard this case entirely
+or set <span class="math inline">\(\kappa(s,t) = \infty\)</span>.
+However, there are no problems with defining <span
+class="math inline">\(\kappa&#39;(s,t)\)</span>; we just have to make
+sure that <span class="math inline">\(st\)</span> is one of the edges we
+delete.</p>
+</details>
+<p>There are, broadly speaking, two reasons to care about <span
+class="math inline">\(s-t\)</span> cuts of the two types. One reason is
+an application such as your hypothetical Thanksgiving travel plans from
+New York City to Los Angeles, where you really only care about whether
+an <span class="math inline">\(s-t\)</span> path survives. There is
+another: as we will discover in the next few chapters, finding <span
+class="math inline">\(\kappa_G(s,t)\)</span> is sometimes much easier
+than finding <span class="math inline">\(\kappa(G)\)</span>. If we
+really want to know <span class="math inline">\(\kappa(G)\)</span>, we
+might perform several computations of <span
+class="math inline">\(\kappa_G(s,t)\)</span> instead.</p>
+<details class="qa">
+<summary>If you were given a table of <span
+class="math inline">\(\kappa_G(s,t)\)</span> and <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span> for all pairs of
+vertices <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span>, could you use it to determine <span
+class="math inline">\(\kappa(G)\)</span> and <span
+class="math inline">\(\kappa&#39;(G)\)</span>?</summary>
+<p>Yes <span
+class="math inline">\(\kappa&#39;(G)\)</span> is the minimum of <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span> over all pairs <span
+class="math inline">\(\{s,t\}\)</span>, and if <span
+class="math inline">\(G\)</span> is not a complete graph, <span
+class="math inline">\(\kappa(G)\)</span> is the minimum of <span
+class="math inline">\(\kappa_G(s,t)\)</span> over all non-adjacent pairs
+<span class="math inline">\(\{s,t\}\)</span>.</p>
+</details>
+<p>The quantities <span class="math inline">\(\kappa(s,t)\)</span> and
+<span class="math inline">\(\kappa&#39;(s,t)\)</span> are the solutions
+to optimization problems: of all <span
+class="math inline">\(s-t\)</span> cuts of the appropriate type, we want
+to find the smallest. Finding upper bounds is, in both cases,
+straightforward (if not necessarily easy): if you find an <span
+class="math inline">\(s-t\)</span> cut <span
+class="math inline">\(U\)</span>, then you know that <span
+class="math inline">\(\kappa(s,t) \le |U|\)</span>. But how do we prove
+a lower bound?</p>
+<figure class="bookfig" id="fig:s-t-paths">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:internally-disjoint-paths">
+<img style="width: 21vw; max-width: 168px" src="../images/26-6.png">
+<figcaption>Internally disjoint paths</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:edge-disjoint-paths">
+<img style="width: 21vw; max-width: 168px" src="../images/26-7.png">
+<figcaption>Edge-disjoint paths</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:just-three-paths">
+<img style="width: 21vw; max-width: 168px" src="../images/26-8.png">
+<figcaption>Just some paths</figcaption>
+</figure>
+</div>
+<figcaption>Three different sets of three <span
+class="math inline">\(s-t\)</span> paths</figcaption>
+</figure>
+<p>Here’s one possible answer. Suppose that the graph contains a
+subgraph such as the one in <a class="booklink"
+href="#fig:internally-disjoint-paths" data-reference-type="ref"
+data-reference="fig:internally-disjoint-paths">Figure 26.3(a)</a>. It is the union
+of three <span class="math inline">\(s-t\)</span> paths (a blue path, a
+red path, and a yellow path). Moreover, the three paths share no
+internal vertices. Then it’s clear that <span
+class="math inline">\(\kappa(s,t) \ge 3\)</span>: we need to delete at
+least one of the internal vertices from each path if we want to
+disconnect <span class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>.</p>
+<details class="qa">
+<summary>Why is it important that the three paths
+share no internal vertices?</summary>
+<p>Consider the paths in <a class="booklink"
+href="#fig:edge-disjoint-paths" data-reference-type="ref"
+data-reference="fig:edge-disjoint-paths">Figure 26.3(b)</a>, instead. They provide
+three ways to get from <span class="math inline">\(s\)</span> to <span
+class="math inline">\(t\)</span>, but some vertices are repeated. It’s
+possible to destroy multiple paths by deleting just one vertex, and in
+fact all three paths can be destroyed by deleting <span
+class="math inline">\(2\)</span> vertices.</p>
+</details>
+<p>The paths in <a class="booklink" href="#fig:edge-disjoint-paths"
+data-reference-type="ref"
+data-reference="fig:edge-disjoint-paths">Figure 26.3(b)</a> are still useful,
+though: they share no edges. If we seek to disconnect <span
+class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span> by deleting edges, the existence of
+such paths proves that at least three edges need to be deleted: one from
+each path. Compare this to the paths in <a class="booklink"
+href="#fig:just-three-paths" data-reference-type="ref"
+data-reference="fig:just-three-paths">Figure 26.3(c)</a>, which have no special
+properties relative to each other! Here, we can destroy all three paths
+by deleting just two edges.</p>
+<p>To generalize, we say that two paths in a graph are
+<strong>internally disjoint</strong> if they do not share any internal
+vertices; they are <strong>edge-disjoint</strong> if they do not share
+any edges. I want to emphasize that both of these definitions are
+properties a pair of paths can have. It would not make sense to look at
+an <span class="math inline">\(s-t\)</span> path and ask, “Is this <span
+class="math inline">\(s-t\)</span> path internally disjoint or not?”</p>
+<p>For a set of paths, such as what we see in <a class="booklink"
+href="#fig:s-t-paths" data-reference-type="ref"
+data-reference="fig:s-t-paths">Figure 26.3</a>, the formally correct phrasing
+would be that the paths in a set are “pairwise internally disjoint” if
+no two paths share internal vertices, and “pairwise edge-disjoint” if no
+two paths share edges. The word “pairwise” emphasizes that we consider
+the paths two at a time, rather than all at once; for a set of <span
+class="math inline">\(100\)</span> paths, it’s not enough to know that
+there’s no vertex that all <span class="math inline">\(100\)</span>
+paths pass through.</p>
+<p>This is a mouthful. To make it a little bit easier, I will talk about
+a “set of internally disjoint paths” or a “set of edge-disjoint paths”
+to mean that any two paths in the set are internally disjoint or
+edge-disjoint, respectively. In case you are confused, always think back
+to this example and the argument we are trying to make with the set of
+paths! We want the paths to be sufficiently separate that to destroy
+them all (by deleting whichever of vertices or edges we’re thinking
+about) we need to handle each path separately.</p>
+<p>We will do a lot more with this idea in the next two chapters. For
+now, I will use it to go one step further beyond <a class="booklink"
+href="#prop:cube-3-connected" data-reference-type="ref"
+data-reference="prop:cube-3-connected">Proposition 26.2</a>.</p>
+<div id="prop:q4-4-connected" class="prop">
+<p><strong>Proposition 26.4</strong>. <em>The hypercube graph <span
+class="math inline">\(Q_4\)</span> is <span
+class="math inline">\(4\)</span>-connected.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Our strategy will be to compute <span
+class="math inline">\(\kappa(Q_4)\)</span> by computing <span
+class="math inline">\(\kappa(s,t)\)</span> for every <span
+class="math inline">\(s\)</span> and every <span
+class="math inline">\(t\)</span>. But first, let me begin with a bit of
+review of <span class="math inline">\(Q_4\)</span>. This graph has <span
+class="math inline">\(2^4 = 16\)</span> vertices, which are <span
+class="math inline">\(4\)</span>-bit binary strings <span
+class="math inline">\(b_1b_2b_3b_4\)</span>. Two vertices are adjacent
+if the binary strings agree in <span class="math inline">\(3\)</span>
+out of <span class="math inline">\(4\)</span> positions, and only
+disagree in <span class="math inline">\(1\)</span> position.</p>
+<p>The hypercube graph <span class="math inline">\(Q_4\)</span> has many
+automorphisms. To review some concepts you may not have thought about
+since <a class="booklink" href="../beginning/isomorphism.html">Chapter 2</a>, I’ll write them
+out in detail. We’ll need two types of automorphisms of <span
+class="math inline">\(Q_4\)</span> to reduce the casework we have to
+do:</p>
+<ul>
+<li><p>For each position <span class="math inline">\(i\)</span>, let
+<span class="math inline">\(\varphi_i \colon V(Q_4) \to V(Q_4)\)</span>
+be the function that flips the <span
+class="math inline">\(i\)</span><sup>th</sup> bit; for example, <span
+class="math inline">\(\varphi_3(0101) = 0111\)</span>. This is a
+bijection because it is its own inverse. It is an automorphism because
+when we compare two binary strings <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, if we flip the <span
+class="math inline">\(i\)</span><sup>th</sup> bit in both of them, it
+doesn’t change which positions they agree in.</p></li>
+<li><p>For every two positions <span class="math inline">\(i\)</span>
+and <span class="math inline">\(j\)</span>, let <span
+class="math inline">\(\varphi_{ij} \colon V(Q_4) \to V(Q_4)\)</span> be
+the function that swaps the <span
+class="math inline">\(i\)</span><sup>th</sup> and <span
+class="math inline">\(j\)</span><sup>th</sup> bits: for example, <span
+class="math inline">\(\varphi_{13}(1001) = 0011\)</span>. This is a
+bijection because it is its own inverse. It is an automorphism because
+when we compare two binary strings <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, applying <span
+class="math inline">\(\varphi_{ij}\)</span> to both might move a
+position they disagree in (from <span class="math inline">\(i\)</span>
+to <span class="math inline">\(j\)</span> or from <span
+class="math inline">\(j\)</span> to <span
+class="math inline">\(i\)</span>) but won’t change the number of
+disagreements.</p></li>
+</ul>
+<p>Our goal is to compute <span
+class="math inline">\(\kappa(s,t)\)</span> for every pair of vertices
+<span class="math inline">\(\{s,t\}\)</span>. There are <span
+class="math inline">\(\binom{16}{2} = 90\)</span> pairs to test if we do
+it the hard way. However, by applying the automorphisms above, we can
+reduce all <span class="math inline">\(90\)</span> cases to just a few!
+The general logic is this: if <span
+class="math inline">\(\varphi\)</span> is any automorphism of <span
+class="math inline">\(Q_4\)</span>, then <span
+class="math inline">\(\kappa(s,t) = \kappa(\varphi(s),
+\varphi(t))\)</span>.</p>
+<details class="qa">
+<summary>How do we know this?</summary>
+<p>If there is a vertex cut <span
+class="math inline">\(U\)</span> separating <span
+class="math inline">\(s\)</span> from <span
+class="math inline">\(t\)</span>, then applying <span
+class="math inline">\(\varphi\)</span> to its vertices gives a vertex
+cut of the same size separating <span
+class="math inline">\(\varphi(s)\)</span> from <span
+class="math inline">\(\varphi(t)\)</span>. In the other direction,
+applying <span class="math inline">\(\varphi^{-1}\)</span> to the
+vertices of a <span class="math inline">\(\varphi(s)-\varphi(t)\)</span>
+cut gives an <span class="math inline">\(s-t\)</span> cut of the same
+size.</p>
+</details>
+<figure class="bookfig" id="fig:q4-s-t-paths">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:Q4-for-paths">
+<img style="width: 19vw; max-width: 152px" src="../images/26-9.png">
+<figcaption><span class="math inline">\(Q_4\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:distance-2-kappa">
+<img style="width: 20vw; max-width: 160px" src="../images/26-10.png">
+<figcaption><span class="math inline">\(\kappa(0000,0011) \ge
+4\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:distance-3-kappa">
+<img style="width: 20vw; max-width: 160px" src="../images/26-11.png">
+<figcaption><span class="math inline">\(\kappa(0000,0111) \ge
+4\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:distance-4-kappa">
+<img style="width: 21vw; max-width: 168px" src="../images/26-12.png">
+<figcaption><span class="math inline">\(\kappa(0000,1111) \ge
+4\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Sets of internally disjoint paths in <span
+class="math inline">\(Q_4\)</span></figcaption>
+</figure>
+<p>Consider any pair <span class="math inline">\(s,t \in
+V(Q_4)\)</span>. First, some composition of the automorphisms <span
+class="math inline">\(\varphi_1, \dots, \varphi_4\)</span> maps <span
+class="math inline">\(s\)</span> to <span
+class="math inline">\(0000\)</span> and <span
+class="math inline">\(t\)</span> to some vertex <span
+class="math inline">\(t&#39;\)</span>. Therefore <span
+class="math inline">\(\kappa(s,t) = \kappa(0000,t&#39;)\)</span>. The
+second type of automorphisms (the <span
+class="math inline">\(\varphi_{ij}\)</span>’s) leave <span
+class="math inline">\(0000\)</span> unchanged, but some composition of
+them sorts the bits of <span class="math inline">\(t&#39;\)</span> in
+ascending order: to one of <span class="math inline">\(0001\)</span>,
+<span class="math inline">\(0011\)</span>, <span
+class="math inline">\(0111\)</span>, or <span
+class="math inline">\(1111\)</span>. Therefore <span
+class="math display">\[\kappa(Q_4) = \min\Big\{\kappa(0000,0001),\,
+\kappa(0000,0011),\, \kappa(0000,0111),\, \kappa(0000,1111)
+\Big\}.\]</span> Of these four cases, <span
+class="math inline">\(\kappa(0000,0001) = \infty\)</span> because <span
+class="math inline">\(0000\)</span> and <span
+class="math inline">\(0001\)</span> are adjacent; we can skip this one.
+For the other three, the vertex cut <span class="math inline">\(\{0001,
+0010, 0100, 1000\}\)</span> consisting of all four neighbors of <span
+class="math inline">\(0000\)</span> separates <span
+class="math inline">\(0000\)</span> from the other vertices, so they are
+all at most <span class="math inline">\(4\)</span>. Finally, <a class="booklink"
+href="#fig:q4-s-t-paths" data-reference-type="ref"
+data-reference="fig:q4-s-t-paths">Figure 26.4</a> shows that in all three of
+these cases, we can find a set of <span class="math inline">\(4\)</span>
+internally disjoint paths. Therefore <span
+class="math inline">\(4\)</span> is a lower bound as well, and we
+conclude that <span class="math inline">\(\kappa(Q_4) =
+4\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>What is <span
+class="math inline">\(\kappa&#39;(Q_4)\)</span>?</summary>
+<p>By <a class="booklink" href="#thm:kappa-delta"
+data-reference-type="ref" data-reference="thm:kappa-delta">Theorem 26.3</a>, it
+is sandwiched between <span class="math inline">\(\kappa(Q_4)\)</span>
+and <span class="math inline">\(\delta(Q_4)\)</span>. Both of these are
+<span class="math inline">\(4\)</span>, so <span
+class="math inline">\(\kappa&#39;(Q_4) = 4\)</span> as well.</p>
+</details>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="duality">Duality</h2>
+<p>The technique of internally disjoint paths seems pretty powerful
+based on this example, but there is an unresolved question. If we use
+this technique to prove lower bounds on <span
+class="math inline">\(\kappa(s,t)\)</span> or <span
+class="math inline">\(\kappa&#39;(s,t)\)</span>, will we always be able
+to prove a lower bound equal to the true value of these numbers? Or is
+it possible that in some cases, <span class="math inline">\(\kappa(s,t)
+= 4\)</span>, but the largest set of internally disjoint paths only
+contains <span class="math inline">\(3\)</span> paths?</p>
+<p>In the next chapter, we will prove that this will never happen: not
+for vertices, and not for edges. In preparation, let me tell you about
+one framework to think about the relationship between <span
+class="math inline">\(s-t\)</span> cuts and sets of disjoint paths:
+optimization duality.</p>
+<p>Optimization duality is a relationship that can exist between two
+optimization problems: a maximization problem and a minimization
+problem. We want to be fairly general here, but not so general that we
+get lost in abstraction. Let’s say that:</p>
+<ul>
+<li><p>The maximization problem is, given a set <span
+class="math inline">\(\mathcal X\)</span> and a function <span
+class="math inline">\(f\colon \mathcal X \to \mathbb R\)</span>, to find
+an element <span class="math inline">\(x \in \mathcal X\)</span> such
+that <span class="math inline">\(f(x)\)</span> is as large as possible.
+Written concisely, it is the problem of finding <span
+class="math inline">\(\max\{f(x) : x \in \mathcal X\}\)</span>.</p></li>
+<li><p>The minimization problem is, given a set <span
+class="math inline">\(\mathcal Y\)</span> and a function <span
+class="math inline">\(g \colon \mathcal Y \to \mathbb R\)</span>, to
+find an element <span class="math inline">\(y \in \mathcal Y\)</span>
+such that <span class="math inline">\(g(y)\)</span> is as small as
+possible. Written concisely, it is the problem of finding <span
+class="math inline">\(\min\{g(y): y \in \mathcal Y\}\)</span>.</p></li>
+</ul>
+<p>Let’s try putting some problems we’ve already studied into this
+language. Don’t worry too much about how the functions <span
+class="math inline">\(f\)</span> and <span
+class="math inline">\(g\)</span> are implemented; it’s enough to know
+they exist.</p>
+<details class="qa">
+<summary>In the maximization problem of finding the
+matching number of a graph <span class="math inline">\(G\)</span>, what
+is <span class="math inline">\(\mathcal X\)</span> and what is <span
+class="math inline">\(f\)</span>?</summary>
+<p>The set <span
+class="math inline">\(\mathcal X\)</span> is the set of all matchings in
+<span class="math inline">\(G\)</span>. If <span class="math inline">\(x
+\in \mathcal X\)</span> is such a matching, then <span
+class="math inline">\(f(x)\)</span> is the number of edges in it.</p>
+</details>
+<details class="qa">
+<summary>In the minimization problem of finding the
+chromatic number of a graph <span class="math inline">\(G\)</span>, what
+is <span class="math inline">\(\mathcal Y\)</span> and what is <span
+class="math inline">\(g\)</span>?</summary>
+<p>The set <span
+class="math inline">\(\mathcal Y\)</span> is the set of all proper
+colorings of <span class="math inline">\(G\)</span>. If <span
+class="math inline">\(y \in \mathcal Y\)</span> is such a coloring, then
+<span class="math inline">\(g(y)\)</span> is the number of colors used
+by <span class="math inline">\(y\)</span>.</p>
+</details>
+<p>Optimization duality comes in two forms: weak and strong. To begin
+with, we say that a maximization problem <span
+class="math inline">\(\max\{f(x) : x \in \mathcal X\}\)</span> and a
+minimization problem <span class="math inline">\(\min\{g(y) : y \in
+\mathcal Y\}\)</span> are in <em>weak duality</em> if <span
+class="math inline">\(f(x) \ge g(y)\)</span> for every <span
+class="math inline">\(x \in \mathcal X\)</span> and every <span
+class="math inline">\(y \in \mathcal Y\)</span>. Equivalently, <span
+class="math display">\[\max\{f(x) : x \in \mathcal X\} \le \min\{g(y) :
+y \in \mathcal Y\}\]</span> is the inequality that characterizes weak
+duality.</p>
+<p>Why is this helpful? Well, consider the example of matchings and
+vertex covers in graphs: in the entire textbook, this is perhaps our
+best example of dual optimization problems. By <a class="booklink" href="../matchings/bipartite.html#prop:weak-duality">Proposition 13.4</a>, whenever
+<span class="math inline">\(M\)</span> is a matching and <span
+class="math inline">\(U\)</span> is a vertex cover in the same graph
+<span class="math inline">\(G\)</span>, we have <span
+class="math inline">\(|E(M)| \le |U|\)</span>: the maximization problem
+is always bounded above by the minimization problem. This means we can
+try to find small vertex covers to get upper bounds on the size of a
+matching: upper bounds that are otherwise hard to come by.</p>
+<p>In general, duality fills a gap in our understanding of an
+optimization problem. By default, if we have an optimization problem to
+maximize <span class="math inline">\(f(x)\)</span> over all <span
+class="math inline">\(x \in X\)</span>, and we’ve worked on it for a
+while, we might not have anything to show for our progress except some
+element <span class="math inline">\(x^* \in X\)</span> for which <span
+class="math inline">\(f(x^*)\)</span> is the largest found so far. This
+proves a lower bound on the optimal value: <span
+class="math inline">\(\max\{f(x) : x \in \mathcal X\}\)</span> is at
+least <span class="math inline">\(f(x^*)\)</span>.</p>
+<p>To prove an upper bound on <span class="math inline">\(\max\{f(x) : x
+\in \mathcal X\}\)</span>, we could try every element of <span
+class="math inline">\(\mathcal X\)</span> to see which is best. Or, we
+could come up with and prove an insightful theorem that gives a general
+upper bound. These both seem very hard. But if we have a dual problem
+<span class="math inline">\(\min\{g(y) : y \in \mathcal Y\}\)</span>,
+then we can switch to working on that problem, instead! After a while,
+the element <span class="math inline">\(y^* \in Y\)</span> for
+which <span class="math inline">\(g(y^*)\)</span> is the smallest found
+so far is probably pretty good. This value <span
+class="math inline">\(g(y^*)\)</span> will be an upper bound on our
+original problem: by weak duality, <span
+class="math inline">\(\max\{f(x) : x \in \mathcal X\}\)</span> is at
+most <span class="math inline">\(g(y^*)\)</span>.</p>
+<p>The reason weak duality is “weak” is that the bounds we get this way
+might turn out to be very bad. Even if we’ve found the best <span
+class="math inline">\(x^*\)</span> we can, weak duality does not
+guarantee us a way to ever prove that it’s the best. If the two dual
+problems meet in the middle, and <span class="math display">\[\max\{f(x)
+: x \in \mathcal X\} \le \min\{g(y) : y \in \mathcal Y\},\]</span> we
+say that they are in <em>strong duality</em>.</p>
+<p>In the worst of all possible worlds, there is no structure to <span
+class="math inline">\(\mathcal X\)</span>, no meaning to <span
+class="math inline">\(f\)</span>, and no way to find <span
+class="math inline">\(\max\{f(x) : x \in \mathcal X\}\)</span> except by
+exhaustive search. In such a world, even if you find the optimal
+solution <span class="math inline">\(x^*\)</span> after hundreds of
+hours of computing time, skeptics won’t trust you: they will say that
+maybe your software had a bug in it, and you missed some cases. But with
+strong duality,<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> you can find an optimal solution
+<span class="math inline">\(y^*\)</span> to the dual problem. Now you
+can silence the skeptics by simply checking that <span
+class="math inline">\(f(x^*) = g(y^*)\)</span>; this is a (hopefully)
+quick way of demonstrating that both solutions are optimal.</p>
+<p>Again, matchings and vertex covers are an ideal example, because the
+duality here is sometimes, but not always strong.</p>
+<details class="qa">
+<summary>When is there strong duality between
+finding the largest matching in <span class="math inline">\(G\)</span>
+and finding the smallest vertex cover in <span
+class="math inline">\(G\)</span>?</summary>
+<p>By Kőnig’s theorem (<a class="booklink" href="../matchings/konig.html#thm:konig">Theorem 14.2</a>), strong duality holds when
+<span class="math inline">\(G\)</span> is bipartite.</p>
+</details>
+<p>(By the way, you should brush up on Kőnig’s theorem in preparation
+for the next chapter; it will come in handy!)</p>
+<p>So how does this apply to vertex and edge connectivity? The version
+of the problem that exhibits duality is the problem with cuts and paths
+between two specific vertices <span class="math inline">\(s\)</span> and
+<span class="math inline">\(t\)</span>; the “global” version is not as
+nice.</p>
+<p>Start with the problem of finding <span
+class="math inline">\(\kappa_G(s,t)\)</span>. This is a minimization
+problem: we are looking for the smallest <span
+class="math inline">\(s-t\)</span> cut in <span
+class="math inline">\(G\)</span>. The corresponding maximization problem
+is the problem of finding the largest set of internally disjoint <span
+class="math inline">\(s-t\)</span> paths. So far, we know:</p>
+<div id="prop:menger-weak" class="prop">
+<p><strong>Proposition 26.5</strong>. <em>Let <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> be two vertices in a graph <span
+class="math inline">\(G\)</span>. If there is a set of <span
+class="math inline">\(k\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>, then <span
+class="math inline">\(\kappa_G(s,t) \ge k\)</span>: there is no <span
+class="math inline">\(s-t\)</span> cut with fewer than <span
+class="math inline">\(k\)</span> vertices.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Take any set <span class="math inline">\(U\)</span>
+of fewer than <span class="math inline">\(k\)</span> vertices, with
+<span class="math inline">\(s,t \notin U\)</span>, that we suspect might
+be an <span class="math inline">\(s-t\)</span> cut. Every vertex <span
+class="math inline">\(x \in U\)</span> lies on at most one of the <span
+class="math inline">\(s-t\)</span> paths in our set, because they are
+internally disjoint. There are <span class="math inline">\(k\)</span>
+paths, and fewer than <span class="math inline">\(k\)</span> vertices in
+<span class="math inline">\(U\)</span>, so there is at least one path
+with no vertices of <span class="math inline">\(U\)</span> on it.</p>
+<p>That path still exists in <span class="math inline">\(G-U\)</span>,
+proving that <span class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> are in the same connected component of
+<span class="math inline">\(G-U\)</span>. So <span
+class="math inline">\(U\)</span> is not an <span
+class="math inline">\(s-t\)</span> cut, after all. ◻</p>
+</div>
+<details class="qa">
+<summary>What kind of duality does <a class="booklink"
+href="#prop:menger-weak" data-reference-type="ref"
+data-reference="prop:menger-weak">Proposition 26.5</a> give us?</summary>
+<p>Weak duality! The proposition gives an
+inequality between the largest number of internally disjoint <span
+class="math inline">\(s-t\)</span> paths and the smallest number of
+vertices in an <span class="math inline">\(s-t\)</span> cut, but it does
+not guarantee that they meet in the middle. So far, we know of no reason
+why there can’t be a graph <span class="math inline">\(G\)</span> with
+only <span class="math inline">\(10\)</span> internally disjoint <span
+class="math inline">\(s-t\)</span> paths, but no <span
+class="math inline">\(s-t\)</span> cut with fewer than <span
+class="math inline">\(20\)</span> vertices.</p>
+</details>
+<p>Similarly, we can prove weak duality between the minimization problem
+of finding the smallest <span class="math inline">\(s-t\)</span> edge
+cut, and the maximization problem of finding the largest set of
+edge-disjoint <span class="math inline">\(s-t\)</span> paths:</p>
+<div id="prop:edge-menger-weak" class="prop">
+<p><strong>Proposition 26.6</strong>. <em>Let <span
+class="math inline">\(s\)</span> and <span
+class="math inline">\(t\)</span> be two vertices in a graph <span
+class="math inline">\(G\)</span>. If there is a set of <span
+class="math inline">\(k\)</span> edge-disjoint <span
+class="math inline">\(s-t\)</span> paths in <span
+class="math inline">\(G\)</span>, then <span
+class="math inline">\(\kappa&#39;_G(s,t) \ge k\)</span>: there is no
+<span class="math inline">\(s-t\)</span> edge cut with fewer than <span
+class="math inline">\(k\)</span> edges.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> As before, but replacing vertices by edges. The key
+point is that every edge in <span class="math inline">\(G\)</span> lies
+on at most one path in our set. A set of fewer than <span
+class="math inline">\(k\)</span> edges cannot be an <span
+class="math inline">\(s-t\)</span> edge cut, because one of our <span
+class="math inline">\(s-t\)</span> paths will avoid it. ◻</p>
+</div>
+<details class="qa">
+<summary>Is there also weak duality between <span
+class="math inline">\(s-t\)</span> edge cuts and internally disjoint
+<span class="math inline">\(s-t\)</span> paths?</summary>
+<p>Yes! Internally disjoint <span
+class="math inline">\(s-t\)</span> paths are, in particular,
+edge-disjoint.</p>
+<p>But whether or not strong duality will hold, we’d like to aim for the
+“least weak” weak duality, so we don’t want to restrict our maximization
+problem unnecessarily. The most general sets of <span
+class="math inline">\(s-t\)</span> paths that will work to give a lower
+bound on <span class="math inline">\(\kappa&#39;_G(s,t)\)</span> are the
+sets of edge-disjoint paths, so we want to use those.</p>
+</details>
+<p>In <a class="booklink" href="../connectivity/menger.html">Chapter 27</a>, we will prove that in both
+cases, strong duality holds: a result known as Menger’s theorem.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Let <span class="math inline">\(G\)</span> be the graph shown
+below.</p>
+<div class="minifig">
+<img style="width: 20vw; max-width: 160px" src="../images/26-13.png">
+</div>
+<ol type="a">
+<li><p>Find the vertex connectivity <span
+class="math inline">\(\kappa(G)\)</span>.</p></li>
+<li><p>Find the <span class="math inline">\(s-t\)</span> edge
+connectivity <span
+class="math inline">\(\kappa&#39;_G(s,t)\)</span>.</p></li>
+</ol></li>
+<li><ol type="a">
+<li><p>Prove that <span class="math inline">\(\kappa(Q_4) = 4\)</span>
+directly: by showing that no set of <span
+class="math inline">\(3\)</span> deleted vertices can disconnect <span
+class="math inline">\(Q_4\)</span>. Using <a class="booklink"
+href="#prop:cube-3-connected" data-reference-type="ref"
+data-reference="prop:cube-3-connected">Proposition 26.2</a> may help.</p></li>
+<li><p>Prove that <span class="math inline">\(\kappa(Q_n) = n\)</span>
+by induction on <span class="math inline">\(n\)</span>, either directly
+or using the idea of internally disjoint paths.</p></li>
+</ol></li>
+<li><p>In <a class="booklink" href="../degrees/regular.html">Chapter 5</a>, the <em>Harary graph</em>
+<span class="math inline">\(H_{n,r}\)</span> was a particular circulant
+graph we used in <a class="booklink" href="../degrees/regular.html#thm:regular-graphs">Theorem 5.1</a> to give an
+example of an <span class="math inline">\(r\)</span>-regular graph on
+<span class="math inline">\(n\)</span> vertices.</p>
+<p>In fact, more is true: whenever <span class="math inline">\(0 \le r
+\le n-1\)</span> and at least one of <span
+class="math inline">\(r\)</span> and <span
+class="math inline">\(n\)</span> is even, the Harary graph <span
+class="math inline">\(H_{n,r}\)</span> provides an example of an <span
+class="math inline">\(r\)</span>-regular graph with <span
+class="math inline">\(\kappa(H_{n,r}) = r\)</span>. It achieves the
+minimum possible number of edges in an <span
+class="math inline">\(r\)</span>-connected <span
+class="math inline">\(n\)</span>-vertex graph.</p>
+<ol type="a">
+<li><p>Prove that <span class="math inline">\(\kappa(H_{n,r}) =
+r\)</span> for all even <span class="math inline">\(n\)</span> when
+<span class="math inline">\(r=3\)</span>. The Harary graphs <span
+class="math inline">\(H_{6,3}\)</span>, <span
+class="math inline">\(H_{8,3}\)</span>, and <span
+class="math inline">\(H_{10,3}\)</span> are shown as examples below:</p>
+<div class="minifig">
+<img style="width: 11vw; max-width: 88px" src="../images/26-14.png"> <img style="width: 12vw; max-width: 96px" src="../images/26-15.png"> <img style="width: 12vw; max-width: 96px" src="../images/26-16.png">
+</div></li>
+<li><p>Prove that <span class="math inline">\(\kappa(H_{n,r}) =
+r\)</span> for all <span class="math inline">\(n\)</span> when <span
+class="math inline">\(r=4\)</span>. The Harary graphs <span
+class="math inline">\(H_{8,4}\)</span>, <span
+class="math inline">\(H_{9,4}\)</span>, and <span
+class="math inline">\(H_{10,4}\)</span> are shown as examples below:</p>
+<div class="minifig">
+<img style="width: 12vw; max-width: 96px" src="../images/26-17.png"> <img style="width: 12vw; max-width: 96px" src="../images/26-18.png"> <img style="width: 12vw; max-width: 96px" src="../images/26-19.png">
+</div></li>
+<li><p>If you are feeling confident, prove that <span
+class="math inline">\(\kappa(H_{n,r})=r\)</span> for all valid choices
+of <span class="math inline">\(n\)</span> and <span
+class="math inline">\(r\)</span>.</p></li>
+<li><p>Give an example of a connected <span
+class="math inline">\(r\)</span>-regular circulant graph which is not
+<span class="math inline">\(r\)</span>-connected. (The smallest example
+has <span class="math inline">\(8\)</span> vertices.)</p></li>
+</ol></li>
+<li><p>The Petersen graph is <span
+class="math inline">\(3\)</span>-connected.</p>
+<ol type="a">
+<li><p>Prove this by picking two vertices of the Petersen graph that are
+not adjacent, and finding a set of three internally disjoint paths
+between them.</p></li>
+<li><p>Prove this by picking a vertex of the Petersen graph, deleting
+it, and finding an ear decomposition of the remaining graph.</p></li>
+<li><p>Explain, using automorphisms of the Petersen graph, why either of
+the strategies above is a fully general proof that the Petersen graph is
+<span class="math inline">\(3\)</span>-connected.</p></li>
+</ol></li>
+<li><p>A graph is called fragile if it has a vertex cut which is an
+independent set.</p>
+<ol type="a">
+<li><p>Prove if a graph with at least <span class="math inline">\(3\)</span> vertices has clique number <span class="math inline">\(2\)</span>, then it is fragile.</p></li>
+<li><p>For all <span class="math inline">\(n \ge 3\)</span>, find an
+example of a graph with <span class="math inline">\(n\)</span> vertices
+and <span class="math inline">\(2n-3\)</span> edges which is not
+fragile.</p></li>
+</ol>
+<p>(This exercise is based on some observations in “A note on fragile
+graphs” by Guantao Chen and Xingxing Yu <span class="citation" data-cites="Chen02"><a href="../appendix/bibliography.html#ref-Chen02">[16]</a></span>.)</p></li>
+<li><p>Let <span class="math inline">\(D\)</span> be a <em>strongly
+connected digraph</em> with at least <span
+class="math inline">\(3\)</span> vertices (as defined in <a class="booklink" href="../trees/dags.html">Chapter 12</a>), and let <span
+class="math inline">\(G\)</span> be its <em>underlying graph</em> (as
+defined in <a class="booklink" href="../degrees/multigraphs.html">Chapter 7</a>). You may either
+assume that <span class="math inline">\(D\)</span> never contains both
+arcs <span class="math inline">\((x,y)\)</span> and <span
+class="math inline">\((y,x)\)</span>, or make <span
+class="math inline">\(G\)</span> a multigraph with two copies of edge
+<span class="math inline">\(xy\)</span> in this case.</p>
+<ol type="a">
+<li><p>Prove that <span class="math inline">\(\kappa&#39;(G) \ge
+2\)</span>.</p></li>
+<li><p>Give an example showing that it is not necessarily true that
+<span class="math inline">\(\kappa(G) \ge 2\)</span>.</p></li>
+</ol></li>
+<li><p>Without making use of symmetry, the strategy used to prove
+<a class="booklink" href="#prop:q4-4-connected" data-reference-type="ref"
+data-reference="prop:q4-4-connected">Proposition 26.4</a> would seem hopeless,
+because there are too many pairs <span
+class="math inline">\((s,t)\)</span> for which <span
+class="math inline">\(\kappa(s,t)\)</span> needs to be verified.
+However, it is often enough to check a smaller, but well-chosen set of
+pairs. The following strategy is due to Abdol Esfahanian and
+S. L. Hakimi <span class="citation" data-cites="Esfahanian84"><a href="../appendix/bibliography.html#ref-Esfahanian84">[32]</a></span>.</p>
+<p>Let <span class="math inline">\(x\)</span> be an arbitrary vertex of
+a graph <span class="math inline">\(G\)</span> which is not complete,
+and suppose that the following is true:</p>
+<ul>
+<li><p>For every vertex <span class="math inline">\(y\)</span> not
+adjacent to <span class="math inline">\(x\)</span>, <span
+class="math inline">\(\kappa_G(x,y) \ge k\)</span>.</p></li>
+<li><p>For every two vertices <span class="math inline">\(y,z\)</span>
+that are adjacent to <span class="math inline">\(x\)</span> but not to
+each other, <span class="math inline">\(\kappa_G(y,z) \ge
+k\)</span>.</p></li>
+</ul>
+<p>Prove that <span class="math inline">\(\kappa(G) \ge
+k\)</span>.</p></li>
+<li><p>It is tempting to guess that the edge connectivity <span
+class="math inline">\(\kappa&#39;(G)\)</span> is equal to <span
+class="math inline">\(\kappa(L(G))\)</span>: the vertex connectivity of
+the line graph of <span class="math inline">\(G\)</span>. However, this
+is false.</p>
+<ol type="a">
+<li><p>Prove that every vertex cut in <span
+class="math inline">\(L(G)\)</span> corresponds to an edge cut in <span
+class="math inline">\(G\)</span>. Deduce that <span
+class="math inline">\(\kappa&#39;(G) \le \kappa(L(G))\)</span>.</p></li>
+<li><p>Not every edge cut in <span class="math inline">\(G\)</span> is a
+vertex cut in <span class="math inline">\(L(G)\)</span>. Think about how
+this statement might fail, and use it to find an example where <span
+class="math inline">\(\kappa&#39;(G) &lt; \kappa(L(G))\)</span>. (A
+relatively small example exists with <span
+class="math inline">\(5\)</span> vertices and <span
+class="math inline">\(8\)</span> edges.)</p></li>
+<li><p>Is there a way to compute <span
+class="math inline">\(\kappa&#39;(G)\)</span> using only <span
+class="math inline">\(\kappa(L(G))\)</span> and some simple information
+about <span class="math inline">\(G\)</span>?</p></li>
+</ol></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>And possibly hundreds of hours more of computing time.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part VII</a></li>
+  <li>Chapter 26</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="cut-vertices.html">&larr; Previous</a></li>
+  <li><a href="menger.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

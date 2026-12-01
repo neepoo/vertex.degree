@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Line Graphs - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 20;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Line Graphs</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 20</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="coloring.html">&larr; Previous</a></li>
+  <li><a href="../planar/index.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>It is a little strange of me to put the chapter on line graphs in the
+part of the textbook devoted to hard problems, because there is not
+really a hard problem associated to line graphs. The opposite is true:
+the hard problems in this section are often easier to solve when we are
+solving them in a line graph. And that’s exactly why I think these
+chapters belong together!</p>
+<p>By looking at line graphs, we will also see many connections between
+problems that seemed very different before. There is an occasionally
+useful relationship between Euler tours (<a class="booklink" href="../degrees/euler.html">Chapter 8</a>) in a
+graph <span class="math inline">\(G\)</span> and Hamilton cycles
+(<a class="booklink" href="../hard/hamilton.html">Chapter 17</a>) in its line graph <span
+class="math inline">\(L(G)\)</span>. Matchings (<a class="booklink" href="../matchings/bipartite.html">Chapter 13</a> through <a class="booklink" href="../matchings/general.html">Chapter 16</a>) are exactly the same thing as
+independent sets (<a class="booklink" href="../hard/cliques.html">Chapter 18</a>)
+in the line graph. And by extending graph coloring to line graphs, we
+will arrive at edge coloring, a new problem with its own
+applications.</p>
+<p>You can see from this list that to understand all the material in
+this chapter, you need to be familiar with many concepts in previous
+parts of the textbook. Apart from the chapters mentioned above, you
+should be familiar with <a class="booklink" href="../degrees/multigraphs.html">Chapter 7</a>, because both
+directed graphs and multigraphs will make an appearance.</p>
+<p>It is not necessarily the case that you want to read the entire
+chapter if you’re learning graph theory for the first time (or to teach
+the entire chapter in an introductory course). The application to de
+Bruijn sequences is interesting, but self-contained. Vizing’s theorem is
+a natural observation to make after observing enough examples, but
+difficult to prove, though I have tried to pick out a less complicated
+proof.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="line-graphs">Line graphs</h2>
+<figure class="bookfig" id="fig:rooks-and-queens">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:queen-independent-set">
+<img style="width: 41vw; max-width: 328px" src="../images/20-1.png">
+<figcaption>Eight queens: an independent set</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:rook-matching">
+<img style="width: 41vw; max-width: 328px" src="../images/20-2.png">
+<figcaption>Eight rooks: a… matching?</figcaption>
+</figure>
+</div>
+<figcaption>Rook and queen placements</figcaption>
+</figure>
+<p>In <a class="booklink" href="../matchings/bipartite.html">Chapter 13</a> and <a class="booklink" href="../hard/cliques.html">Chapter 18</a>, I used two very similar
+problems as an example: the problem of placing eight rooks on a
+chessboard, and the problem of placing eight queens on a chessboard, so
+that they do not attack each other. The solutions are shown once again
+in <a class="booklink" href="#fig:rooks-and-queens" data-reference-type="ref"
+data-reference="fig:rooks-and-queens">Figure 20.1</a>, for your reference. (Of
+course, the eight queens problem is strictly harder than the eight rooks
+problem, because a queen has all the movement power of a rook and more,
+so instead of <a class="booklink" href="#fig:rook-matching"
+data-reference-type="ref" data-reference="fig:rook-matching">Figure 20.1(b)</a>, we
+could have just taken <a class="booklink" href="#fig:queen-independent-set"
+data-reference-type="ref"
+data-reference="fig:queen-independent-set">Figure 20.1(a)</a> and changed all the
+queens to rooks.)</p>
+<p>However, there’s something strange about how we modeled these
+problems. The eight queens problem was our first example of finding
+independent sets in a graph: a hard problem we have no good algorithms
+for. It would have been equally natural to try solving the eight rooks
+problem in the same way. Define the <em><span
+class="math inline">\(8\times 8\)</span> rook graph</em> to be the graph
+whose <span class="math inline">\(64\)</span> vertices are the squares
+of a chessboard, with an edge between two squares which are in the same
+rank or file. Then a solution to the eight rooks problem is an
+independent set in the <span class="math inline">\(8\times 8\)</span>
+rook graph.</p>
+<p>We did something different in <a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>—and a good thing, too!
+Instead of finding an independent set, we were able to solve the problem
+by finding a matching, which is much easier. But why is it that the
+eight rooks problem has these two different models, and what is the
+relationship between them?</p>
+<p>The answer is: the <span class="math inline">\(8\times 8\)</span>
+rook graph happens to be a line graph, whose special structure makes
+many problems easier.</p>
+<div class="defn">
+<p><strong>Definition 20.1</strong>. <em>The <strong>line graph</strong>
+<span class="math inline">\(L(G)\)</span> of a graph <span
+class="math inline">\(G\)</span> is the graph whose vertices are the
+edges of <span class="math inline">\(G\)</span>; two vertices <span
+class="math inline">\(e, e&#39;\)</span> of <span
+class="math inline">\(L(G)\)</span> are adjacent if and only if edges
+<span class="math inline">\(e\)</span> and <span
+class="math inline">\(e&#39;\)</span> share an endpoint in <span
+class="math inline">\(G\)</span>.</em></p>
+</div>
+<p>Why is this the “line” graph? The name was introduced by Frank Harary
+and Robert Norman in 1960 <span class="citation" data-cites="Harary60"><a href="../appendix/bibliography.html#ref-Harary60">[51]</a></span>, who referred to the vertices and edges of
+graphs as “points” and “lines”. As a result, Harary and Norman called
+<span class="math inline">\(L(G)\)</span> the line graph because its
+vertex set (or “point set”) was the set of “lines” of <span
+class="math inline">\(G\)</span>. The name stuck.</p>
+<p>Let’s look at some examples. <a class="booklink" href="#fig:line-graph-G"
+data-reference-type="ref" data-reference="fig:line-graph-G">Figure 20.2(a)</a> and
+<a class="booklink" href="#fig:line-graph-L(G)" data-reference-type="ref"
+data-reference="fig:line-graph-L(G)">Figure 20.2(b)</a> show a graph <span
+class="math inline">\(G\)</span> with nothing particularly special about
+it, and its line graph <span class="math inline">\(L(G)\)</span>. The
+line graph has <span class="math inline">\(7\)</span> vertices, which
+correspond to the <span class="math inline">\(7\)</span> edges of <span
+class="math inline">\(G\)</span>. Observe what happens to the four edges
+<span class="math inline">\(12\)</span>, <span
+class="math inline">\(13\)</span>, <span
+class="math inline">\(14\)</span>, and <span
+class="math inline">\(15\)</span> incident to vertex <span
+class="math inline">\(5\)</span>: they turn into a <span
+class="math inline">\(4\)</span>-vertex clique in <span
+class="math inline">\(L(G)\)</span>.</p>
+<figure class="bookfig" id="fig:line-graphs">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:line-graph-G">
+<img style="width: 16vw; max-width: 128px" src="../images/20-3.png">
+<figcaption><span class="math inline">\(G\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:line-graph-L(G)">
+<img style="width: 17vw; max-width: 136px" src="../images/20-4.png">
+<figcaption><span class="math inline">\(L(G)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:cycle-line-graph">
+<img style="width: 16vw; max-width: 128px" src="../images/20-5.png">
+<figcaption><span class="math inline">\(L(C_5)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:k33-line-graph">
+<img style="width: 18vw; max-width: 144px" src="../images/20-6.png">
+<figcaption><span class="math inline">\(L(K_{3,3})\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Several examples of line graphs</figcaption>
+</figure>
+<p>Most graphs have line graphs that are bigger than they are in every
+way, but not all. For example, <a class="booklink" href="#fig:cycle-line-graph"
+data-reference-type="ref" data-reference="fig:cycle-line-graph">Figure 20.2(c)</a>
+shows the line graph of <span class="math inline">\(C_5\)</span>: we see
+that <span class="math inline">\(L(C_5)\)</span> is isomorphic to <span
+class="math inline">\(C_5\)</span> itself, and the same will happen for
+every cycle graph.</p>
+<details class="qa">
+<summary>What is the line graph of a path graph
+<span class="math inline">\(P_n\)</span> isomorphic to?</summary>
+<p><span
+class="math inline">\(L(P_n)\)</span> is isomorphic to <span
+class="math inline">\(P_{n-1}\)</span>: an <span
+class="math inline">\(n\)</span>-vertex path has <span
+class="math inline">\(n-1\)</span> edges, each sharing an endpoint with
+the previous edge and the next edge along the path.</p>
+</details>
+<p>Finally, <a class="booklink" href="#fig:k33-line-graph"
+data-reference-type="ref" data-reference="fig:k33-line-graph">Figure 20.2(d)</a>
+shows the line graph of the complete bipartite graph <span
+class="math inline">\(K_{3,3}\)</span> (with vertices <span
+class="math inline">\(\{1,2,3\}\)</span> on one side and <span
+class="math inline">\(\{4,5,6\}\)</span> on the other side of the
+bipartition). It is also isomorphic to the <span class="math inline">\(3
+\times 3\)</span> rook graph, showing the possible moves a rook could
+make on a <span class="math inline">\(3\times 3\)</span> chessboard.
+With a little imagination, this should let you see how the <span
+class="math inline">\(8\times 8\)</span> rook graph is isomorphic to the
+line graph <span class="math inline">\(L(K_{8,8})\)</span>.</p>
+<p>It is also possible to define the line digraph of a directed graph;
+the idea is similar, but two arcs that share an endpoint will only
+correspond to an arc in the line digraph when their orientations are
+compatible.</p>
+<div class="defn">
+<p><strong>Definition 20.2</strong>. <em>The <strong>line
+digraph</strong> <span class="math inline">\(L(D)\)</span> of a directed
+graph <span class="math inline">\(D\)</span> is the directed graph whose
+vertices are the arcs of <span class="math inline">\(D\)</span>. For
+every pair of arcs <span class="math inline">\((x,y)\)</span> and <span
+class="math inline">\((y,z)\)</span> in <span
+class="math inline">\(D\)</span> such that the first arc ends where the
+second arc starts, there is an arc <span
+class="math inline">\(\big((x,y), (y,z)\big)\)</span> in <span
+class="math inline">\(L(D)\)</span>.</em></p>
+</div>
+<p>It often turns out that one problem in graph theory is equivalent to
+another problem in disguise: solving one problem in the graph <span
+class="math inline">\(G\)</span> is equivalent to solving the other in
+<span class="math inline">\(L(G)\)</span>. Even when these are not
+exactly equivalent, the relationship can help us understand both
+problems better.</p>
+<p>For example, as we see in the case of the eight rooks problem,
+finding a matching in a graph <span class="math inline">\(G\)</span> is
+equivalent to finding an independent set in <span
+class="math inline">\(L(G)\)</span>. A matching in <span
+class="math inline">\(G\)</span> is a set of edges such that no two
+edges share an endpoint. A set of edges in <span
+class="math inline">\(G\)</span> is precisely a set of vertices in <span
+class="math inline">\(L(G)\)</span>, and sharing an endpoint is
+precisely what defines adjacency in <span
+class="math inline">\(L(G)\)</span>. Therefore a set <span
+class="math inline">\(M \subseteq E(G)\)</span> is a matching in <span
+class="math inline">\(G\)</span> if and only if it is an independent set
+in <span class="math inline">\(G\)</span>.</p>
+<p>The notation that we’ve used for the two problems is suggestive of
+this relationship: we used <span
+class="math inline">\(\alpha(G)\)</span> to denote the independence
+number of <span class="math inline">\(G\)</span>, and <span
+class="math inline">\(\alpha&#39;(G)\)</span> to denote the matching
+number. We could already have said the vague phrase, “<span
+class="math inline">\(\alpha&#39;(G)\)</span> is the edge version of
+<span class="math inline">\(\alpha(G)\)</span>”. Now we can make this
+precise: <span class="math inline">\(\alpha&#39;(G) =
+\alpha(L(G))\)</span>.</p>
+<p>Beyond this example, it is often the case that a numerical graph
+invariant <span class="math inline">\(f(G)\)</span> will be given an
+edge version <span class="math inline">\(f&#39;(G)\)</span>, defined as
+<span class="math inline">\(f(L(G))\)</span>. Unfortunately, sometimes,
+an invariant will also be written <span
+class="math inline">\(f&#39;(G)\)</span> if it gives off vague vibes of
+being the edge version of <span class="math inline">\(f(G)\)</span>,
+even if it is not always equal to <span
+class="math inline">\(f(L(G))\)</span>. You should be careful and check
+if <span class="math inline">\(f&#39;(G) = f(L(G))\)</span> holds when
+faced with new notation; don’t just assume it.</p>
+<details class="qa">
+<summary>What do cliques in <span
+class="math inline">\(L(G)\)</span> correspond to?</summary>
+<p>With one exception, a set of vertices in
+<span class="math inline">\(L(G)\)</span> is a clique when those
+vertices are edges in <span class="math inline">\(G\)</span> that all
+share a common endpoint. If it weren’t for that pesky exception, we
+could think of the maximum degree <span
+class="math inline">\(\Delta(G)\)</span> as being an “edge clique
+number” <span class="math inline">\(\omega&#39;(G)\)</span>…</p>
+</details>
+<details class="qa">
+<summary>What’s the pesky exception?</summary>
+<p>There’s another way for vertices in <span
+class="math inline">\(L(G)\)</span> to form a clique: if they correspond
+to the three edges of a cycle of length <span
+class="math inline">\(3\)</span>. Thus, if <span
+class="math inline">\(G\)</span> is a graph with maximum degree <span
+class="math inline">\(2\)</span>, but one connected component of <span
+class="math inline">\(G\)</span> is a cycle of length <span
+class="math inline">\(3\)</span>, then <span
+class="math inline">\(\omega(L(G))\)</span> will be <span
+class="math inline">\(3\)</span>, not <span
+class="math inline">\(2\)</span>.</p>
+</details>
+<p>The benefit of identifying the matching number <span
+class="math inline">\(\alpha&#39;(G)\)</span> as <span
+class="math inline">\(\alpha(L(G))\)</span> is that it makes the problem
+of finding an independent set easier in a line graph. If we identify a
+graph <span class="math inline">\(H\)</span> as being isomorphic to
+<span class="math inline">\(L(G)\)</span> for some <span
+class="math inline">\(G\)</span>, then we can reduce the hard problem of
+finding <span class="math inline">\(\alpha(H)\)</span> to the easier
+problem of finding <span
+class="math inline">\(\alpha&#39;(G)\)</span>.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="euler-tours-and-hamilton-cycles">Euler tours and Hamilton
+cycles</h2>
+<p>An Euler tour in a graph is a closed walk that uses each edge exactly
+once. A Hamilton cycle in a graph is a cycle that uses each vertex
+exactly once. When the descriptions of two problems match so closely,
+but one uses “vertex” where the other uses “edge”, it is natural to
+suspect that line graphs could be involved.</p>
+<p>In fact, half of a relationship is present. We can prove the
+following result:</p>
+<div id="prop:hamilton-line-graph" class="prop">
+<p><strong>Proposition 20.1</strong>. <em>Every Euler tour in a graph
+<span class="math inline">\(G\)</span> corresponds to a Hamilton cycle
+in <span class="math inline">\(L(G)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Suppose that the closed walk <span
+class="math inline">\((x_0, x_1, x_2, \dots, x_m)\)</span>, with <span
+class="math inline">\(x_m=x_0\)</span>, is an Euler tour in <span
+class="math inline">\(G\)</span>. Then consider the following sequence
+of edges of <span class="math inline">\(G\)</span> (or vertices of <span
+class="math inline">\(L(G)\)</span>): <span class="math display">\[(x_0
+x_1, x_1x_2, x_2x_3, \dots, x_{m-1}x_m, x_mx_0, x_0x_1).\]</span> These
+are, in fact, edges of <span class="math inline">\(G\)</span>, because
+they are pairs of consecutive vertices of the closed walk. In fact, by
+the definition of an Euler tour, if we leave out the last element of
+this sequence (which is the same as the first element), then every edge
+of <span class="math inline">\(G\)</span> is included exactly once.
+Finally, two consecutive edges in this sequence have the form <span
+class="math inline">\(xy, yz\)</span>, and share an endpoint: so they
+are adjacent in <span class="math inline">\(L(G)\)</span>. These are
+exactly the conditions needed to be certain that this sequence is a
+closed walk representing a Hamilton cycle in <span
+class="math inline">\(L(G)\)</span>. ◻</p>
+</div>
+<figure class="bookfig" id="fig:euler-to-hamilton">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:G-six-edge-walk">
+<img style="width: 19vw; max-width: 152px" src="../images/20-7.png">
+<figcaption>A walk with no repeated edges</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:L(G)-6-cycle">
+<img style="width: 20vw; max-width: 160px" src="../images/20-8.png">
+<figcaption>The corresponding <span
+class="math inline">\(6\)</span>-cycle</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:L(G)-hamilton">
+<img style="width: 20vw; max-width: 160px" src="../images/20-9.png">
+<figcaption>A Hamilton cycle in <span
+class="math inline">\(L(G)\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Euler tours in <span class="math inline">\(G\)</span> and
+Hamilton cycles in <span
+class="math inline">\(L(G)\)</span></figcaption>
+</figure>
+<p><a class="booklink" href="#fig:euler-to-hamilton" data-reference-type="ref"
+data-reference="fig:euler-to-hamilton">Figure 20.3</a> shows a partial
+illustration of this principle, using as an example the graph <span
+class="math inline">\(G\)</span> from <a class="booklink" href="#fig:line-graph-G"
+data-reference-type="ref" data-reference="fig:line-graph-G">Figure 20.2(a)</a>,
+whose line graph was shown in <a class="booklink" href="#fig:line-graph-L(G)"
+data-reference-type="ref" data-reference="fig:line-graph-L(G)">Figure 20.2(b)</a>.
+The closed walk in <a class="booklink" href="#fig:G-six-edge-walk"
+data-reference-type="ref" data-reference="fig:G-six-edge-walk">Figure 20.3(a)</a>
+is not an Euler tour, but it is a closed walk with no repeated edges, so
+it shares most of the same properties. We can apply the same
+transformation <span class="math display">\[(1,2,3,1,4,5,1) \leadsto
+(12, 23, 13, 14, 45, 15, 12)\]</span> as we did in the proof of
+<a class="booklink" href="#prop:hamilton-line-graph"
+data-reference-type="ref"
+data-reference="prop:hamilton-line-graph">Proposition 20.1</a>. (I have adjusted the
+order in which an edge is written, in some cases, so that it matches how
+<a class="booklink" href="#fig:L(G)-6-cycle" data-reference-type="ref"
+data-reference="fig:L(G)-6-cycle">Figure 20.3(b)</a> is labeled.)</p>
+<details class="qa">
+<summary>What can the argument of <a class="booklink"
+href="#prop:hamilton-line-graph" data-reference-type="ref"
+data-reference="prop:hamilton-line-graph">Proposition 20.1</a> tell us if we apply it
+to closed walks like this one, which use each edge at most once?</summary>
+<p>The resulting closed walk in <span
+class="math inline">\(L(G)\)</span> represents a cycle, but not
+necessarily a Hamilton cycle. Here, the original walk did not use the
+edge <span class="math inline">\(34\)</span>, and so vertex <span
+class="math inline">\(34\)</span> is not part of the cycle.</p>
+</details>
+<p><a class="booklink" href="#fig:L(G)-hamilton" data-reference-type="ref"
+data-reference="fig:L(G)-hamilton">Figure 20.3(c)</a>, on the other hand, shows a
+Hamilton cycle in <span class="math inline">\(L(G)\)</span>. We should
+be suspicious of this, because the original graph <span
+class="math inline">\(G\)</span> is not Eulerian: vertices <span
+class="math inline">\(3\)</span> and <span
+class="math inline">\(4\)</span> have odd degree! And, in fact, the
+converse to <a class="booklink" href="#prop:hamilton-line-graph"
+data-reference-type="ref"
+data-reference="prop:hamilton-line-graph">Proposition 20.1</a> is false: Hamilton
+cycles in <span class="math inline">\(L(G)\)</span> do not always
+correspond to Euler tours in <span class="math inline">\(G\)</span>.</p>
+<details class="qa">
+<summary>What went wrong?</summary>
+<p>When visiting vertices <span
+class="math inline">\(15, 14, 13, 12\)</span> in <span
+class="math inline">\(L(G)\)</span>, though they all share an endpoint,
+they all share the same endpoint. To continue a walk in <span
+class="math inline">\(G\)</span>, it is not enough to know which edge
+was the last edge used; we need to know which of its endpoints was the
+last vertex used, to continue from that vertex.</p>
+</details>
+<p>This problem goes away if we consider directed graphs and their line
+digraphs. If <span class="math inline">\(a, a&#39;\)</span> are two arcs
+in a directed graph <span class="math inline">\(D\)</span>, then the
+line digraph <span class="math inline">\(L(D)\)</span> can afford to be
+pickier about when it has an arc <span
+class="math inline">\((a,a&#39;)\)</span>. The arc <span
+class="math inline">\((a,a&#39;)\)</span> is not just included when
+<span class="math inline">\(a\)</span> shares an endpoint with <span
+class="math inline">\(a&#39;\)</span>, but when they share endpoints
+compatibly: when <span class="math inline">\(a\)</span> ends where <span
+class="math inline">\(a&#39;\)</span> starts. This lets us prove the
+following:</p>
+<div id="prop:hamilton-line-digraph" class="prop">
+<p><strong>Proposition 20.2</strong>. <em>If <span
+class="math inline">\(D\)</span> is a directed graph, then Euler tours
+in <span class="math inline">\(D\)</span> correspond to Hamilton cycles
+in <span class="math inline">\(L(D)\)</span>, and vice versa.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> I will omit the proof that an Euler tour in <span
+class="math inline">\(D\)</span> corresponds to a Hamilton cycle in
+<span class="math inline">\(L(D)\)</span>, because the argument is the
+same as in <a class="booklink" href="#prop:hamilton-line-graph"
+data-reference-type="ref"
+data-reference="prop:hamilton-line-graph">Proposition 20.1</a>.</p>
+<p>Suppose that in <span class="math inline">\(L(D)\)</span>, we have a
+Hamilton cycle represented by the walk <span
+class="math display">\[(a_0, a_1, \dots, a_{m-1}, a_0).\]</span> For
+each <span class="math inline">\(i=0, 1, \dots, {m-1}\)</span>, let
+<span class="math inline">\(a_i = (x_i, y_i)\)</span>, and consider the
+sequence <span class="math display">\[T = (x_0, x_1, \dots, x_{m-1},
+x_0)\]</span> of vertices in <span class="math inline">\(D\)</span>.</p>
+<p>For each <span class="math inline">\(i=0, 1, \dots, m-1\)</span>,
+there must be an arc <span class="math inline">\((a_i, a_{i+1})\)</span>
+in <span class="math inline">\(L(D)\)</span>, meaning that <span
+class="math inline">\(y_i = x_{i+1}\)</span>. Therefore there is an arc
+<span class="math inline">\((x_i, x_{i+1})\)</span> in <span
+class="math inline">\(D\)</span>: this is another way to write the arc
+<span class="math inline">\(a_i\)</span>. Similarly, there is an arc
+<span class="math inline">\((a_{m-1}, a_0)\)</span> in <span
+class="math inline">\(L(D)\)</span>, so <span
+class="math inline">\(y_{m-1} = x_0\)</span>, and therefore <span
+class="math inline">\(D\)</span> has the arc <span
+class="math inline">\((x_{m-1}, x_0)\)</span>. This means that <span
+class="math inline">\(T\)</span> is a walk in <span
+class="math inline">\(D\)</span>.</p>
+<p>The arcs used by <span class="math inline">\(T\)</span> are precisely
+the arcs <span class="math inline">\(a_0, a_1, \dots, a_{m-1}\)</span>,
+in that order. Since we started with a Hamilton cycle in <span
+class="math inline">\(L(D)\)</span>, these arcs include each vertex of
+<span class="math inline">\(L(D)\)</span> exactly once, so they include
+each arc of <span class="math inline">\(D\)</span> exactly once.
+Therefore <span class="math inline">\(T\)</span> is an Euler tour. ◻</p>
+</div>
+<p>We solved the problem of finding Euler tours completely in <a class="booklink" href="../degrees/euler.html">Chapter 8</a>, while the problem of finding
+Hamilton cycles is difficult and remains difficult in directed graphs.
+This means that if we spot that a certain directed graph happens to be a
+line digraph, we can make use of this to turn a difficult problem into
+an easy problem.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="de-bruijn-sequences">De Bruijn sequences</h2>
+<p>This happens, for example, in the study of de Bruijn sequences. To
+introduce these, let me give an example: the sequence <span
+class="math display">\[\mathsf{aabaacabbabcacbaccbbbcbccca},\]</span>
+which you should think of as being cyclic: when you get to the end, keep
+reading again from the start.<a href="#fn1" class="footnote-ref"
+id="fnref1" role="doc-noteref"><sup>1</sup></a> A <span
+class="math inline">\(3\)</span>-letter <em>substring</em> of this
+sequence is what you get if you start anywhere and read the next <span
+class="math inline">\(3\)</span> letters: for example, you could start
+at the beginning, you will get <span class="sans-serif">aab</span>, or
+start at the first <span class="sans-serif">c</span> and get <span
+class="sans-serif">cab</span>. There are <span
+class="math inline">\(27\)</span> letters in the sequence, so there are
+<span class="math inline">\(27\)</span> possible substrings; the magical
+property of this sequence is that every possible substring occurs
+exactly once.</p>
+<details class="qa">
+<summary>Where does the substring <span
+class="sans-serif">aaa</span> occur?</summary>
+<p>You must start at the last character,
+reading an <span class="sans-serif">a</span> and then reading <span
+class="sans-serif">aa</span> from the beginning.</p>
+</details>
+<p>In general, given an alphabet <span class="math inline">\(A\)</span>
+(any set of symbols) and a positive integer <span
+class="math inline">\(n\)</span>, we can define the <em>de Bruijn
+sequence of order <span class="math inline">\(n\)</span></em> over <span
+class="math inline">\(A\)</span> to be a cyclic sequence with the same
+property: its length-<span class="math inline">\(n\)</span> substrings
+contain every possible substring exactly once. Of course, we can define
+anything we like, but that’s no guarantee that such a thing exists!</p>
+<p>These sequences are named after Nicolaas Govert de Bruijn, who proved
+in 1946 <span class="citation" data-cites="deBruijn46"><a href="../appendix/bibliography.html#ref-deBruijn46">[12]</a></span> that they
+exist: for all <span class="math inline">\(n\)</span> and all alphabets
+<span class="math inline">\(A\)</span>. To do this, de Bruijn used graph
+theory; but what is the right graph model for this problem?</p>
+<p>One extreme option is to use <span class="math inline">\(A\)</span>
+as the set of vertices, putting every possible edge between them, so
+that a de Bruijn sequence is a particular kind of closed walk in the
+graph. Such an approach is almost never the right choice, and it is not
+the right choice here. The problem is that the graph we get doesn’t
+manage to encode the rules of the problem in any way: we don’t benefit
+from looking at the problem with the graph in mind. Ideally, once we
+build the graph that describes the problem, the solution should be some
+very standard object inside that graph.</p>
+<p>Another option is to take our vertices to be the set of all <span
+class="math inline">\(|A|^n\)</span> of the <span
+class="math inline">\(n\)</span>-symbol strings that we want to see
+inside the de Brujin sequence. It is still tempting to have the de
+Bruijn sequence be a closed walk in the graph we define. To make this
+happen, we need the edges to answer the question: if string <span
+class="math inline">\(x\)</span> is the <span
+class="math inline">\(n\)</span>-symbol string at position <span
+class="math inline">\(i\)</span> in the sequence, which strings could
+start at position <span class="math inline">\(i+1\)</span>?</p>
+<details class="qa">
+<summary>Suppose that reading from position <span
+class="math inline">\(i\)</span>, we see the symbol <span
+class="math inline">\(x_0 x_1 \dots x_{n-1}\)</span>. What strings could
+we see, reading from position <span
+class="math inline">\(i+1\)</span>?</summary>
+<p>We could see any of the sequences of the
+form <span class="math inline">\(x_1 x_2 \dots x_n\)</span>, where <span
+class="math inline">\(x_n \in A\)</span> could be any symbol.</p>
+</details>
+<p>This is an asymmetric relationship, so we define a directed graph
+with all vertices of the form <span class="math inline">\(x_0 x_1 \dots
+x_{n-1}\)</span> and all arcs of the form <span
+class="math inline">\((x_0 x_1 \dots x_{n-1}, x_1 x_2 \dots
+x_n)\)</span>.</p>
+<p>We call this directed graph the <em>de Brujin digraph</em>; the
+notation <span class="math inline">\(B(k,n)\)</span> is sometimes used
+for the de Bruijn digraph for strings of order <span
+class="math inline">\(n\)</span> with a <span
+class="math inline">\(k\)</span>-symbol alphabet. (Up to isomorphism of
+the graph, it does not matter what the alphabet is.) An example is shown
+in <a class="booklink" href="#fig:de-bruijn-graph" data-reference-type="ref"
+data-reference="fig:de-bruijn-graph">Figure 20.4(a)</a>. I have kept <span
+class="math inline">\(A = \{\mathsf a, \mathsf b, \mathsf c\}\)</span>,
+but to avoid making this graph too large, I have reduced <span
+class="math inline">\(n\)</span> to <span
+class="math inline">\(2\)</span>.</p>
+<p>Unfortunately, there’s a problem. If we want to find a de Bruijn
+sequence of order <span class="math inline">\(n\)</span> in the graph
+<span class="math inline">\(B(k,n)\)</span>, we must find a Hamilton
+cycle in the graph, because we want to visit every vertex. <a class="booklink"
+href="#fig:b32-hamilton" data-reference-type="ref"
+data-reference="fig:b32-hamilton">Figure 20.4(b)</a> shows such a cycle in <span
+class="math inline">\(B(3,2)\)</span>. This gives us the de Bruijn
+sequence <span class="sans-serif">aabbccbac</span>… but at what cost?
+Finding Hamilton cycles is very difficult, so we might as well have
+brute-forced the problem.</p>
+<figure class="bookfig" id="fig:de-bruijn">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:de-bruijn-graph">
+<img style="width: 27vw; max-width: 216px" src="../images/20-10.png">
+<figcaption>A diagram of <span
+class="math inline">\(B(3,2)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:b32-hamilton">
+<img style="width: 23vw; max-width: 184px" src="../images/20-11.png">
+<figcaption>A Hamilton cycle in <span
+class="math inline">\(B(3,2)\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:b31-euler-tour">
+<img style="width: 26vw; max-width: 208px" src="../images/20-12.png">
+<figcaption>An Euler tour in <span
+class="math inline">\(B(3,1)\)</span></figcaption>
+</figure>
+</div>
+<figcaption>Approaches to solving the de Bruijn sequence
+problems</figcaption>
+</figure>
+<p>The trick is to realize the following incredibly convenient
+coincidence:</p>
+<div id="prop:de-bruijn-line" class="prop">
+<p><strong>Proposition 20.3</strong>. <em>For all <span
+class="math inline">\(k \ge 1\)</span> and <span
+class="math inline">\(n\ge 2\)</span>, the de Bruijn digraph <span
+class="math inline">\(B(k,n)\)</span> is isomorphic to the line digraph
+of <span class="math inline">\(B(k,n-1)\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> To find an isomorphism between <span
+class="math inline">\(L(B(k,n-1))\)</span> and <span
+class="math inline">\(B(k,n)\)</span>, we need a function <span
+class="math inline">\(\varphi\)</span> from the vertices of <span
+class="math inline">\(L(B(k,n-1))\)</span> (or the arcs of <span
+class="math inline">\(B(k,n-1)\)</span>) to the vertices of <span
+class="math inline">\(B(k,n)\)</span>.</p>
+<p>An arc in <span class="math inline">\(B(k,n-1)\)</span> is a pair
+<span class="math inline">\((x_0 x_1 \dots x_{n-2}, x_1 x_2 \dots
+x_{n-1})\)</span>, where <span class="math inline">\(x_0, x_1, \dots,
+x_{n-1} \in A\)</span>. Since the vertices of <span
+class="math inline">\(B(k,n)\)</span> are also defined by <span
+class="math inline">\(n\)</span> symbols from <span
+class="math inline">\(A\)</span>, the natural thing to try is to define
+<span class="math display">\[\varphi\Big((x_0 x_1 \dots x_{n-2}, x_1 x_2
+\dots x_{n-1})\Big) = x_0 x_1 \dots x_{n-1}\]</span> and see if this
+works.</p>
+<details class="qa">
+<summary>What does it mean for <span
+class="math inline">\(\varphi\)</span> to work: what will make it an
+isomorphism?</summary>
+<p>We need to check if <span
+class="math inline">\(\varphi\)</span> preserves arcs: we want <span
+class="math inline">\((x,y)\)</span> to be an arc in <span
+class="math inline">\(L(B(k,n-1))\)</span> if and only if <span
+class="math inline">\((\varphi(x), \varphi(y))\)</span> is an arc in
+<span class="math inline">\(B(k,n)\)</span>.</p>
+</details>
+<p>Take two vertices in <span
+class="math inline">\(L(B(k,n-1))\)</span>: let one vertex be the pair
+<span class="math inline">\((x_0 x_1 \dots x_{n-2}, x_1 x_2 \dots
+x_{n-1})\)</span>, and let the other be the pair <span
+class="math inline">\((y_0 y_1 \dots y_{n-2}, y_1 y_2 \dots
+y_{n-1})\)</span>. There is an arc from the first two the second exactly
+when <span class="math inline">\(x_1 x_2 \dots x_{n-1} = y_0 y_1 \dots
+y_{n-2}\)</span>, by the definition of a line graph.</p>
+<p>Now apply <span class="math inline">\(\varphi\)</span> to both
+vertices: we get <span class="math inline">\(x_0x_1\dots
+x_{n-1}\)</span> and <span class="math inline">\(y_0 y_1 \dots
+y_{n-1}\)</span>. By the definition of <span
+class="math inline">\(B(n,k)\)</span>, there is an arc from the first to
+the second exactly when <span class="math inline">\(x_1 x_2 \dots
+x_{n-1} = y_0 y_1 \dots y_{n-2}\)</span>: the same condition!</p>
+<p>Therefore <span class="math inline">\(\varphi\)</span> really is an
+isomorphism, completing the proof. ◻</p>
+</div>
+<details class="qa">
+<summary>How does <a class="booklink"
+href="#prop:de-bruijn-line" data-reference-type="ref"
+data-reference="prop:de-bruijn-line">Proposition 20.3</a> help us?</summary>
+<p>Instead of a Hamilton cycle in <span
+class="math inline">\(B(k,n)\)</span>, we can look for an Euler tour in
+<span class="math inline">\(B(k,n-1)\)</span>, which is much
+easier.</p>
+</details>
+<p>For example, <a class="booklink" href="#fig:b31-euler-tour"
+data-reference-type="ref" data-reference="fig:b31-euler-tour">Figure 20.4(c)</a>
+shows the same de Bruijn sequence <span
+class="sans-serif">aabbccbac</span>, but this time it is obtained from
+an Euler tour in <span class="math inline">\(B(3,1)\)</span>. (It’s very
+hard to show Euler tours in a diagram; here, different visits to the
+same vertex touch it at different points. To obtain <span
+class="sans-serif">aabbccbac</span>, start at the northeast corner of
+vertex <span class="sans-serif">a</span> and follow the arrows.)</p>
+<div id="thm:de-bruijn" class="theorem">
+<p><strong>Theorem 20.4</strong>. <em>For any set of symbols <span
+class="math inline">\(A\)</span> and any integer <span
+class="math inline">\(n\ge 1\)</span>, there is a de Bruijn sequence of
+order <span class="math inline">\(n\)</span> over <span
+class="math inline">\(A\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> For <span class="math inline">\(n=1\)</span>, just
+write all the symbols in <span class="math inline">\(A\)</span>, one
+after the other.</p>
+<p>For <span class="math inline">\(n\ge 2\)</span>, we must prove that
+the digraph <span class="math inline">\(B(k,n-1)\)</span> is Eulerian,
+where <span class="math inline">\(|A|=k\)</span>. By <a class="booklink" href="../degrees/euler.html#cor:eulerian-digraph">Corollary 8.6</a>, we
+must check two properties of <span
+class="math inline">\(B(k,n-1)\)</span>. (Both properties were defined
+in <a class="booklink" href="../degrees/euler.html">Chapter 8</a>.)</p>
+<p>First, we check that <span class="math inline">\(B(k,n-1)\)</span> is
+<em>weakly connected</em>. We can prove this by giving an <span
+class="math inline">\(x-y\)</span> walk for any two vertices <span
+class="math inline">\(x = x_0 x_1 \dots x_{n-2}\)</span> and <span
+class="math inline">\(y = y_0 y_1 \dots y_{n-2}\)</span>. One possible
+walk passes through all vertices of the form <span
+class="math display">\[\underbrace{x_i x_{i+1} \dots
+x_{n-1}x_{n-2}}_{n-2-i \text{ symbols from }x} \underbrace{y_0 y_1 \dots
+y_{i-2}y_{i-1}}_{i \text{ symbols from }y}\]</span> for <span
+class="math inline">\(i = 0, 1, \dots, n-2\)</span>, in that order.</p>
+<p>Second, we check that all vertices of <span
+class="math inline">\(B(k,n-1)\)</span> are <em>balanced</em>, with
+indegree equal to outdegree. In fact, each vertex <span
+class="math inline">\(x_0 x_1 \dots x_{n-2}\)</span> has both indegree
+and outdegree <span class="math inline">\(k\)</span>: it receives an arc
+from every vertex of the form <span class="math inline">\(x x_0 x_1
+\dots x_{n-3}\)</span>, where <span class="math inline">\(x \in
+A\)</span>, and sends an arc to every vertex of the form <span
+class="math inline">\(x_1 x_2 \dots x_{n-2} x\)</span>, where <span
+class="math inline">\(x \in A\)</span>.</p>
+<details class="qa">
+<summary>Whenever you see that <span
+class="math inline">\(n-3\)</span>, you should be worried that <span
+class="math inline">\(n-3\)</span> is negative. What happens then?</summary>
+<p>Then, interpret <span
+class="math inline">\(x_0 x_1 \dots x_{n-3}\)</span>, and for that
+matter <span class="math inline">\(x_1 x_2 \dots x_{n-2}\)</span>, as
+being empty. When <span class="math inline">\(n=2\)</span>, each vertex
+receives an arc from every vertex of the form <span
+class="math inline">\(x\)</span>, where <span class="math inline">\(x
+\in A\)</span>; that is, from every vertex.</p>
+</details>
+<p>By applying <a class="booklink" href="../degrees/euler.html#cor:eulerian-digraph">Corollary 8.6</a>, we
+obtain an Euler tour in <span class="math inline">\(B(k,n-1)\)</span>,
+which corresponds to a Hamilton cycle in <span
+class="math inline">\(B(k,n)\)</span>, which gives us a de Bruijn
+sequence of order <span class="math inline">\(n\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="edge-coloring">Edge coloring</h2>
+<p>So far, we’ve used line graphs to draw connections between ideas
+we’ve already seen; now, let’s use them to define something new: the
+edge chromatic number. This invariant is also sometimes called the
+“chromatic index”; I don’t like this terminology, because there’s
+nothing about the words “number” and “index” suggesting that one is
+about vertices and the other is about edges.</p>
+<p>If <span class="math inline">\(G\)</span> is a graph, we define the
+<em>edge chromatic number <span
+class="math inline">\(\chi&#39;(G)\)</span></em> to be <span
+class="math inline">\(\chi(L(G))\)</span>: the chromatic number of the
+line graph of <span class="math inline">\(G\)</span>. We can also avoid
+invoking <span class="math inline">\(L(G)\)</span>, and instead define
+<span class="math inline">\(\chi&#39;(G)\)</span> to be the least number
+of colors needed for an <em>edge coloring</em> of <span
+class="math inline">\(G\)</span>. This is a function <span
+class="math inline">\(f\colon E(G) \to C\)</span>, where <span
+class="math inline">\(C\)</span> is a set of colors, such that each
+vertex is incident to at most one edge of each color.<a href="#fn2"
+class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<details class="qa">
+<summary>What are the color classes of an edge
+coloring?</summary>
+<p>The color classes of a vertex coloring of
+<span class="math inline">\(G\)</span> are independent sets in <span
+class="math inline">\(G\)</span>, so the color classes of an edge
+coloring of <span class="math inline">\(G\)</span> are independent sets
+in <span class="math inline">\(L(G)\)</span>: these correspond to
+matchings in <span class="math inline">\(G\)</span>.</p>
+</details>
+<p>The upper and lower bounds from the previous chapter can also be used
+here: we have <span class="math inline">\(\omega(G) \le \chi(G) \le
+\Delta(G)+1\)</span> for all graphs <span
+class="math inline">\(G\)</span>, so in particular, <span
+class="math inline">\(\omega(L(G)) \le \chi(L(G)) \le \Delta(L(G)) +
+1\)</span>.</p>
+<details class="qa">
+<summary>What does <span
+class="math inline">\(\omega(L(G)) \le \chi(L(G))\)</span> say, when
+translated from <span class="math inline">\(L(G)\)</span> back to <span
+class="math inline">\(G\)</span>?</summary>
+<p>We’ve already seen that <span
+class="math inline">\(\omega(L(G))\)</span> is <span
+class="math inline">\(\Delta(G)\)</span>, with one exception, and <span
+class="math inline">\(\omega(L(G))\ge \Delta(G)\)</span> even then.
+Therefore <span class="math inline">\(\chi&#39;(G) \ge
+\Delta(G)\)</span>.</p>
+</details>
+<details class="qa">
+<summary>What about the upper bound <span
+class="math inline">\(\chi(L(G)) \le \Delta(L(G))+1\)</span>?</summary>
+<p>An edge <span
+class="math inline">\(xy\)</span> shares an endpoint with at most <span
+class="math inline">\(\Delta(G)-1\)</span> other edges at <span
+class="math inline">\(x\)</span>, and <span
+class="math inline">\(\Delta(G)-1\)</span> more at <span
+class="math inline">\(y\)</span>; therefore <span
+class="math inline">\(xy\)</span> has degree at most <span
+class="math inline">\(2 \Delta(G)-2\)</span> in <span
+class="math inline">\(L(G)\)</span>. We can conclude that <span
+class="math inline">\(\chi&#39;(G) \le 2\Delta(G)-1\)</span>.</p>
+</details>
+<p>The inequalities <span class="math inline">\(\Delta(G) \le
+\chi&#39;(G) \le 2\Delta(G)-1\)</span> are intriguing: the lower and
+upper bound are both in terms of the maximum degree. However, much more
+will turn out to be true!</p>
+<p>Although the definition of <span
+class="math inline">\(\chi&#39;(G)\)</span> is new, we have already seen
+one very similar problem already. In <a class="booklink" href="../matchings/general.html">Chapter 16</a>, we
+looked at <span class="math inline">\(1\)</span>-factorizations, which
+are decompositions of a regular graph into perfect matchings.</p>
+<details class="qa">
+<summary>If a <span
+class="math inline">\(k\)</span>-regular graph <span
+class="math inline">\(G\)</span> has a <span
+class="math inline">\(1\)</span>-factorization, what does that say about
+<span class="math inline">\(\chi&#39;(G)\)</span>?</summary>
+<p>We can use the <span
+class="math inline">\(1\)</span>-factorization to get an edge coloring
+of <span class="math inline">\(G\)</span>, by making each perfect
+matchings one of the color classes. There are <span
+class="math inline">\(k\)</span> perfect matchings in the <span
+class="math inline">\(1\)</span>-factorization, so <span
+class="math inline">\(\chi&#39;(G) = k = \Delta(G)\)</span>: we already
+know this is the minimum possible.</p>
+</details>
+<p>In <a class="booklink" href="../matchings/general.html">Chapter 16</a>, we proved two results about
+<span class="math inline">\(1\)</span>-factorizations. <a class="booklink" href="../matchings/general.html#thm:kn-factorization">Theorem 16.3</a> says
+that for all even <span class="math inline">\(n\)</span>, <span
+class="math inline">\(K_n\)</span> has a <span
+class="math inline">\(1\)</span>-factorization; this means <span
+class="math inline">\(\chi&#39;(K_n) = n-1\)</span> when <span
+class="math inline">\(n\)</span> is even. Also, <a class="booklink" href="../matchings/general.html#thm:bipartite-factorization">Theorem 16.5</a>
+says that every <span class="math inline">\(k\)</span>-regular bipartite
+graph <span class="math inline">\(G\)</span> has a <span
+class="math inline">\(1\)</span>-factorization; this means <span
+class="math inline">\(\chi&#39;(G) = k\)</span>.</p>
+<p>With just a little bit of trickery, we can make the second result
+more powerful. Let <span class="math inline">\(G\)</span> be any
+bipartite graph with maximum degree <span
+class="math inline">\(\Delta(G)\)</span>. There are many ways to find a
+bipartite graph <span class="math inline">\(H\)</span> which contains
+<span class="math inline">\(G\)</span> as a subgraph, and is <span
+class="math inline">\(\Delta(G)\)</span>-regular. (I will leave it to
+you to discover how to do this, in a practice problem at the end of this
+chapter.) Then <span class="math inline">\(\chi&#39;(H) =
+\Delta(G)\)</span>, and so in particular <span
+class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>: inside every
+edge coloring of <span class="math inline">\(H\)</span>, there is an
+edge coloring of <span class="math inline">\(G\)</span>. We
+conclude:</p>
+<div id="cor:bipartite-edge-coloring" class="corollary">
+<p><strong>Corollary 20.5</strong>. <em>If <span
+class="math inline">\(G\)</span> is any bipartite graph, then <span
+class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>.</em></p>
+</div>
+<p>(This result, in somewhat different terminology, was proven by Kőnig
+in 1916 together with <a class="booklink" href="../matchings/general.html#thm:bipartite-factorization">Theorem 16.5</a> <span class="citation" data-cites="Konig16"><a href="../appendix/bibliography.html#ref-Konig16">[63]</a></span>.)</p>
+<p>Thus far, we’ve seen many instances where <span
+class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>. Is this
+universal? No: for example, this will not happen for <span
+class="math inline">\(K_n\)</span> when <span
+class="math inline">\(n\)</span> is odd. In this case, the largest
+matching has only <span class="math inline">\(\frac{n-1}{2}\)</span>
+edges, so it takes at least <span class="math inline">\(n\)</span>
+matchings to cover all <span
+class="math inline">\(\frac{n(n-1)}{2}\)</span> edges of <span
+class="math inline">\(K_n\)</span>. However, <a class="booklink" href="../matchings/general.html#cor:kn-odd-decomposition">Corollary 16.4</a>
+says that when <span class="math inline">\(n\)</span> is odd, <span
+class="math inline">\(K_n\)</span> has a decomposition into <span
+class="math inline">\(n\)</span> nearly perfect matchings; this means
+<span class="math inline">\(\chi&#39;(K_n) = n\)</span> when <span
+class="math inline">\(n\)</span> is odd.</p>
+<figure class="bookfig" id="fig:edge-coloring">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:petersen-graph-edge-coloring">
+<img style="width: 27vw; max-width: 216px" src="../images/20-13.png">
+<figcaption>An edge <span class="math inline">\(4\)</span>-coloring of
+the Petersen graph</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:shannon-graph">
+<img style="width: 21vw; max-width: 168px" src="../images/20-14.png">
+<figcaption>All edges must have different colors</figcaption>
+</figure>
+</div>
+<figcaption>Two examples of lower bounds on edge coloring</figcaption>
+</figure>
+<p>Another interesting example is the Petersen graph. It is <span
+class="math inline">\(3\)</span>-regular, and has many perfect
+matchings, so you might be tempted to hope that it has edge chromatic
+number <span class="math inline">\(3\)</span>. However, this is not
+true. Suppose for contradiction that the Petersen graph has an edge
+coloring with <span class="math inline">\(3\)</span> colors <span
+class="math inline">\(\{\alpha, \beta, \gamma\}\)</span>. (It is
+traditional to use Greek letters for the colors of edges; this has
+nothing to do with the graph invariants <span
+class="math inline">\(\alpha(G)\)</span> or <span
+class="math inline">\(\beta(G)\)</span>.)</p>
+<p>To color all <span class="math inline">\(15\)</span> edges, each
+color class must contain <span class="math inline">\(5\)</span> edges
+and be a perfect matching. If we take the subgraph formed by the edges
+with colors <span class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span>, it is <span
+class="math inline">\(2\)</span>-regular: each connected component is a
+cycle. Moreover, the edges around a cycle must alternate between the
+colors <span class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span>, so each component has even
+length.</p>
+<p>There are two ways to have a <span
+class="math inline">\(10\)</span>-vertex graph whose connected
+components are cycles of even length: it can be a copy of <span
+class="math inline">\(C_{10}\)</span>, or the disjoint union of copies
+of <span class="math inline">\(C_4\)</span> and <span
+class="math inline">\(C_6\)</span>. In the Petersen graph, neither is
+possible: the first case contradicts <a class="booklink" href="../hard/hamilton.html#prop:petersen-not-ham">Proposition 17.1</a>,
+where we proved that the Petersen graph does not have a Hamilton cycle,
+and the second case contradicts <a class="booklink" href="../degrees/regular.html#lemma:petersen-cycles">Lemma 5.3</a>,
+where we proved that it has no cycles of length <span
+class="math inline">\(3\)</span> or <span
+class="math inline">\(4\)</span>. So the Petersen graph cannot have an
+edge coloring with only <span class="math inline">\(3\)</span>
+colors.</p>
+<p>The Petersen graph does have an edge coloring with <span
+class="math inline">\(4\)</span> colors, as shown in <a class="booklink"
+href="#fig:petersen-graph-edge-coloring" data-reference-type="ref"
+data-reference="fig:petersen-graph-edge-coloring">Figure 20.5(a)</a>. It is
+another example of a graph <span class="math inline">\(G\)</span> with
+<span class="math inline">\(\chi&#39;(G) = \Delta(G)+1\)</span>.</p>
+<p>Is this the limit? Not if we consider multigraphs. <a class="booklink"
+href="#fig:shannon-graph" data-reference-type="ref"
+data-reference="fig:shannon-graph">Figure 20.5(b)</a> shows an example given by
+Claude Shannon <span class="citation" data-cites="Shannon49"><a href="../appendix/bibliography.html#ref-Shannon49">[92]</a></span>; in
+this multigraph, any two edges share an endpoint, so they must all be
+given different colors. If there are <span
+class="math inline">\(k\)</span> copies of each edge of the triangle,
+then the graph has maximum degree <span
+class="math inline">\(2k\)</span>, but edge chromatic number <span
+class="math inline">\(3k\)</span> (equal to the number of edges).
+Shannon also proved that this is the worst case: <span
+class="math inline">\(\chi&#39;(G) \le \frac32 \Delta(G)\)</span>, even
+if <span class="math inline">\(G\)</span> is a multigraph.</p>
+<p>For simple graphs, however, we have only seen examples where <span
+class="math inline">\(\chi&#39;(G)\)</span> is either <span
+class="math inline">\(\Delta(G)\)</span> or <span
+class="math inline">\(\Delta(G)+1\)</span>. In 1964, Vadim Vizing proved
+that this is true for all simple graphs <span
+class="math inline">\(G\)</span> <span class="citation" data-cites="Vizing64"><a href="../appendix/bibliography.html#ref-Vizing64">[103]</a></span>. Since there are only two possible values
+of <span class="math inline">\(\chi&#39;(G)\)</span>, sometimes a graph
+<span class="math inline">\(G\)</span> will be referred to as “class
+one” if <span class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>
+and “class two” if <span class="math inline">\(\chi&#39;(G) =
+\Delta(G)+1\)</span>.</p>
+<p>I will conclude this chapter with a proof of Vizing’s theorem:</p>
+<div id="thm:vizing" class="theorem">
+<p><strong>Theorem 20.6</strong> (Vizing’s theorem). <em>For all graphs
+<span class="math inline">\(G\)</span>, <span
+class="math inline">\(\chi&#39;(G) \le \Delta(G)+1\)</span>.</em></p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="vizings-theorem">Vizing’s theorem</h2>
+<p>All proofs of Vizing’s theorem that I am aware of rely on a variant
+of the alternating paths we used in <a class="booklink" href="../matchings/konig.html">Chapter 14</a> or
+<a class="booklink" href="../matchings/general.html">Chapter 16</a> when working with matchings.
+This makes sense, since a color class in an edge coloring of <span
+class="math inline">\(G\)</span> is an independent set in <span
+class="math inline">\(L(G)\)</span>: a matching in <span
+class="math inline">\(G\)</span>. However, instead of trying to improve
+a single matching, we will be trying to rearrange the existing matchings
+to make room for one more edge.</p>
+<p>Suppose that <span class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span> are two of the colors used in an
+edge coloring of a graph. The subgraph formed by edges of colors <span
+class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span> is the union of two matchings, so
+its connected components consist of paths and cycles. A path component
+of this subgraph is called an <em><span
+class="math inline">\(\alpha/\beta\)</span>-path</em>.</p>
+<p>The colors of the edges of an <span
+class="math inline">\(\alpha/\beta\)</span>-path alternate between <span
+class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span>. If <span
+class="math inline">\(x\)</span> is the start or end of an <span
+class="math inline">\(\alpha/\beta\)</span>-path, then only one of the
+two colors is used on edges incident to <span
+class="math inline">\(x\)</span>, and it is the edge beginning the <span
+class="math inline">\(\alpha/\beta\)</span>-path. Conversely, if only
+one of <span class="math inline">\(\alpha\)</span> or <span
+class="math inline">\(\beta\)</span> is used on edges incident to some
+vertex <span class="math inline">\(x\)</span>, then we can find an <span
+class="math inline">\(\alpha/\beta\)</span>-path starting at <span
+class="math inline">\(x\)</span>, by greedily following edges of color
+<span class="math inline">\(\alpha\)</span> or <span
+class="math inline">\(\beta\)</span> until we cannot continue.</p>
+<p>The use of an <span class="math inline">\(\alpha/\beta\)</span>-path
+is that we can swap the colors <span
+class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\beta\)</span> on every edge of the path and
+obtain a different edge coloring. We can hope to use such a swap to make
+color <span class="math inline">\(\alpha\)</span> or <span
+class="math inline">\(\beta\)</span> available for an edge we have not
+yet colored.</p>
+<p>The proof that follows is based on a proof of Ehrenfeucht, Faber, and
+Kierstead <span class="citation" data-cites="Ehrenfeucht84"><a href="../appendix/bibliography.html#ref-Ehrenfeucht84">[27]</a></span>,
+simplified from their more general statement.</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:vizing" data-reference-type="ref"
+data-reference="thm:vizing">Theorem 20.6</a>.</em> For a fixed number of colors
+<span class="math inline">\(q\)</span>, we induct on the number of
+vertices in <span class="math inline">\(G\)</span>, proving that if
+<span class="math inline">\(\Delta(G) \le q-1\)</span>, then <span
+class="math inline">\(G\)</span> has an edge <span
+class="math inline">\(q\)</span>-coloring. We can take a <span
+class="math inline">\(1\)</span>-vertex graph as our base case, in which
+case no edges need to be colored at all. To induct, we take a graph
+<span class="math inline">\(G\)</span> with <span
+class="math inline">\(\Delta(G) \le q-1\)</span> and an arbitrary vertex
+<span class="math inline">\(x\)</span>, and assume that <span
+class="math inline">\(G-x\)</span> has an edge <span
+class="math inline">\(q\)</span>-coloring; we must find a way to turn it
+into an edge <span class="math inline">\(q\)</span>-coloring of <span
+class="math inline">\(G\)</span>.</p>
+<p>As we color the edges incident to <span
+class="math inline">\(x\)</span> one at a time, we keep a partition of
+these edges into three sets <span class="math inline">\(S \cup T \cup
+U\)</span>, each with their own meaning:</p>
+<ul>
+<li><p>Edges in <span class="math inline">\(S\)</span> are
+<em>settled</em>, and their color will not change.</p></li>
+<li><p>There is at most one edge in <span
+class="math inline">\(T\)</span>, which is <em>tentatively</em>
+colored.</p></li>
+<li><p>Edges in <span class="math inline">\(U\)</span> are
+<em>uncolored</em>.</p></li>
+</ul>
+<p>Our algorithm will maintain the following invariant at all times: the
+colors on <span class="math inline">\(E(G-x) \cup S \cup T\)</span> must
+always be an edge coloring of <span
+class="math inline">\(G-U\)</span>.</p>
+<p>When we begin, we put all edges incident to <span
+class="math inline">\(x\)</span> in <span
+class="math inline">\(U\)</span>. These edges have a valuable
+flexibility: in <span class="math inline">\(L(G)\)</span>, they have at
+most <span class="math inline">\(\Delta(G)-1\)</span>, or <span
+class="math inline">\(q-2\)</span>, neighbors that have been given a
+color, so they have at least <span class="math inline">\(2\)</span>
+colors available to them. To preserve this flexibility, we select two
+<em>candidate colors</em> for each edge <span class="math inline">\(xy
+\in U\)</span>, satisfying a second invariant. For as long as edge <span
+class="math inline">\(xy\)</span> remains in <span
+class="math inline">\(U\)</span>, it will have two candidate colors,
+which must not appear on edges incident to <span
+class="math inline">\(y\)</span>, nor on edges in <span
+class="math inline">\(S\)</span>; we allow them to appear on an edge in
+<span class="math inline">\(T\)</span>, since it is colored only
+tentatively.</p>
+<p>Given this setup, there are several cases where we can make quick
+progress:</p>
+<ul>
+<li><p>First, if <span class="math inline">\(T = \varnothing\)</span>,
+choose an arbitrary edge in <span class="math inline">\(U\)</span>; give
+it one of its candidate colors, and move it to <span
+class="math inline">\(T\)</span>. Otherwise, we will assume <span
+class="math inline">\(T = \{xy\}\)</span> and let <span
+class="math inline">\(\alpha\)</span> be the color of edge <span
+class="math inline">\(xy\)</span>.</p></li>
+<li><p>Second, if <span class="math inline">\(\alpha\)</span> is not a
+candidate color of any edge in <span class="math inline">\(U\)</span>,
+move <span class="math inline">\(xy\)</span> from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(S\)</span>. If <span
+class="math inline">\(\alpha\)</span> is a candidate color of only one
+edge <span class="math inline">\(xz \in U\)</span>, we still move <span
+class="math inline">\(xy\)</span> from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(S\)</span>, but also move <span
+class="math inline">\(xz\)</span> from <span
+class="math inline">\(U\)</span> to <span
+class="math inline">\(T\)</span>, giving <span
+class="math inline">\(xz\)</span> its other candidate color.</p></li>
+<li><p>Third, if some edge <span class="math inline">\(xz \in U\)</span>
+has a color <span class="math inline">\(\beta \ne \alpha\)</span>, and
+no other edge in <span class="math inline">\(U\)</span> has <span
+class="math inline">\(\beta\)</span> as one of its candidate colors,
+give edge <span class="math inline">\(xz\)</span> color <span
+class="math inline">\(\beta\)</span> and move it from <span
+class="math inline">\(U\)</span> to <span
+class="math inline">\(S\)</span> directly.</p></li>
+</ul>
+<p>If none of these apply, then every color that appears as a candidate
+color in <span class="math inline">\(U\)</span> (which includes <span
+class="math inline">\(\alpha\)</span>) must appear at least twice. Every
+edge in <span class="math inline">\(U\)</span> only has two candidate
+colors, so at most <span class="math inline">\(|U|\)</span> colors
+appear as candidate colors at all. At most <span
+class="math inline">\(|S|+|U|\)</span> colors appear on edges incident
+to <span class="math inline">\(x\)</span> in any fashion: as a color on
+any edge, or as a candidate color. But <span
+class="math inline">\(|S|+|U| \le \Delta(G)-1\)</span>, and <span
+class="math inline">\(q = \Delta(G)+1\)</span>, so we can pick a color
+<span class="math inline">\(\gamma\)</span> different from all of these:
+not used on any edge in <span class="math inline">\(S \cup T\)</span>,
+nor as a candidate color of any edge in <span
+class="math inline">\(U\)</span>.</p>
+<p>Let <span class="math inline">\(P\)</span> be the <span
+class="math inline">\(\alpha/\gamma\)</span>-path starting at <span
+class="math inline">\(x\)</span> (with <span
+class="math inline">\(xy\)</span> as its first edge), and swap the
+colors <span class="math inline">\(\alpha\)</span> and <span
+class="math inline">\(\gamma\)</span> along <span
+class="math inline">\(P\)</span>.</p>
+<details class="qa">
+<summary>Can this swap interfere with the colors of
+edges in <span class="math inline">\(S\)</span>, or with the candidate
+colors of edges in <span class="math inline">\(U\)</span>?</summary>
+<p>Edges in <span
+class="math inline">\(S\)</span> cannot have color <span
+class="math inline">\(\alpha\)</span> or <span
+class="math inline">\(\gamma\)</span>, so they are untouched by the
+swap. An edge <span class="math inline">\(xz \in U\)</span> might have
+<span class="math inline">\(\alpha\)</span> as one of its candidate
+colors. If so, <span class="math inline">\(P\)</span> might visit vertex
+<span class="math inline">\(z\)</span>, but it will have to stop there,
+because <span class="math inline">\(z\)</span> is not incident to any
+edges of color <span class="math inline">\(\alpha\)</span>.</p>
+</details>
+<p>Suppose this last possibility occurs: the path <span
+class="math inline">\(P\)</span> ends at a vertex <span
+class="math inline">\(z\)</span> such that <span
+class="math inline">\(xz \in U\)</span>, and <span
+class="math inline">\(\alpha\)</span> is a candidate color of <span
+class="math inline">\(z\)</span>. (The last edge of <span
+class="math inline">\(P\)</span> must have had color <span
+class="math inline">\(\gamma\)</span>, swapped to <span
+class="math inline">\(\alpha\)</span>.) Then we make one further
+modification: we replace <span class="math inline">\(\alpha\)</span> by
+<span class="math inline">\(\gamma\)</span> as a candidate color of
+<span class="math inline">\(xz\)</span>. After all, <span
+class="math inline">\(\alpha\)</span> is no longer available for <span
+class="math inline">\(z\)</span>, but <span
+class="math inline">\(\gamma\)</span> is.</p>
+<p>Whether or not this happens, <span
+class="math inline">\(\gamma\)</span> (the new color of <span
+class="math inline">\(xy\)</span>) appears at most once as a candidate
+color, so we return to one of the cases where we can make quick
+progress. This lets us keep going until all edges are in <span
+class="math inline">\(S\)</span> and the edge coloring of <span
+class="math inline">\(G\)</span> is complete.</p>
+<details class="qa">
+<summary>How do we know that we eventually reach
+this point?</summary>
+<p>In each of the cases where we make quick
+progress, we move an edge “earlier in the alphabet”: from <span
+class="math inline">\(T\)</span> to <span
+class="math inline">\(S\)</span>, or from <span
+class="math inline">\(U\)</span> to <span
+class="math inline">\(T\)</span>, or from <span
+class="math inline">\(U\)</span> directly to <span
+class="math inline">\(S\)</span>. This can only stop when all edges are
+in <span class="math inline">\(S\)</span>.</p>
+</details>
+<p>This completes the induction step, showing that if <span
+class="math inline">\(\chi&#39;(G-x) \le q\)</span>, then <span
+class="math inline">\(\chi&#39;(G) \le q\)</span> as well. By induction,
+<span class="math inline">\(\chi&#39;(G) \le q\)</span> for all graphs
+<span class="math inline">\(G\)</span> with <span
+class="math inline">\(\Delta(G) \le q-1\)</span>, proving Vizing’s
+theorem. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>A graph <span class="math inline">\(G\)</span> is called
+claw-free if it does not have a copy of the star graph <span
+class="math inline">\(S_4\)</span> as an induced subgraph. In other
+words, no vertex <span class="math inline">\(x \in V(G)\)</span> can
+have three neighbors <span class="math inline">\(y_1, y_2, y_3\)</span>
+with no edges between them.</p>
+<p>Prove that all line graphs are claw-free graphs.</p></li>
+<li><p>Use an Euler tour to find a de Bruijn sequence of order <span
+class="math inline">\(4\)</span> over the alphabet <span
+class="math inline">\(A = \{0,1\}\)</span>.</p></li>
+<li><p>Prove that there is a length 99 cyclic sequence of 0’s, 1’s, and
+2’s such that among the substrings 00, 01, 02, 10, 11, 12, 20, 21, and
+22, there is one that occurs 0 times in the string, one that occurs 1
+time, one that occurs 2 times, one that occurs 10 times, one that occurs
+11 times, one that occurs 12 times, one that occurs 20 times, one that
+occurs 21 times, and one that occurs 22 times.</p></li>
+<li><p>The line graph <span class="math inline">\(L(K_{3,3})\)</span>
+shown in <a class="booklink" href="#fig:k33-line-graph" data-reference-type="ref"
+data-reference="fig:k33-line-graph">Figure 20.2(d)</a> has an unusual property: it
+is isomorphic to its own complement.</p>
+<ol type="a">
+<li><p>Find one such isomorphism.</p></li>
+<li><p>Find an <span class="math inline">\(8\)</span>-vertex graph with
+the same property.</p></li>
+<li><p>Prove that there is no <span
+class="math inline">\(10\)</span>-vertex graph with this
+property.</p></li>
+</ol></li>
+<li><p>Find the edge chromatic number of the following graphs:</p>
+<div class="minifig">
+<img style="width: 22vw; max-width: 176px" src="../images/20-15.png"> <img style="width: 21vw; max-width: 168px" src="../images/20-16.png"> <img style="width: 21vw; max-width: 168px" src="../images/20-17.png">
+</div></li>
+<li><p>To complete the proof of <a class="booklink"
+href="#cor:bipartite-edge-coloring" data-reference-type="ref"
+data-reference="cor:bipartite-edge-coloring">Corollary 20.5</a>, we need to show
+that every bipartite graph <span class="math inline">\(G\)</span> is a
+subgraph of a <span class="math inline">\(\Delta(G)\)</span>-regular
+graph <span class="math inline">\(H\)</span>.</p>
+<ol type="a">
+<li><p>Suppose that <span class="math inline">\(G\)</span> has a
+bipartition <span class="math inline">\((A,B)\)</span> with <span
+class="math inline">\(|A|=|B|\)</span>. Prove that it is possible to add
+only edges to <span class="math inline">\(G\)</span>, and no new
+vertices, to obtain a <span
+class="math inline">\(\Delta(G)\)</span>-regular multigraph <span
+class="math inline">\(H\)</span>.</p>
+<p>(How can you make use of this result if <span
+class="math inline">\(|A| \ne |B|\)</span>?)</p></li>
+<li><p>Prove that if <span class="math inline">\(\delta(G) &lt;
+\Delta(G)\)</span>, then it is possible to add edges between two copies
+of <span class="math inline">\(G\)</span> to obtain a bipartite graph
+<span class="math inline">\(G&#39;\)</span> with <span
+class="math inline">\(\Delta(G&#39;) = \Delta(G)\)</span> but <span
+class="math inline">\(\delta(G&#39;) = \delta(G) + 1\)</span>.</p>
+<p>Conclude that there is a <span
+class="math inline">\(\Delta(G)\)</span>-regular bipartite graph <span
+class="math inline">\(H\)</span> containing <span
+class="math inline">\(G\)</span> which has <span
+class="math inline">\(2^{\Delta(G) - \delta(G)} \cdot |V(G)|\)</span>
+vertices.</p></li>
+</ol></li>
+<li><p>More recent proofs of Vizing’s theorem, like the one in this
+chapter, are usually written so that they can also prove stronger
+claims. Here are two such claims.</p>
+<ol type="a">
+<li><p>Modify the proof to show that if the vertices in <span
+class="math inline">\(G\)</span> which have degree <span
+class="math inline">\(\Delta(G)\)</span> form an independent set, then
+<span class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>.</p></li>
+<li><p>Modify the proof to show that if the subgraph of <span
+class="math inline">\(G\)</span> induced by the vertices of degree <span
+class="math inline">\(\Delta(G)\)</span> is a forest, then <span
+class="math inline">\(\chi&#39;(G) = \Delta(G)\)</span>.</p></li>
+</ol></li>
+<li><p>(BMO 1992) The edges of a connected <span
+class="math inline">\(n\)</span>-vertex graph <span
+class="math inline">\(G\)</span> are colored red, blue, and yellow so
+that each vertex has one incident edge of each color.<a href="#fn3"
+class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<ol type="a">
+<li><p>Prove that <span class="math inline">\(n\)</span> must be even
+and that for all even <span class="math inline">\(n&gt;2\)</span>, a
+graph with such an edge coloring exists.</p></li>
+<li><p>Suppose that for some subset <span class="math inline">\(S
+\subseteq V(G)\)</span>, there are <span
+class="math inline">\(r\)</span> red, <span
+class="math inline">\(b\)</span> blue, and <span
+class="math inline">\(y\)</span> yellow edges with exactly one endpoint
+in <span class="math inline">\(S\)</span>. Prove that <span
+class="math inline">\(r,b,y\)</span> are either all even or all
+odd.</p></li>
+</ol></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>Don’t get stuck in an infinite loop, though. Eventually,
+stop reading the sequence and go back to reading about graph theory.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>As in <a class="booklink" href="../hard/coloring.html">Chapter 19</a>, this is really the
+definition of a <em>proper edge coloring</em>, but we will not consider
+any other kind.<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>I have paraphrased; the original problem on the British
+Mathematical Olympiad had an elaborate and very long statement about
+dwarfs and orcs.<a href="#fnref3" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Part V</a></li>
+  <li>Chapter 20</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="coloring.html">&larr; Previous</a></li>
+  <li><a href="../planar/index.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>

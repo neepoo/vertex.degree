@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="../style.css">
+	<link rel="icon" type="image/x-icon" href="../images/volcano.ico">
+	<title>Proof by Induction - Start Doing Graph Theory</title>
+	<script
+		defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"
+		type="text/javascript"></script>
+</head>
+
+<body style="counter-set: chapter 30;">
+
+<div class="solidbg title">
+
+<h1 class="chapter-title">Proof by Induction</h1>
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Appendix</a></li>
+  <li>B</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="proof-writing.html">&larr; Previous</a></li>
+  <li><a href="bibliography.html">Next &rarr;</a></li>
+</ul>
+</div>
+
+<br>
+
+<div class="solidbg text">
+
+
+<h2 class="unnumbered" id="the-purpose-of-this-chapter">The purpose of
+this chapter</h2>
+<p>Induction is a key proof technique for all mathematicians, but it is
+especially powerful—and especially complicated!—in graph theory. So this
+chapter has two reasons to exist.</p>
+<p>First, it is a review of induction; once again, I am imagining that
+some of my readers might be studying graph theory shortly after their
+first introduction to rigorous proofs. If you’ve mostly studied
+induction in the context of proving a closed form for a recurrence
+relation or a summation, then going to more general proofs by induction
+is a big step. I want to help you along by showing you plenty of
+examples, and by doing my best to help make the logic of induction make
+sense.</p>
+<p>Second, this chapter covers some of the weird things induction can do
+in graph theory. I especially want to make sure you do not make the
+mistake in the false <a class="booklink" href="#claim:false-induction"
+data-reference-type="ref"
+data-reference="claim:false-induction">Claim B.6</a>, and that you know to use
+the induction template of <a class="booklink" href="#thm:induction-template"
+data-reference-type="ref"
+data-reference="thm:induction-template">“Theorem” B.7</a> instead, when necessary.
+I also want to help you discover when induction is a good idea, by
+describing the kinds of definitions that lend themselves to
+induction.</p>
+<p>These ideas can be applied in other areas of math as well, but
+because graph theorists study finite objects with not too much
+structure, it is much more common to be able to tackle a problem by
+induction.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="the-logic-of-induction">The logic of induction</h2>
+<figure class="bookfig" id="fig:towers-of-hanoi-induction">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:hanoi-move-1">
+<img style="width: 23vw; max-width: 184px" src="../images/30-1.png">
+<figcaption>A mid-game state</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hanoi-move-2">
+<img style="width: 23vw; max-width: 184px" src="../images/30-2.png">
+<figcaption>The next move</figcaption>
+</figure>
+<figure class="booksubfig" id="fig:hanoi-move-3">
+<img style="width: 23vw; max-width: 184px" src="../images/30-3.png">
+<figcaption>Another move</figcaption>
+</figure>
+</div>
+<figcaption>Two moves in the Towers of Hanoi puzzle</figcaption>
+</figure>
+<p>For our first example, let’s return to the Towers of Hanoi puzzle,
+discussed in <a class="booklink" href="../beginning/examples.html">Chapter 1</a> and illustrated in
+<a class="booklink" href="#fig:towers-of-hanoi-induction"
+data-reference-type="ref"
+data-reference="fig:towers-of-hanoi-induction">Figure B.1</a>. There are three
+pegs and some number of disks of different sizes stacked on the pegs. In
+a single move, the top disk on a peg can be moved to the top of a
+different peg.</p>
+<p>The disks stacked on a peg must always form a pyramid, with their
+sizes increasing from top to bottom. This means that the smallest disk
+(the one moved from <a class="booklink" href="#fig:hanoi-move-1"
+data-reference-type="ref" data-reference="fig:hanoi-move-1">Figure B.1(a)</a> to
+<a class="booklink" href="#fig:hanoi-move-2" data-reference-type="ref"
+data-reference="fig:hanoi-move-2">Figure B.1(b)</a>) can always be moved anywhere,
+but the larger disks are restricted further. From <a class="booklink"
+href="#fig:hanoi-move-2" data-reference-type="ref"
+data-reference="fig:hanoi-move-2">Figure B.1(b)</a> to <a class="booklink"
+href="#fig:hanoi-move-3" data-reference-type="ref"
+data-reference="fig:hanoi-move-3">Figure B.1(c)</a>, we move a disk from the
+middle peg to the right peg; it cannot be moved to the lft peg instead,
+because then it would be on top of a smaller disk.</p>
+<p>Initially, the disks are all placed on one peg (forming a pyramid, as
+they always must). The goal of the puzzle is to move all the disks from
+one peg to another. Our first task in this chapter will be to prove that
+this puzzle always has a solution.</p>
+<div id="thm:hanoi" class="theorem">
+<p><strong>Theorem B.1</strong>. <em>No matter how many disks there are,
+it is possible to solve the Towers of Hanoi puzzle, starting with all
+the disks stacked in a pyramid on any peg, and ending with all the disks
+stacked in a pyramid on any other peg.</em></p>
+</div>
+<p>If you try to solve this puzzle by moving disks at random, you will
+not get very far. (I can confirm this experimentally. For the six-disk
+puzzle in <a class="booklink" href="#fig:towers-of-hanoi-induction"
+data-reference-type="ref"
+data-reference="fig:towers-of-hanoi-induction">Figure B.1</a>, I performed
+<span class="math inline">\(1000\)</span> computer-simulated attempts to
+solve the puzzle by randomly chosen valid moves. The median number of
+moves required to move all six disks onto a peg other than the starting
+one was <span class="math inline">\(8488\)</span>.) The reason for this
+is that it’s very rare to see a state where one of the larger disks can
+be moved.</p>
+<details class="qa">
+<summary>If the largest disk in an <span
+class="math inline">\(n\)</span>-disk Towers of Hanoi puzzle can be
+moved from the starting peg, how must the disks be arranged?</summary>
+<p>First of all, none of them can be on top
+of the largest disk. Second, the destination peg to which we want to
+move the largest disk must also be empty, because the largest disk can’t
+be placed on top of any other. Therefore all <span
+class="math inline">\(n-1\)</span> other disks must be stacked onto a
+third peg.</p>
+</details>
+<p>In order to achieve this state, we must move the top <span
+class="math inline">\(n-1\)</span> disks from one peg to another. In
+this process, we can ignore the largest disk, which means that we are
+effectively solving a Towers of Hanoi puzzle with one fewer disk. This
+makes the problem a perfect setup for an induction proof!</p>
+<div class="proof">
+<p><em>Proof of <a class="booklink" href="#thm:hanoi" data-reference-type="ref"
+data-reference="thm:hanoi">Theorem B.1</a>.</em> We induct on <span
+class="math inline">\(n\)</span>, the number of disks. When <span
+class="math inline">\(n=1\)</span>, we can move the disk from one peg to
+another in a single step. So the base case holds.</p>
+<p>Assume that there is a way to move <span
+class="math inline">\(n-1\)</span> disks from any peg to any other. Then
+there is also a solution to the <span
+class="math inline">\(n\)</span>-disk puzzle, from any starting peg to
+any ending peg.</p>
+<ol>
+<li><p>Using the <span class="math inline">\((n-1)\)</span>-disk
+solution, move the first <span class="math inline">\(n-1\)</span> disks
+from the starting peg to the third peg (which is neither the starting
+nor the ending peg).</p></li>
+<li><p>Move the largest disk from the starting peg to the ending
+peg.</p></li>
+<li><p>Using the <span class="math inline">\((n-1)\)</span>-disk
+solution again, move the first <span class="math inline">\(n-1\)</span>
+disks from the third peg to the ending peg.</p></li>
+</ol>
+<p>By induction, there is a solution for all <span
+class="math inline">\(n\)</span>. ◻</p>
+</div>
+<p>This example demonstrates the structure of a proof by induction.
+Although there are more complicated variants that bend or break some of
+the rules, an ordinary proof by induction has the following
+characteristics:</p>
+<ul>
+<li><p>We must be trying to prove a statement with many cases which can
+be numbered, usually starting at <span class="math inline">\(0\)</span>
+or <span class="math inline">\(1\)</span>.</p>
+<p>The first sentence, “We induct on <span
+class="math inline">\(n\)</span>, the number of disks,” is a standard
+way to explain what the cases are (they are the different versions of
+the puzzle with different numbers of disks) and how they can be numbered
+(according to the number of disks, which we are now going to refer to as
+<span class="math inline">\(n\)</span>).</p></li>
+<li><p>We must begin with a <strong>base case</strong>: a self-contained
+proof of the first case of the statement.</p>
+<p>Here, that’s the <span class="math inline">\(n=1\)</span> case, so at
+the beginning of the proof, we explain how to solve the <span
+class="math inline">\(1\)</span>-disk problem. As in this example,
+usually the proof of the base case is very short.</p></li>
+<li><p>The other part of the proof is an <strong>induction
+step</strong>: a proof that if any given case of the theorem is true,
+then the next case is also true.</p>
+<p>As usual, a direct proof of an “if <span
+class="math inline">\(P\)</span>, then <span
+class="math inline">\(Q\)</span>” statement begins by assuming <span
+class="math inline">\(P\)</span>, and trying to prove <span
+class="math inline">\(Q\)</span>. So we begin the induction step by
+assuming that the theorem holds in some case, and using this assumption
+to prove that the theorem also holds in the next case. We refer to this
+assumption as the <strong>induction hypothesis</strong>.</p>
+<p>The induction step can be written in several slightly different ways.
+We can assume the <span class="math inline">\(n\)</span><sup>th</sup>
+case of the theorem and prove the <span
+class="math inline">\((n+1)\)</span><sup>th</sup>, or assume the <span
+class="math inline">\((n-1)\)</span><sup>th</sup> case of the theorem
+and prove the <span class="math inline">\(n\)</span><sup>th</sup> case.
+We can introduce a new variable, proving that if the theorem holds when
+<span class="math inline">\(n=k\)</span>, it also holds when <span
+class="math inline">\(n=k+1\)</span> (or that if the theorem holds when
+<span class="math inline">\(n=k-1\)</span>, it also holds when <span
+class="math inline">\(n=k\)</span>). The choice between these is mostly
+a matter of taste.</p></li>
+</ul>
+<p>I suspect that many of my readers have already seen proofs by
+induction, but I am carefully explaining it anyway, because it’s a very
+tricky idea when you first learn it.</p>
+<p>It’s also often taught without explaining how or why it works. To
+give you an intuitive understanding, let’s prove a few cases of
+<a class="booklink" href="#thm:hanoi" data-reference-type="ref"
+data-reference="thm:hanoi">Theorem B.1</a> without using induction. (In all of
+these lemmas, by “the puzzle has a solution”, we mean that we can move
+all the disks from any peg to any other peg.)</p>
+<div id="lemma:hanoi1" class="lemma">
+<p><strong>Lemma B.2</strong>. <em>The Towers of Hanoi puzzle with <span
+class="math inline">\(1\)</span> disk has a solution.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> When no other disks interfere, we can move the disk
+from any peg to any other in a single step. ◻</p>
+</div>
+<div id="lemma:hanoi2" class="lemma">
+<p><strong>Lemma B.3</strong>. <em>The Towers of Hanoi puzzle with <span
+class="math inline">\(2\)</span> disks has a solution.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> By <a class="booklink" href="#lemma:hanoi1"
+data-reference-type="ref" data-reference="lemma:hanoi1">Lemma B.2</a>, there
+is a way to move the smallest disk to a different peg. Using this
+method, move the smallest disk from the starting peg to a third peg:
+neither the starting nor the ending peg. (In this process, the largest
+disk won’t get in the way, because any other disks can be placed on top
+of it.)</p>
+<p>Now the largest disk is free, and the ending peg is empty, so the
+largest disk can be moved to the ending peg.</p>
+<p>Finally, using the method of <a class="booklink" href="#lemma:hanoi1"
+data-reference-type="ref" data-reference="lemma:hanoi1">Lemma B.2</a> again,
+we can move the smallest disk from the peg it’s on to the ending peg,
+which leads to the arrangement we wanted. ◻</p>
+</div>
+<div id="lemma:hanoi3" class="lemma">
+<p><strong>Lemma B.4</strong>. <em>The Towers of Hanoi puzzle with <span
+class="math inline">\(3\)</span> disks has a solution.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> By <a class="booklink" href="#lemma:hanoi2"
+data-reference-type="ref" data-reference="lemma:hanoi2">Lemma B.3</a>, there
+is a way to move the <span class="math inline">\(2\)</span> smallest
+disks to a different peg. Using this method, move the <span
+class="math inline">\(2\)</span> smallest disks from the starting peg to
+a third peg: neither the starting nor the ending peg. (In this process,
+the largest disk won’t get in the way, because any other disks can be
+placed on top of it.)</p>
+<p>Now the largest disk is free, and the ending peg is empty, so the
+largest disk can be moved to the ending peg.</p>
+<p>Finally, using the method of <a class="booklink" href="#lemma:hanoi1"
+data-reference-type="ref" data-reference="lemma:hanoi1">Lemma B.2</a> again,
+we can move the <span class="math inline">\(2\)</span> smallest disks
+from the peg they’re on on to the ending peg, which leads to the
+arrangement we wanted. ◻</p>
+</div>
+<div id="lemma:hanoi4" class="lemma">
+<p><strong>Lemma B.5</strong>. <em>The Towers of Hanoi puzzle with <span
+class="math inline">\(4\)</span> disks has a solution.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> By <a class="booklink" href="#lemma:hanoi3"
+data-reference-type="ref" data-reference="lemma:hanoi3">Lemma B.4</a>, there
+is a way to move the <span class="math inline">\(3\)</span> smallest
+disks to a different peg. Using this method, move the <span
+class="math inline">\(3\)</span> smallest disks from the starting peg to
+a third peg: neither the starting nor the ending peg. (In this process,
+the largest disk won’t get in the way, because any other disks can be
+placed on top of it.)</p>
+<p>Now the largest disk is free, and the ending peg is empty, so the
+largest disk can be moved to the ending peg.</p>
+<p>Finally, using the method of <a class="booklink" href="#lemma:hanoi1"
+data-reference-type="ref" data-reference="lemma:hanoi1">Lemma B.2</a> again,
+we can move the <span class="math inline">\(3\)</span> smallest disks
+from the peg they’re on on to the ending peg, which leads to the
+arrangement we wanted. ◻</p>
+</div>
+<details class="qa">
+<summary>When you compare the proofs of <a class="booklink"
+href="#lemma:hanoi2" data-reference-type="ref"
+data-reference="lemma:hanoi2">Lemma B.3</a>, <a class="booklink" href="#lemma:hanoi3"
+data-reference-type="ref" data-reference="lemma:hanoi3">Lemma B.4</a>, and
+<a class="booklink" href="#lemma:hanoi4" data-reference-type="ref"
+data-reference="lemma:hanoi4">Lemma B.5</a>, what do you observe?</summary>
+<p>They are almost identical: they only
+differ in the number used and in the lemma referenced. (In the case of
+<a class="booklink" href="#lemma:hanoi2" data-reference-type="ref"
+data-reference="lemma:hanoi2">Lemma B.3</a>, some plural nouns become
+singular, but that’s just a quirk of the English language.)</p>
+</details>
+<p>It is clear that if we wanted to write a proof of a lemma for <span
+class="math inline">\(5\)</span> disks, or <span
+class="math inline">\(6\)</span> disks, or <span
+class="math inline">\(64\)</span> disks, we could do it by copying and
+pasting and then changing the numbers. So as soon as we have a template
+which we can copy and paste, we should accept that all those lemmas are
+true: we know how to obtain a proof of any of them.</p>
+<p>This is the logic underlying a proof by induction. The template that
+we would copy and paste is exactly the induction step, with specific
+numbers replaced by <span class="math inline">\(n-1\)</span> or <span
+class="math inline">\(n\)</span>.</p>
+<details class="qa">
+<summary>In this copying-and-pasting view of
+induction, why do we need to prove the base case?</summary>
+<p>Because the proof of <a class="booklink"
+href="#lemma:hanoi1" data-reference-type="ref"
+data-reference="lemma:hanoi1">Lemma B.2</a> didn’t follow the template: at
+that point, we didn’t have a previous lemma we could cite. So the proof
+by induction must tell us how to prove the first lemma, as well as how
+to prove every other lemma.</p>
+</details>
+<p>A common modification to the basic induction template is
+<strong>strong induction</strong>, where we allow each case of the
+theorem to rely on multiple smaller cases, and not just the immediately
+preceding case. For example, if the <span
+class="math inline">\(6\)</span>-disk solution involved using a <span
+class="math inline">\(5\)</span>-disk solution <span>and</span> a <span
+class="math inline">\(4\)</span>-disk solution, or if it unpredictably
+went back to a <span class="math inline">\(k\)</span>-disk solution for
+some unknown <span class="math inline">\(k \in \{1,2,3,4,5\}\)</span>,
+then we’d have to use strong induction.</p>
+<details class="qa">
+<summary>Why is this still okay?</summary>
+<p>Because there is no circular reasoning. If
+we take all the cases the <span
+class="math inline">\(n\)</span><sup>th</sup> case depends on, and then
+all the cases they depend on, and so on, eventually we end up going back
+to the base case.</p>
+</details>
+<p>I want to devote most of this chapter to discussing the way induction
+works in graph theory in particular, but first I want to give one last
+general piece of advice.</p>
+<p>A common tip for getting started solving a problem is to try small
+cases of the problem first. It is easier to solve specific small
+examples than to solve a general problem, and by looking at the
+examples, you can try to make guesses about a general solution. What I
+want to tell you about is a related idea: if you think you might want to
+use induction to solve a problem, don’t look at the small cases on their
+own! Look at consecutive cases together, trying to get an idea of what
+your induction step might be by seeing how one small case can be used to
+get the next.</p>
+<p>So, for example, no matter how you want to solve the Towers of Hanoi
+puzzle, it’s reasonable to look at what happens for <span
+class="math inline">\(2\)</span> or <span
+class="math inline">\(3\)</span> disks to start with. If you want to try
+a proof by induction, you should look at the <span
+class="math inline">\(2\)</span>-disk solution and <span
+class="math inline">\(3\)</span>-disk solution side by side, and try to
+draw connections between the two.</p>
+<p>In this case, you might find the <span
+class="math inline">\(2\)</span>-disk solution inside the <span
+class="math inline">\(3\)</span>-disk solution: once, or even twice. You
+might also arrive at a useful insight by comparing the lengths of the
+solutions. Hypothetically, the relationship could have been different:
+the <span class="math inline">\(3\)</span>-disk solution could be the
+<span class="math inline">\(2\)</span>-disk solution with a short
+sequence added to the end, or inserted in the middle, or with some
+transformation applied to each step.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="induction-on-graphs">Induction on graphs</h2>
+<p>In graph theory, induction is often used in a special way that’s
+slightly different from induction in many other areas of math. Instead
+of proving that a statement is true for all natural numbers <span
+class="math inline">\(n\)</span>, we often try to prove it for all
+graphs, or at least for all graphs with some property relevant to the
+specific problem.</p>
+<p>This tends to work out reasonably well for us, because we have at
+least two good ways of measuring how big a graph is: we can count the
+vertices, or we can count the edges. The most common technique is to
+induct on the number of vertices in a graph. Here, we consider “the
+statement is true for all graphs with <span
+class="math inline">\(n\)</span> vertices” to be a single case, and
+advance through these cases by induction on <span
+class="math inline">\(n\)</span>. (I will say more later about inducting
+on the number of edges later; it is less common.)</p>
+<p>However, because we’re grouping together many graphs into one case,
+we have to be very careful about how we set up the induction. If we’re
+not, we can make mistakes and prove false statements, or give incorrect
+proofs of true statements. The second possibility is harder to catch,
+because you won’t be able to find any counterexamples. To avoid
+confusing you too much, I will give you an example of the first
+possibility: a claim that is definitely false.</p>
+<div id="claim:false-induction" class="claim">
+<p><strong>Claim B.6</strong> (False claim). <em>For all <span
+class="math inline">\(n\ge 3\)</span>, if <span
+class="math inline">\(G\)</span> is an <span
+class="math inline">\(n\)</span>-vertex graph in which every vertex has
+degree at least <span class="math inline">\(2\)</span>, then <span
+class="math inline">\(G\)</span> must have at least <span
+class="math inline">\(2n-3\)</span> edges.</em></p>
+</div>
+<p>We know this is false, because the cycle graph <span
+class="math inline">\(C_n\)</span> is a counterexample. Every vertex of
+<span class="math inline">\(C_n\)</span> has degree <span
+class="math inline">\(2\)</span>, but <span
+class="math inline">\(C_n\)</span> only has <span
+class="math inline">\(n\)</span> edges, which is less than <span
+class="math inline">\(2n-3\)</span> for large <span
+class="math inline">\(n\)</span>.</p>
+<div class="proof">
+<p><em>Incorrect proof.</em> We induct on <span
+class="math inline">\(n\)</span>. When <span
+class="math inline">\(n=3\)</span>, the claim holds, because we need all
+<span class="math inline">\(3\)</span> edges in a <span
+class="math inline">\(3\)</span>-vertex graph to exist in order for the
+assumption to hold, and <span class="math inline">\(3 =
+2(3)-3\)</span>.</p>
+<p>Assume the claim holds for all <span
+class="math inline">\((n-1)\)</span>-vertex graphs: if every in an <span
+class="math inline">\((n-1)\)</span>-vertex graph has degree at least
+<span class="math inline">\(2\)</span>, then the number of edges is at
+least <span class="math inline">\(2(n-1)-3\)</span> or <span
+class="math inline">\(2n-5\)</span>. To get an <span
+class="math inline">\(n\)</span>-vertex graph, we add a vertex; to give
+it degree at least <span class="math inline">\(2\)</span>, we need to
+add at least two new edges. This results in a graph with at least <span
+class="math inline">\((2n-5)+2\)</span> or at last <span
+class="math inline">\(2n-3\)</span> edges.</p>
+<p>By induction, the claim is true for all <span
+class="math inline">\(n\)</span>. ◻</p>
+</div>
+<p>Just knowing that this proof is incorrect is not enough. We need to
+understand <span>why</span> it is incorrect, to make sure that we do not
+do it again.</p>
+<details class="qa">
+<summary>The smallest counterexample to <a class="booklink"
+href="#claim:false-induction" data-reference-type="ref"
+data-reference="claim:false-induction">Claim B.6</a> is <span
+class="math inline">\(C_4\)</span>. Why does the proof fail to consider
+<span class="math inline">\(C_4\)</span>?</summary>
+<p>When going from <span
+class="math inline">\(3\)</span>-vertex graphs to <span
+class="math inline">\(4\)</span>-vertex graphs, we try to add a vertex
+of degree <span class="math inline">\(2\)</span> to a <span
+class="math inline">\(3\)</span>-vertex graph with minimum degree <span
+class="math inline">\(2\)</span>. But <span
+class="math inline">\(C_4\)</span> cannot be obtained in this way: if
+you remove a vertex from it, you’re left with <span
+class="math inline">\(P_3\)</span>, which is <span>not</span> a graph
+with minimum degree <span class="math inline">\(2\)</span>.</p>
+</details>
+<p>To avoid this mistake, I have a general theory to propose, and also a
+practical solution.</p>
+<p>The general theory is this. If the possible cases of our theorem were
+truly the positive integers <span class="math inline">\(n\ge 3\)</span>,
+they would form a chain: <span class="math display">\[3 \to 4 \to 5 \to
+6 \to 7 \to 8 \to 9 \to 10 \to \dots\]</span> If we start at <span
+class="math inline">\(3\)</span> and follow the arrows, we will
+eventually get to every possibility.</p>
+<p>But in <a class="booklink" href="#claim:false-induction"
+data-reference-type="ref"
+data-reference="claim:false-induction">Claim B.6</a>, the set of possible
+cases is really the set of graphs with minimum degree at least <span
+class="math inline">\(2\)</span>. Instead of a chain, we can imagine
+organizing this set into an infinite diagram, a fragment of which is
+shown in <a class="booklink" href="#fig:false-induction" data-reference-type="ref"
+data-reference="fig:false-induction">Figure B.2</a>. Here, the arrows represent
+possible ways to go from a small graph to a bigger one by adding a new
+vertex of degree <span class="math inline">\(2\)</span>.</p>
+<figure class="bookfig" id="fig:false-induction">
+<div class="subfigures">
+<img style="width: 82vw; max-width: 656px" src="../images/30-4.png">
+</div>
+<figcaption>Organizing the graphs with minimum degree at least <span
+class="math inline">\(2\)</span> according to the induction step of
+<a class="booklink" href="#claim:false-induction" data-reference-type="ref"
+data-reference="claim:false-induction">Claim B.6</a> (not all <span
+class="math inline">\(5\)</span>-vertex graphs are
+included)</figcaption>
+</figure>
+<p>If this is the induction step we intend to use, then a single <span
+class="math inline">\(3\)</span>-vertex base case is not enough: by
+following arrows from that case, we miss many possibilities. We could
+conceivably write an induction in this way, but we would need many base
+cases: <span>all</span> the graphs which are not obtained from a smaller
+graph by following an arrow. At a bare minimum, this includes the cycle
+graphs, but eventually there are other examples like this. I don’t think
+this is a reasonable way to write an induction proof; I’m just saying
+that if we wanted to rescue this idea, that’s what we’d have to do.</p>
+<details class="qa">
+<summary>Is there a <span
+class="math inline">\(5\)</span>-vertex graph with minimum degree at
+least <span class="math inline">\(2\)</span>, other than <span
+class="math inline">\(C_5\)</span>, which is not obtained by adding a
+vertex to a smaller graph of minimum degree at least <span
+class="math inline">\(2\)</span>?</summary>
+<p>Yes: we can get another such graph by
+taking two copies of <span class="math inline">\(K_3\)</span> that share
+a vertex of degree <span class="math inline">\(4\)</span>.</p>
+</details>
+<p>I did, however, promise a practical solution to the problem. This
+practical solution restricts the way we can write proofs by induction on
+the vertices of <span class="math inline">\(G\)</span>, allowing only
+ones that are guaranteed to work. You can think of it as filling in the
+blanks in the following template:</p>
+<div id="thm:induction-template" class="theorem">
+<p><strong>Theorem B.7</strong> (Induction Template). <em>If a graph
+<span class="math inline">\(G\)</span> has property <span
+class="math inline">\(A\)</span>, it also has property <span
+class="math inline">\(B\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We induct on the number of vertices in <span
+class="math inline">\(G\)</span>. <strong>(Prove a base case
+here.)</strong></p>
+<p>Now, for some <span class="math inline">\(n&gt;1\)</span> <strong>(or
+other lower bound, depending on the base case</strong>), assume that all
+<span class="math inline">\((n-1)\)</span>-vertex graphs with property
+<span class="math inline">\(A\)</span> also have property <span
+class="math inline">\(B\)</span>. Let <span
+class="math inline">\(G\)</span> be an <span
+class="math inline">\(n\)</span>-vertex graph with property <span
+class="math inline">\(A\)</span>. Our goal is to show that <span
+class="math inline">\(G\)</span> also has property <span
+class="math inline">\(B\)</span>.</p>
+<p>Let <span class="math inline">\(x\)</span> be a vertex of <span
+class="math inline">\(G\)</span> <strong>(usually chosen by some clever
+rule you’ll have to come up with)</strong>. Then <span
+class="math inline">\(G-x\)</span> (the graph obtained from <span
+class="math inline">\(G\)</span> by deleting <span
+class="math inline">\(x\)</span> and all edges out of <span
+class="math inline">\(x\)</span>) also has property <span
+class="math inline">\(A\)</span> <strong>(by an argument related to the
+way we chose which vertex to delete)</strong>.</p>
+<p>By the induction hypothesis, <span class="math inline">\(G-x\)</span>
+also has property <span class="math inline">\(B\)</span>. When we add
+back the vertex <span class="math inline">\(x\)</span>, <span
+class="math inline">\(G\)</span> also has property <span
+class="math inline">\(B\)</span> <strong>(by another argument you’ll
+have to come up with)</strong>.</p>
+<p>By induction, all graphs with property <span
+class="math inline">\(A\)</span> also have property <span
+class="math inline">\(B\)</span>. ◻</p>
+</div>
+<p>Why does this work, when our previous argument didn’t? The key is the
+step “Let <span class="math inline">\(G\)</span> be an <span
+class="math inline">\(n\)</span>-vertex graph with property <span
+class="math inline">\(A\)</span>.” We didn’t make any assumptions about
+<span class="math inline">\(G\)</span>. Rather, we started from an
+arbitrary graph with property <span class="math inline">\(A\)</span>; to
+apply the induction hypothesis, we cooked up a graph <span
+class="math inline">\(G-x\)</span> which is an <span
+class="math inline">\((n-1)\)</span>-vertex graph with property <span
+class="math inline">\(A\)</span>.</p>
+<p>Another way to put it is this: using this induction template prevents
+the induction from having the kind of structure shown in <a class="booklink"
+href="#fig:false-induction" data-reference-type="ref"
+data-reference="fig:false-induction">Figure B.2</a>, by forcing each graph
+<span class="math inline">\(G\)</span> to have a previous case <span
+class="math inline">\(G-x\)</span> it is obtained from. Only the graphs
+covered in the base case are exempt from this.</p>
+<p>Using the induction template takes practice to master. (A good
+example of its use early on in this book is in the proof of <a class="booklink" href="../beginning/degrees.html#lemma:avg-degree">Lemma 4.6</a>.) However, it
+is also helpful, because it is a scaffolding for your proofs by
+induction: it means you don’t have to start from scratch.</p>
+<p>Earlier, I mentioned induction on the number of edges of a graph.
+This is only done a few times in this book:</p>
+<ul>
+<li><p>When proving the handshake lemma (<a class="booklink" href="../beginning/degrees.html#handshake-lemma">Lemma 4.1</a>) and later when
+proving its directed version, <a class="booklink" href="../degrees/multigraphs.html#lemma:handshake-dilemma">Lemma 7.1</a>.</p></li>
+<li><p>When proving <a class="booklink" href="../degrees/euler.html#thm:veblen">Theorem 8.3</a>
+on cycle decompositions.</p></li>
+<li><p>When proving <a class="booklink" href="../trees/properties.html#thm:n-m">Theorem 10.1</a> on the number of connected
+components in a graph with <span class="math inline">\(m\)</span>
+edges.</p></li>
+<li><p>When proving Euler’s formula (<a class="booklink" href="../planar/planar.html#thm:euler-formula">Theorem 21.4</a>) for plane
+embeddings.</p></li>
+</ul>
+<p>We can use a variant of the induction template here, deleting an edge
+<span class="math inline">\(xy\)</span> rather than a vertex <span
+class="math inline">\(x\)</span>. (The proof of <a class="booklink" href="../degrees/euler.html#thm:veblen">Theorem 8.3</a> uses strong induction: we
+delete multiple edges at once.) Repeatedly deleting edges leaves a graph
+with no edges, but the same number of vertices; all such graphs should
+be our base cases.</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="inductive-definitions">Inductive definitions</h2>
+<p>Some structures in graph theory are important because they make it
+particularly easy to write a proof by induction. There are two that I
+can point to in this book:</p>
+<ul>
+<li><p>Trees, which are introduced in <a class="booklink" href="../trees/spanning.html">Chapter 9</a>. <a class="booklink" href="../trees/properties.html#lemma:T-x">Lemma 10.6</a> tells us that if <span
+class="math inline">\(T\)</span> is a tree and <span
+class="math inline">\(x\)</span> is a degree-<span
+class="math inline">\(1\)</span> vertex, then <span
+class="math inline">\(T-x\)</span> is a tree; moreover, we know from
+<a class="booklink" href="../trees/properties.html#lemma:leaves">Lemma 10.5</a> that every tree with
+multiple vertices has some degree-<span class="math inline">\(1\)</span>
+vertices to use <a class="booklink" href="../trees/properties.html#lemma:T-x">Lemma 10.6</a> with.</p>
+<p>Used in reverse, these two lemmas give us an “inductive definition”
+of a tree: a tree is either a graph with <span
+class="math inline">\(1\)</span> vertex, or a graph obtained from a
+smaller tree by adding a new vertex of degree <span
+class="math inline">\(1\)</span>.</p></li>
+<li><p><span class="math inline">\(2\)</span>-connected graphs, which
+are introduced in <a class="booklink" href="../connectivity/cut-vertices.html">Chapter 25</a>. <a class="booklink" href="../connectivity/cut-vertices.html#thm:ear-decomposition">Theorem 25.4</a> tells
+us that every <span class="math inline">\(2\)</span>-connected graph has
+an ear decomposition, which gives us an inductive definition of a <span
+class="math inline">\(2\)</span>-connected graph: it is either a cycle,
+or a graph obtained from a smaller <span
+class="math inline">\(2\)</span>-connected graph by adding an
+ear.</p></li>
+</ul>
+<p>I don’t want to spoil the details of these objects if you haven’t
+read those chapters, even if you’re dying to know what it means to add
+an ear to a graph. But what do I mean by an inductive definition?</p>
+<p>Well, in both cases, we are saying something like, “A (type of graph)
+is either a (base case) or obtained from a smaller (same type of graph)
+by adding a (small modification).” This is what I mean by an
+<strong>inductive definition</strong>. You can see how it resembles the
+structure of a proof by induction—it also makes it easy to write
+one.</p>
+<details class="qa">
+<summary>How can we write a proof by induction
+using an inductive definition?</summary>
+<p>The base case of the induction is to
+check that our theorem is true in the base case of the definition.</p>
+<p>The induction step is to check that if the theorem is true for a
+graph of this type, it remains true after the small
+modification.</p>
+</details>
+<p>I want to show you how inductive definitions work in graph theory
+without getting into either of the advanced examples we learn about
+elsewhere in the book. So I will give you a different example: a family
+of graphs called <em>threshold graphs</em>. These were defined by Václav
+Chvátal and Peter Hammer in 1977 to study when multiple inequalities
+with <span class="math inline">\(\{0,1\}\)</span>-valued variables can
+be combined into one <span class="citation" data-cites="Chvatal77"><a href="../appendix/bibliography.html#ref-Chvatal77">[19]</a></span>.</p>
+<figure class="bookfig" id="fig:threshold-examples">
+<div class="subfigures">
+<figure class="booksubfig" id="fig:threshold-1-graph">
+<img style="width: 15vw; max-width: 120px" src="../images/30-5.png">
+<figcaption><span class="math inline">\(t=4\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:threshold-2-graph">
+<img style="width: 15vw; max-width: 120px" src="../images/30-6.png">
+<figcaption><span class="math inline">\(t=8\)</span></figcaption>
+</figure>
+<figure class="booksubfig" id="fig:threshold-3-graph">
+<img style="width: 15vw; max-width: 120px" src="../images/30-7.png">
+<figcaption><span class="math inline">\(t=11\)</span></figcaption>
+</figure>
+</div>
+<figcaption><span class="math inline">\(4\)</span>-vertex threshold
+graphs with three thresholds <span
+class="math inline">\(t\)</span></figcaption>
+</figure>
+<p>Threshold graphs have two definitions. One is the definition they get
+their name from. A graph <span class="math inline">\(G\)</span> is a
+threshold graph if there is a function <span class="math inline">\(f
+\colon V(G) \to \mathbb R\)</span> and a value <span
+class="math inline">\(t \in \mathbb R\)</span> such that two vertices
+<span class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span> are adjacent if and only if <span
+class="math inline">\(f(x) + f(y) &gt; t\)</span>. In other words,
+adjacency is defined by the sum of vertex labels exceeding a threshold.
+<a class="booklink" href="#fig:threshold-examples" data-reference-type="ref"
+data-reference="fig:threshold-examples">Figure B.3</a> shows three examples of
+<span class="math inline">\(4\)</span>-vertex threshold graphs: here,
+the values of <span class="math inline">\(f\)</span> are <span
+class="math inline">\(0.3, 0.6, 1.2, 2.4\)</span> in all three diagrams,
+but we require different thresholds <span
+class="math inline">\(t\)</span> for an edge to exist.</p>
+<p>The other definition is the inductive definition. A graph <span
+class="math inline">\(G\)</span> is a threshold graph if it has only one
+vertex, or if it can be obtained from a smaller threshold graph in one
+of two ways:</p>
+<ul>
+<li><p>adding a new vertex of degree <span
+class="math inline">\(0\)</span>, or</p></li>
+<li><p>adding a new vertex adjacent to all existing vertices.</p></li>
+</ul>
+<p>Let’s practice induction by proving that we get the same class of
+graphs by either definition!</p>
+<p>After I wrote down the proof below for the first time, I realized
+that I spent half a page just on writing “threshold graph by the …
+definition” many times. So to abbreviate, let’s call <span
+class="math inline">\(G\)</span> a <em>thres graph</em> if it satisfies
+the inequality definition, and a <em>hold graph</em> if it satisfies the
+inductive definition.</p>
+<div id="prop:threshold" class="prop">
+<p><strong>Proposition B.8</strong>. <em>A graph <span
+class="math inline">\(G\)</span> is a thres graph if and only if it is a
+hold graph.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We will need two proofs by induction, one for each
+direction of the proof.</p>
+<p>First, let’s show that if graph <span
+class="math inline">\(G\)</span> is a hold graph, we can define a
+function <span class="math inline">\(f \colon V(G) \to \mathbb
+R\)</span> to make it a thres graph. For simplicity, we’ll use the
+threshold <span class="math inline">\(t=0\)</span>.</p>
+<p>Our base case here is the <span
+class="math inline">\(1\)</span>-vertex graph. We can give the single
+vertex any value of <span class="math inline">\(f\)</span> we like, and
+it will be a thres graph, because there isn’t a pair of vertices for
+which to check it.</p>
+<p>Suppose now that for some hold graph <span
+class="math inline">\(G\)</span>, we’ve defined a function <span
+class="math inline">\(f\)</span> that also makes it a thres graph. We
+now need to show that with either of the modifications we do, we can
+extend <span class="math inline">\(f\)</span>.</p>
+<ul>
+<li><p>Suppose we add a vertex <span class="math inline">\(x\)</span> to
+<span class="math inline">\(G\)</span> which is not adjacent to any
+vertex in <span class="math inline">\(V(G)\)</span>, getting a bigger
+hold graph <span class="math inline">\(G&#39;\)</span>.</p>
+<p>Then to extend <span class="math inline">\(f\)</span> to a function
+<span class="math inline">\(V(G&#39;) \to \mathbb R\)</span>, we define
+<span class="math display">\[f(x) := \min\{{-1} - f(y) : y \in
+V(G)\}.\]</span> For each <span class="math inline">\(y \in
+V(G)\)</span>, any value of <span class="math inline">\(f(x)\)</span>
+equal to or less than <span class="math inline">\(-1 - f(y)\)</span> is
+enough to make sure that <span class="math inline">\(f(x) + f(y) \le
+-1\)</span>, preventing an edge <span class="math inline">\(xy\)</span>;
+we choose <span class="math inline">\(f(x)\)</span> to be the smallest
+of these values.</p></li>
+<li><p>Suppose we add a vertex <span class="math inline">\(x\)</span> to
+<span class="math inline">\(G\)</span> which is adjacent to every vertex
+in <span class="math inline">\(V(G)\)</span>, getting a bigger hold
+graph <span class="math inline">\(G&#39;&#39;\)</span>.</p>
+<p>Then to extend <span class="math inline">\(f\)</span> to a function
+<span class="math inline">\(V(G&#39;&#39;) \to \mathbb R\)</span>, we
+define <span class="math display">\[f(x) := \max\{1 - f(y) : y \in
+V(G)\}.\]</span> For each <span class="math inline">\(y \in
+V(G)\)</span>, any value of <span class="math inline">\(f(x)\)</span> at
+least <span class="math inline">\(1 - f(y)\)</span> is enough to make
+sure that <span class="math inline">\(f(x) + f(y) \ge 1\)</span>,
+ensuring an edge <span class="math inline">\(xy\)</span>: we choose
+<span class="math inline">\(f(x)\)</span> to be the largest of these
+values.</p></li>
+</ul>
+<p>In both cases, the larger hold graph continues to be a thres graph
+with the extended <span class="math inline">\(f\)</span>. We conclude
+that as we build bigger and bigger hold graphs from the <span
+class="math inline">\(1\)</span>-vertex graph, they always remain thres
+graphs, and therefore by induction, all hold graphs are thres
+graphs.</p>
+<p>That’s one part done. Now we show that if <span
+class="math inline">\(G\)</span> is a thres graph, it is also a hold
+graph. Since we’re trying to establish the inductive definition, we
+won’t be able to use it as a model for induction; instead, we’ll use the
+induction template.</p>
+<p>We induct on the number of vertices in <span
+class="math inline">\(G\)</span>. When <span
+class="math inline">\(G\)</span> is a <span
+class="math inline">\(1\)</span>-vertex thres graph, it is also a hold
+graph by the base case of the inductive definition.</p>
+<p>Now, for some <span class="math inline">\(n&gt;1\)</span>, assume
+that all <span class="math inline">\((n-1)\)</span>-vertex thres graphs
+are also hold graphs. Let <span class="math inline">\(G\)</span> be a
+thres graph, defined using a function <span class="math inline">\(f
+\colon V(G) \to \mathbb R\)</span> and a threshold <span
+class="math inline">\(t\)</span>.</p>
+<details class="qa">
+<summary>For which vertices <span
+class="math inline">\(x\)</span> is <span
+class="math inline">\(G-x\)</span> a thres graph?</summary>
+<p>All of them: we can just keep the same
+function <span class="math inline">\(f\)</span> (with fewer inputs) and
+the same threshold <span class="math inline">\(t\)</span>.</p>
+</details>
+<p>So we won’t be deleting a vertex carefully to make sure we still have
+a thres graph; we’ll be deleting a vertex carefully to make it’s easy to
+check the definition of a hold graph when we put it back.</p>
+<p>I propose two options for the deletion. Let <span
+class="math inline">\(x\)</span> be the vertex of <span
+class="math inline">\(G\)</span> such that <span
+class="math inline">\(f(x)\)</span> is as small as possible, and let
+<span class="math inline">\(y\)</span> be the vertex of <span
+class="math inline">\(G\)</span> such that <span
+class="math inline">\(f(y)\)</span> is as large as possible.</p>
+<details class="qa">
+<summary>If <span class="math inline">\(f(x) + f(y)
+\le t\)</span>, what do we know about <span
+class="math inline">\(x\)</span>?</summary>
+<p>Since not even <span
+class="math inline">\(f(y)\)</span> is big enough for the sum with <span
+class="math inline">\(f(x)\)</span> to exceed the threshold, we know
+<span class="math inline">\(f(x)+f(z) \le t\)</span> for all vertices
+<span class="math inline">\(z\)</span>, so <span
+class="math inline">\(x\)</span> has no neighbors in <span
+class="math inline">\(G\)</span>.</p>
+</details>
+<p>In this case, consider the thres graph <span
+class="math inline">\(G-x\)</span>. By the induction hypothesis, <span
+class="math inline">\(G-x\)</span> is also a hold graph. But <span
+class="math inline">\(G\)</span> is obtained from <span
+class="math inline">\(G-x\)</span> by adding a new vertex <span
+class="math inline">\(x\)</span> of degree <span
+class="math inline">\(0\)</span>, which means <span
+class="math inline">\(G\)</span> is also a hold graph.</p>
+<details class="qa">
+<summary>If <span class="math inline">\(f(x) + f(y)
+&gt; t\)</span>, what can we do instead?</summary>
+<p>Since even <span
+class="math inline">\(f(x) + f(y)\)</span> is bigger than <span
+class="math inline">\(t\)</span>, and <span
+class="math inline">\(f(x)\)</span> is the smallest value of <span
+class="math inline">\(f\)</span> there is, we know <span
+class="math inline">\(f(z) + f(y) &gt; t\)</span> for all vertices <span
+class="math inline">\(z\)</span>. Therefore <span
+class="math inline">\(y\)</span> is adjacent to all other vertices of
+<span class="math inline">\(G\)</span>.</p>
+</details>
+<p>In this case, consider the thres graph <span
+class="math inline">\(G-y\)</span>. By the induction hypothesis, <span
+class="math inline">\(G-y\)</span> is also a hold graph. But <span
+class="math inline">\(G\)</span> is obtained from <span
+class="math inline">\(G-y\)</span> by adding a new vertex <span
+class="math inline">\(y\)</span> adjacent to all existing vertices,
+which means <span class="math inline">\(G\)</span> is also a hold
+graph.</p>
+<p>In both cases, we prove <span class="math inline">\(G\)</span> is a
+hold graph, completing the induction step. By induction, all thres
+graphs are hold graphs. ◻</p>
+</div>
+<figure class="bookfig" id="fig:threshold-graph-tree">
+<div class="subfigures">
+<img style="width: 91vw; max-width: 728px" src="../images/30-8.png">
+</div>
+<figcaption>Building all threshold graphs from a <span
+class="math inline">\(1\)</span>-vertex graph</figcaption>
+</figure>
+<p>We can compare the incorrect proof of the false <a class="booklink"
+href="#claim:false-induction" data-reference-type="ref"
+data-reference="claim:false-induction">Claim B.6</a> to the way that we used
+an inductive definition in this proof. Actually, both proofs are written
+in the same style: we start with a base case and then we grow it. The
+difference is that in the case of threshold graphs, the inductive
+definition guarantees that every other threshold graph can be obtained
+from a <span class="math inline">\(1\)</span>-vertex graph. (For a
+demonstration of this, see <a class="booklink" href="#fig:threshold-graph-tree"
+data-reference-type="ref"
+data-reference="fig:threshold-graph-tree">Figure B.4</a>.) In other words, one
+base case is all we need!</p>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="recursive-constructions">Recursive constructions</h2>
+<p>Let’s say that a sequence of graphs <span class="math inline">\(G_1,
+G_2, G_3, \dots\)</span> has a <strong>recursive construction</strong>
+if we have a fixed procedure by which we can build <span
+class="math inline">\(G_n\)</span> out of <span
+class="math inline">\(G_{n-1}\)</span> for all <span
+class="math inline">\(n&gt;1\)</span>. For example, the sequence <span
+class="math inline">\(Q_1, Q_2, Q_3,\dots\)</span> of hypercube graphs
+defined in <a class="booklink" href="../beginning/degrees.html">Chapter 4</a> has a recursive construction.
+For all <span class="math inline">\(n\)</span>, we can build <span
+class="math inline">\(Q_n\)</span> from <span
+class="math inline">\(Q_{n-1}\)</span> by the following procedure:</p>
+<ol>
+<li><p>Start with two disjoint copies of <span
+class="math inline">\(Q_{n-1}\)</span>.</p>
+<p>If we think of the vertices of <span
+class="math inline">\(Q_{n-1}\)</span> as <span
+class="math inline">\((n-1)\)</span>-bit strings, then we can say that
+the first copy of <span class="math inline">\(Q_{n-1}\)</span> has a
+vertex <span class="math inline">\(x0\)</span> (<span
+class="math inline">\(x\)</span>, followed by a <span
+class="math inline">\(0\)</span>) for every vertex <span
+class="math inline">\(x \in V(Q_{n-1})\)</span>, and the second copy of
+<span class="math inline">\(Q_{n-1}\)</span> has a vertex <span
+class="math inline">\(x1\)</span> for every vertex <span
+class="math inline">\(x \in V(Q_{n-1})\)</span>.</p></li>
+<li><p>In addition to the edges that already exist within each copy of
+<span class="math inline">\(Q_{n-1}\)</span>, add an edge <span
+class="math inline">\(\{x0, x1\}\)</span> for all <span
+class="math inline">\(x \in V(Q_{n-1})\)</span>: this is an edge between
+the two vertices corresponding to <span class="math inline">\(x\)</span>
+in the two copies of <span
+class="math inline">\(Q_{n-1}\)</span>.</p></li>
+</ol>
+<p>This is easier to see in a diagram. <a class="booklink"
+href="#fig:building-q4-from-q3" data-reference-type="ref"
+data-reference="fig:building-q4-from-q3">Figure B.5</a> shows how we build
+<span class="math inline">\(Q_4\)</span> using this recursive
+construction: the two copies of <span class="math inline">\(Q_3\)</span>
+are shown on the left (with a <span class="math inline">\(0\)</span> at
+the end of every vertex) and on the right (with a <span
+class="math inline">\(1\)</span> at the end of every vertex), and the
+dashed edges are the edges added between the copies.</p>
+<figure class="bookfig" id="fig:building-q4-from-q3">
+<div class="subfigures">
+<img style="width: 75vw; max-width: 600px" src="../images/30-9.png">
+</div>
+<figcaption>Using a recursive construction to build <span
+class="math inline">\(Q_4\)</span> from two copies of <span
+class="math inline">\(Q_3\)</span></figcaption>
+</figure>
+<p>Other notable examples of recursive constructions in this book
+include:</p>
+<ul>
+<li><p>The Mycielski graphs defined in <a class="booklink" href="../hard/coloring.html">Chapter 19</a>: each graph is the
+Mycielskian of the previous graph.</p></li>
+<li><p>The de Bruijn digraphs defined in <a class="booklink" href="../hard/line.html">Chapter 20</a>: by
+<a class="booklink" href="../hard/line.html#prop:de-bruijn-line">Proposition 20.3</a>, for all
+<span class="math inline">\(k\ge 1\)</span>, each digraph in the
+sequence <span class="math inline">\(B(k,1), B(k,2), B(k,3),
+\dots\)</span> is the line digraph of the previous graph.</p></li>
+<li><p>The iterated barycentric subdivisions used as an example in
+<a class="booklink" href="../planar/planar.html">Chapter 21</a>: to go from each plane
+embedding to the next, take the barycentric subdivision of every
+triangular face.</p>
+<p>In general, the word “iterated” in a mathematical term often
+indicates a recursive construction.</p></li>
+</ul>
+<p>Why do I mention recursive constructions here? You can probably guess
+why: induction is a good way to prove properties of a sequence of graphs
+with a recursive construction.</p>
+<p>Let’s start with a simple example, where the proof by induction is
+actually much more complicated than what we need.</p>
+<div id="prop:qn-edges" class="prop">
+<p><strong>Proposition B.9</strong>. <em>For all <span
+class="math inline">\(n\ge 1\)</span>, the hypercube graph <span
+class="math inline">\(Q_n\)</span> has <span
+class="math inline">\(2^n\)</span> vertices and <span
+class="math inline">\(n \cdot 2^{n-1}\)</span> edges.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We induct on <span class="math inline">\(n\)</span>.
+When <span class="math inline">\(n=1\)</span>, the hypercube graph <span
+class="math inline">\(Q_1\)</span> has two vertices (<span
+class="math inline">\(0\)</span> and <span
+class="math inline">\(1\)</span>) and one edge between them. Since <span
+class="math inline">\(2^1 = 1\)</span> and <span class="math inline">\(1
+\cdot 2^{1-1} = 1\)</span>, both formulas we want to prove are true for
+<span class="math inline">\(n=1\)</span>.</p>
+<p>Now assume, for some <span class="math inline">\(n&gt;1\)</span>,
+that <span class="math inline">\(Q_{n-1}\)</span> has <span
+class="math inline">\(2^{n-1}\)</span> vertices and <span
+class="math inline">\((n-1) \cdot 2^{n-2}\)</span> edges. When we
+construct <span class="math inline">\(Q_n\)</span> recursively, we take
+two disjoint copies of <span class="math inline">\(Q_{n-1}\)</span>, so
+we get <span class="math inline">\(2 \cdot 2^{n-1}\)</span> or <span
+class="math inline">\(2^n\)</span> vertices. There are <span
+class="math inline">\((n-1) \cdot 2^{n-2}\)</span> edges in each copy of
+<span class="math inline">\(Q_{n-1}\)</span>, and <span
+class="math inline">\(2^{n-1}\)</span> edges added between them (one for
+each vertex of <span class="math inline">\(Q_{n-1}\)</span>), for a
+total of <span class="math display">\[(n-1) \cdot 2^{n-2} + (n-1) \cdot
+2^{n-2} + 2^{n-1} = n \cdot 2^{n-1}\]</span> edges.<a href="#fn1"
+class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>We confirm that if <span class="math inline">\(Q_{n-1}\)</span> has
+the number of vertices and edges we wanted, then so does <span
+class="math inline">\(Q_n\)</span>. By induction, the formulas in the
+proposition hold for all <span class="math inline">\(n\ge
+1\)</span>. ◻</p>
+</div>
+<details class="qa">
+<summary>What’s the much simpler way to prove that
+<span class="math inline">\(Q_n\)</span> has <span
+class="math inline">\(n\cdot 2^{n-1}\)</span> edges?</summary>
+<p>Use the handshake lemma! There are <span
+class="math inline">\(2^n\)</span> vertices, and each vertex has degree
+<span class="math inline">\(n\)</span>, so the sum of degrees is <span
+class="math inline">\(n \cdot 2^n\)</span>, and to get the number of
+edges, we divide by <span class="math inline">\(2\)</span>.</p>
+</details>
+<details class="qa">
+<summary>If we didn’t know the formula <span
+class="math inline">\(n\cdot 2^{n-1}\)</span> ahead of time, could we
+still use a proof by induction?</summary>
+<p>Yes, but we’d have to solve a recurrence
+relation to figure out the formula, first. If <span
+class="math inline">\(f(n)\)</span> is the number of edges, then the
+argument in our induction step tells us that <span
+class="math inline">\(f(n) = 2 \cdot f(n-1) + 2^{n-1}\)</span>, with
+<span class="math inline">\(f(1)=1\)</span>.</p>
+</details>
+<p>Here’s a quick algebraic way to solve the recurrence relation: first,
+divide through by <span class="math inline">\(2^n\)</span> to get <span
+class="math inline">\(\frac{f(n)}{2^n} = \frac{f(n-1)}{2^{n-1}} +
+\frac12\)</span>. Now, each occurrence of <span
+class="math inline">\(f(k)\)</span> for any <span
+class="math inline">\(k\)</span> shows up divided by <span
+class="math inline">\(2^k\)</span>, so we can define <span
+class="math inline">\(g(n) = \frac{f(n)}{2^n}\)</span>. This has the
+initial value <span class="math inline">\(g(1) = \frac{f(1)}{2} =
+\frac12\)</span> and a much simpler recurrence relation: <span
+class="math inline">\(g(n) = g(n-1) + \frac12\)</span>. If we start with
+<span class="math inline">\(\frac12\)</span> and add <span
+class="math inline">\(\frac12\)</span> each time, then we should get
+<span class="math inline">\(g(n) = \frac n2\)</span>, and so <span
+class="math inline">\(f(n) = g(n) \cdot 2^n = n \cdot
+2^{n-1}\)</span>.</p>
+<p>This trick can be used to solve many recurrence relations, but first
+you have to figure out the right thing to multiply or divide by in order
+to simplify the recurrence relation.</p>
+<p>Here is a second example of induction on <span
+class="math inline">\(Q_n\)</span>, for which we’ll have to work
+harder.</p>
+<div id="prop:qn-diameter" class="prop">
+<p><strong>Proposition B.10</strong>. <em>For all <span
+class="math inline">\(n \ge 1\)</span>, the diameter of <span
+class="math inline">\(Q_n\)</span> (the largest distance between any two
+of its vertices) is <span class="math inline">\(n\)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> When <span class="math inline">\(n=1\)</span>, <span
+class="math inline">\(Q_n\)</span> is still the graph with two vertices
+and <span class="math inline">\(1\)</span> edge; this has diameter <span
+class="math inline">\(1\)</span>, because the two vertices are at
+distance <span class="math inline">\(1\)</span> from each other.</p>
+<p>Now assume, for some <span class="math inline">\(n&gt;1\)</span>,
+that <span class="math inline">\(Q_{n-1}\)</span> has diameter <span
+class="math inline">\(n-1\)</span>; to prove the induction step, we
+would like to prove that <span class="math inline">\(Q_n\)</span> has
+diameter <span class="math inline">\(n\)</span>.</p>
+<details class="qa">
+<summary>On the level of walks in a graph, what
+does our induction hypothesis tell us, and what do we need to
+prove?</summary>
+<p>We know that for every pair <span
+class="math inline">\(x,y\)</span> of vertices in <span
+class="math inline">\(Q_{n-1}\)</span>, there is an <span
+class="math inline">\(x-y\)</span> walk of length at most <span
+class="math inline">\(n-1\)</span>, and that there is some pair <span
+class="math inline">\(x,y\)</span> for which no shorter walk exists.</p>
+<p>We want to show that for every pair <span
+class="math inline">\(x,y\)</span> of vertices in <span
+class="math inline">\(Q_n\)</span>, there is an <span
+class="math inline">\(x-y\)</span> walk of length at most <span
+class="math inline">\(n\)</span>, and we want to find some pair <span
+class="math inline">\(x,y\)</span> for which we prove that no shorter
+walk exists.</p>
+</details>
+<p>First, let’s prove that walks of length at most <span
+class="math inline">\(n\)</span> exist between every pair of vertices in
+<span class="math inline">\(Q_n\)</span>. If we take two vertices in the
+same copy of <span class="math inline">\(Q_{n-1}\)</span>, then there is
+a walk of length at most <span class="math inline">\(n-1\)</span>
+between them, by the induction hypothesis. So suppose we take two
+vertices in different copies: without loss of generality, vertices of
+the form <span class="math inline">\(x0\)</span> and <span
+class="math inline">\(y1\)</span>.</p>
+<p>By the induction hypothesis, there is an <span
+class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(Q_{n-1}\)</span> of length at most <span
+class="math inline">\(n-1\)</span>; equivalently, an <span
+class="math inline">\(x0 - y0\)</span> walk in the first copy of <span
+class="math inline">\(Q_{n-1}\)</span> inside <span
+class="math inline">\(Q_n\)</span>. By taking that <span
+class="math inline">\(x0 - y0\)</span> walk, and adding the vertex <span
+class="math inline">\(y1\)</span> to the end (which is adjacent to <span
+class="math inline">\(y0\)</span>), we get an <span
+class="math inline">\(x0 - y1\)</span> walk whose length is only
+increased by <span class="math inline">\(1\)</span>: the length is most
+<span class="math inline">\(n\)</span>, as we wanted.</p>
+<p>To find a pair of vertices at distance <span
+class="math inline">\(n\)</span>, we begin with other half of our
+induction hypothesis: that <span class="math inline">\(Q_{n-1}\)</span>
+contains two vertices <span class="math inline">\(x,y\)</span> for which
+all <span class="math inline">\(x-y\)</span> walks have length at least
+<span class="math inline">\(n-1\)</span>.</p>
+<details class="qa">
+<summary>Using <span
+class="math inline">\(x\)</span> and <span
+class="math inline">\(y\)</span>, which vertices in <span
+class="math inline">\(Q_n\)</span> should we pick that we expect to be
+at distance <span class="math inline">\(n\)</span>?</summary>
+<p>Vertices <span
+class="math inline">\(x0\)</span> and <span
+class="math inline">\(y1\)</span>, for example: these are as far away as
+possible and also in different copies of <span
+class="math inline">\(Q_{n-1}\)</span>.</p>
+</details>
+<p>We can think of a walk in <span class="math inline">\(Q_n\)</span> is
+a sequence of steps where at each step, we change some coordinate. To
+get from <span class="math inline">\(x0\)</span> to <span
+class="math inline">\(y1\)</span>, at least once, we need to change the
+last coordinate, going from <span class="math inline">\(z0\)</span> to
+<span class="math inline">\(z1\)</span> for some <span
+class="math inline">\(z\)</span>. Let’s just skip all steps where we do
+that: we will now get a walk from <span
+class="math inline">\(x0\)</span> to <span
+class="math inline">\(y0\)</span> in the first copy of <span
+class="math inline">\(Q_{n-1}\)</span>, and it will be shorter by at
+least one step.</p>
+<details class="qa">
+<summary>What is the motivation for doing
+this?</summary>
+<p>Our induction hypothesis is an assumption
+about all <span class="math inline">\(x-y\)</span> walks, so in order to
+use it, we first need to obtain an <span
+class="math inline">\(x-y\)</span> walk to apply it to!</p>
+</details>
+<p>This new <span class="math inline">\(x0 - y0\)</span> walk
+corresponds to an <span class="math inline">\(x-y\)</span> walk in <span
+class="math inline">\(Q_{n-1}\)</span>, so it has length at least <span
+class="math inline">\(n-1\)</span>, by our induction hypothesis. The
+<span class="math inline">\(x0 - y1\)</span> walk has at least one step
+we skipped, so it has length at least <span
+class="math inline">\(n\)</span>, completing our lengthy induction
+step.</p>
+<p>We’ve proved that if <span class="math inline">\(Q_{n-1}\)</span> has
+diameter <span class="math inline">\(n-1\)</span>, then <span
+class="math inline">\(Q_n\)</span> has diameter <span
+class="math inline">\(n\)</span>; by induction, <span
+class="math inline">\(Q_n\)</span> has diameter <span
+class="math inline">\(n\)</span> for all <span
+class="math inline">\(n\ge 1\)</span>. ◻</p>
+</div>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<h2 class="chapter-section" id="practice-problems">Practice problems</h2>
+<ol>
+<li><p>Let’s take a closer look at <a class="booklink" href="#thm:hanoi"
+data-reference-type="ref" data-reference="thm:hanoi">Theorem B.1</a>.</p>
+<ol type="a">
+<li><p>For <span class="math inline">\(n=3\)</span> disks, write down
+the steps of the solution that the proof gives us.</p></li>
+<li><p>In general, in terms of <span class="math inline">\(n\)</span>,
+how many steps are there in the solution?</p></li>
+<li><p>It turns out that the number in part (b) is the least number of
+steps required to move all the disks from one peg to another. Prove this
+claim by induction.</p></li>
+</ol></li>
+<li><p>The sequence <span class="math inline">\(F_0, F_1, F_2,
+\dots\)</span> of Fibonacci numbers is defined by <span
+class="math inline">\(F_0 = 0\)</span>, <span class="math inline">\(F_1
+= 1\)</span>, and the recurrence relation <span
+class="math inline">\(F_n = F_{n-1} + F_{n-2}\)</span> for all <span
+class="math inline">\(n\ge 2\)</span>.</p>
+<p>A <em>matching</em> is defined in <a class="booklink" href="../matchings/bipartite.html">Chapter 13</a>
+as a spanning subgraph <span class="math inline">\(M\)</span> where
+every vertex has degree <span class="math inline">\(0\)</span> or <span
+class="math inline">\(1\)</span>; equivalently, the edges <span
+class="math inline">\(E(M)\)</span> share no endpoints.</p>
+<ol type="a">
+<li><p>Prove that for all <span class="math inline">\(n\ge 1\)</span>,
+the path graph <span class="math inline">\(P_n\)</span> has <span
+class="math inline">\(F_{n+1}\)</span> matchings.</p></li>
+<li><p>Prove that for all <span class="math inline">\(n\ge 3\)</span>,
+the cycle graph <span class="math inline">\(C_n\)</span> has <span
+class="math inline">\(F_{n+1} + F_{n-1}\)</span> matchings.</p></li>
+</ol></li>
+<li><p>Prove by induction on <span class="math inline">\(n\)</span> that
+for all <span class="math inline">\(n\ge 5\)</span>, there exists a
+graph with <span class="math inline">\(n\)</span> vertices and <span
+class="math inline">\(2n-4\)</span> edges which has minimum degree <span
+class="math inline">\(2\)</span> and maximum degree <span
+class="math inline">\(4\)</span>.</p></li>
+<li><p>Prove that the complement of every threshold graph is also a
+threshold graph.</p></li>
+<li><p>Let’s say that a graph <span class="math inline">\(G\)</span> has
+“comparable neighborhoods” if, for all <span class="math inline">\(x,y
+\in V(G)\)</span>, either vertex <span class="math inline">\(x\)</span>
+is adjacent to all the neighbors of <span
+class="math inline">\(y\)</span>, or vertex <span
+class="math inline">\(y\)</span> is adjacent to all the neighbors of
+<span class="math inline">\(x\)</span>. (That is, the
+<em>neighborhoods</em> <span class="math inline">\(N(\{x\})\)</span> and
+<span class="math inline">\(N(\{y\})\)</span> are <em>comparable
+sets</em>, following definitions in <a class="booklink" href="../matchings/hall.html">Chapter 15</a>.)</p>
+<ol type="a">
+<li><p>Prove that every threshold graph has comparable
+neighborhoods.</p></li>
+<li><p>In the bottom level of <a class="booklink" href="#fig:threshold-graph-tree"
+data-reference-type="ref"
+data-reference="fig:threshold-graph-tree">Figure B.4</a>, <span
+class="math inline">\(8\)</span> of the <span
+class="math inline">\(11\)</span> possible four-vertex graphs are shown
+(up to isomorphism). The missing <span class="math inline">\(3\)</span>
+graphs are exactly the <span class="math inline">\(3\)</span> graphs
+that do not have comparable neighborhoods. What are they?</p></li>
+<li><p>Let <span class="math inline">\(G\)</span> be a graph with
+comparable neighborhoods. Prove that it either has a vertex adjacent to
+every other vertex, or a vertex with no neighbors.</p></li>
+<li><p>Prove by induction that if <span class="math inline">\(G\)</span>
+has comparable neighborhoods, it is a threshold graph.</p></li>
+</ol></li>
+<li><p>Let a “quadsum graph” be a graph on at least <span
+class="math inline">\(4\)</span> vertices which is either a <span
+class="math inline">\(4\)</span>-vertex cycle or a union <span
+class="math inline">\(G \cup H\)</span> where <span
+class="math inline">\(G\)</span> and <span
+class="math inline">\(H\)</span> are quadsum graphs with <span
+class="math inline">\(2\)</span> vertices and <span
+class="math inline">\(0\)</span> edges in common.</p>
+<p>Prove that all <span class="math inline">\(n\)</span>-vertex quadsum
+graphs have the same number of edges, and find that number as a function
+of <span class="math inline">\(n\)</span>.</p></li>
+<li><p>Let a “Hanoi integer” be an integer in which no two adjacent
+digits are equal (such as 123456, or 271828, but not 144702). We define
+two operations on Hanoi integers:</p>
+<p>A “tweak” changes the last digit to anything else that’s not the same
+as the previous digit: for example, we may change 123456 to 123450.</p>
+<p>A “twiddle” takes the longest suffix of two digits alternating, as
+<span class="math inline">\(\dots xyxy\)</span>, and switches the two
+digits: we may change 123456 to 123465, or 271828 to 271282, or 363636
+to 636363. Twiddles are forbidden if they would put a 0 at the beginning
+of the integer.</p>
+<ol type="a">
+<li><p>Prove that you can change any <span
+class="math inline">\(n\)</span>-digit Hanoi integer to any other with a
+combination of <span class="math inline">\(2^n - 1\)</span> tweaks and
+twiddles.</p></li>
+<li><p>Prove that <span class="math inline">\(2^n-1\)</span> operations
+are required to get from a number written only with the digits 0–4 to a
+number written only with the digits 5–9.</p></li>
+</ol></li>
+</ol>
+</div>
+
+<br>
+
+<div class="solidbg text">
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<h2 id="footnotes">Footnotes</h2>
+<ol>
+<li id="fn1"><p>It can be tempting to slack off when verifying this
+identity, since we know what we <span>should</span> get when we simplify
+if the proof by induction is going to work. Try to resist this
+temptation and actually do the algebra, or else you risk proving
+something false one day.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</div>
+
+<br>
+
+<div class="solidbg title">
+
+<ul class="breadcrumb">
+  <li><a href="../index.html">Home</a></li>
+  <li><a href="../contents.html">Contents</a></li>
+  <li><a href="index.html">Appendix</a></li>
+  <li>B</li>
+</ul>
+
+<ul class="breadcrumb">
+  <li><a href="proof-writing.html">&larr; Previous</a></li>
+  <li><a href="bibliography.html">Next &rarr;</a></li>
+</ul>
+
+</div>
+
+<br>
+
+<div class="solidbg footer">
+<p><a href="../book.html">Start Doing Graph Theory</a> © 2025 by <a href="../author.html">Mikhail Lavrov</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+</div>
+
+</body>
+</html>
